@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "eo-triage"
+version = "0.1.0"
+description = "Calibrated single-pass non-RGB Earth-observation triage and simulated LEO downlink accounting"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+dependencies = ["numpy>=2.2,<3", "pillow==12.3.0"]
+
+[project.scripts]
+eo-triage = "eo_triage.cli:main"
+
+[project.optional-dependencies]
+# Reading the GeoTIFF rasters when the dataset is built (workstation only).
+data = ["rasterio>=1.4,<2"]
+# GPU paths on the RTX 3090: the pinned basal engine (basal-omni-1.0-mini readout) and the non-VLM baseline.
+server = [
+    "basal[media]==2.8.1",
+    "torch==2.11.0",
+    "torchvision==0.26.0",
+    "peft>=0.17,<1",
+]
+
+[dependency-groups]
+dev = ["mypy", "pytest", "ruff"]
+
+[tool.uv]
+environments = ["sys_platform == 'linux'"]
+required-environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+basal = { git = "https://github.com/rkinas/basal.git", rev = "50ce7997520b336e214d6f916aa3e0e4ed83cdc7" }
+torch = { index = "pytorch-cu128", marker = "platform_machine == 'x86_64'" }
+torchvision = { index = "pytorch-cu128", marker = "platform_machine == 'x86_64'" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["src", "tests", "benchmarks/scripts"]
+
+[[tool.mypy.overrides]]
+module = ["basal.*", "torch", "torch.*", "torchvision", "torchvision.*", "transformers", "transformers.*", "peft", "peft.*", "rasterio", "rasterio.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "gpu: requires the physical RTX 3090",
+    "colab: requires a Google Colab VM",
+    "jetson: requires the physical Jetson Orin NX",
+]
+addopts = "-m 'not gpu and not colab and not jetson'"

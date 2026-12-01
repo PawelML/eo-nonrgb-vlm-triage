@@ -13,7 +13,8 @@
 ## Self-contained public repository rules
 
 - This repository is standalone and intended to be public. Never copy, quote, or reference private HQ workspace files, commercial plans, employment details, or NDA-protected data.
-- Never import source code from sibling repositories (`basal-omni-inference-opt`, `drawing-extraction-vlm`, `edge-3d-vlm-perception`, `delta-robot`). Keep all code cleanly self-contained under `src/`.
+- Keep all code self-contained under `src/`: the repository must install, test and run from a fresh clone, so never import from a sibling checkout at runtime (no path dependencies, no `sys.path` tricks).
+- **Reuse from `basal-omni-inference-opt` is allowed (owner decision, 2026-12-01).** Code from that repository (same author, Apache-2.0) may be copied deliberately into `src/` with a header naming the source file and commit. Its verified `basal-omni-1.0-mini` checkpoint snapshot may be used through a `--model` path after checking the pinned `SHA256SUMS`. The upstream `basal` engine is a normal pinned dependency. Do not copy code from the other sibling repositories (`drawing-extraction-vlm`, `edge-3d-vlm-perception`, `delta-robot`) without a new owner decision.
 
 ## Specification-driven workflow & agent autonomy
 

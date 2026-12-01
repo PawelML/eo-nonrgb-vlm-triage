@@ -184,3 +184,6 @@ Local RTX 3090 (`0 CCU`) handles all development, dry runs, unit tests, `W4A16`,
 ## Decision log
 
 - 2026-12-01 decision: Initialized `eo-nonrgb-vlm-triage` as a standalone public-ready repository combining non-RGB EO sensor adaptation/calibration (Colab A100 + L4 native FP8 + RTX 3090) with calibrated on-board LEO downlink triage deployed to physical Jetson Orin NX 16 GB (`S0`–`S5`, hard Colab budget cap 110 CCU).
+- 2026-12-01 decision: Owner approved Plan Brief `eo-s0`; Gate `S0` execution started. (owner approval in session)
+- 2026-12-01 decision: Large local files (datasets, Hugging Face cache, Python environment, logits) live under `/data/eo-nonrgb-vlm-triage/` on the workstation; the repository keeps only scripts, lockfiles and JSON evidence. (owner instruction; the root disk is 98% full)
+- 2026-12-01 decision: `AGENTS.md` sibling-repository rule changed by owner decision: code from `basal-omni-inference-opt` may be copied deliberately with a source header, and its verified `basal-omni-1.0-mini` snapshot is used via `--model` after the pinned `SHA256SUMS` check; runtime imports from sibling checkouts stay forbidden so a fresh clone still works. (owner instruction; the sibling repository has no remote yet, so a git dependency is impossible)

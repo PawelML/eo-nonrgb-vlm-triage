@@ -36,3 +36,6 @@ build/
 *.h5
 *.hdf
 benchmarks/data/
+
+# The environment lives on /data on the workstation; .venv may be a symlink.
+.venv
