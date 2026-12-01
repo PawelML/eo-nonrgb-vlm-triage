@@ -1,8 +1,13 @@
-"""Percentile bootstrap confidence intervals over sample indices."""
+"""Percentile bootstrap confidence intervals over sample indices.
+
+With `clusters` (one label per sample, e.g. the flood event), whole clusters are resampled with
+replacement and their samples concatenated: the cluster (block) bootstrap, which does not assume
+that tiles of the same event are independent.
+"""
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 import numpy.typing as npt
@@ -19,6 +24,7 @@ def bootstrap_ci(
     resamples: int = 1000,
     seed: int = 0,
     level: float = 0.95,
+    clusters: Sequence[str] | None = None,
 ) -> tuple[float, float, float]:
     """Return ``(point, low, high)`` for ``statistic`` over ``n`` samples.
 
@@ -34,12 +40,25 @@ def bootstrap_ci(
     if not (0.0 < level < 1.0):
         raise ValueError("level must lie in (0, 1)")
 
+    members: list[npt.NDArray[np.int64]] = []
+    if clusters is not None:
+        if len(clusters) != n:
+            raise ValueError("clusters must give one label per sample")
+        by_label: dict[str, list[int]] = {}
+        for i, label in enumerate(clusters):
+            by_label.setdefault(str(label), []).append(i)
+        members = [np.asarray(by_label[k], dtype=np.int64) for k in sorted(by_label)]
+
     point = float(statistic(np.arange(n, dtype=np.int64)))
     rng = np.random.default_rng(seed)
     values: list[float] = []
     skipped = 0
     for _ in range(resamples):
-        idx = rng.integers(0, n, size=n, dtype=np.int64)
+        if members:
+            picks = rng.integers(0, len(members), size=len(members))
+            idx = np.concatenate([members[k] for k in picks])
+        else:
+            idx = rng.integers(0, n, size=n, dtype=np.int64)
         try:
             values.append(float(statistic(idx)))
         except ValueError:
@@ -65,6 +84,7 @@ def paired_bootstrap_delta(
     resamples: int = 1000,
     seed: int = 0,
     level: float = 0.95,
+    clusters: Sequence[str] | None = None,
 ) -> tuple[float, float, float]:
     """Return ``(point, low, high)`` for ``stat_a - stat_b`` under the same index resamples.
 
@@ -74,4 +94,4 @@ def paired_bootstrap_delta(
     def delta(idx: npt.NDArray[np.int64]) -> float:
         return stat_a(idx) - stat_b(idx)
 
-    return bootstrap_ci(delta, n, resamples=resamples, seed=seed, level=level)
+    return bootstrap_ci(delta, n, resamples=resamples, seed=seed, level=level, clusters=clusters)

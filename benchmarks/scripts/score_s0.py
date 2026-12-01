@@ -48,6 +48,10 @@ def locked_labels(lock: dict[str, Any], split: str) -> tuple[list[str], Array]:
     return [s[0] for s in samples], np.asarray([s[4] for s in samples], dtype=np.int64)
 
 
+def locked_events(lock: dict[str, Any], split: str) -> list[str]:
+    return [str(s[3]) for s in lock["splits"][split]["samples"]]
+
+
 def aligned(
     ids: Array, labels: Array, logits: Array, lock: dict[str, Any], split: str
 ) -> npt.NDArray[np.float64]:
@@ -112,6 +116,11 @@ def statistic(
             return float(np.mean(np.sum((p - onehot) ** 2, axis=1)))
         if name == "nll":
             return float(np.mean(-np.log(np.maximum(p[np.arange(len(y)), y], 1e-12))))
+        if name == "hazard_recall":
+            hazard = np.isin(y, taxonomy.HAZARD)
+            if not hazard.any():
+                raise ValueError("no hazard tiles in this resample")
+            return float(np.mean(np.isin(pred[hazard], taxonomy.HAZARD)))
         assert tau is not None
         point = downlink.operating_point(p, y, raw_bytes(len(y)), taxonomy.HAZARD, tau)
         return float(getattr(point, name))
@@ -128,6 +137,7 @@ def score_row(
     """Metrics for one row; returns (artifact section, internals for paired comparisons)."""
     _, cal_labels = locked_labels(lock, "cal_fit")
     _, val_labels = locked_labels(lock, "val_eval")
+    val_events = locked_events(lock, "val_eval")
     cal_probs = softmax(cal[0], cal[1])
     val_probs = softmax(val[0], val[1])
     cal_m = split_metrics(cal_probs, cal_labels, cal)
@@ -155,11 +165,22 @@ def score_row(
             )
             for field in ("downlink_saved", "missed_hazard_rate", "false_alert_rate")
         }
+        event_cis = {
+            field: bootstrap_ci(
+                statistic(val_probs, val_labels, field, chosen.tau),
+                len(val_labels),
+                resamples=RESAMPLES,
+                seed=SEED,
+                clusters=val_events,
+            )
+            for field in ("downlink_saved", "missed_hazard_rate", "false_alert_rate")
+        }
         transfer[str(cap)] = {
             "tau_from_cal_fit": chosen.tau,
             "cal_fit": point_dict(chosen),
             "val_eval": point_dict(on_val),
             "val_eval_ci95": {k: list(v) for k, v in cis.items()},
+            "val_eval_ci95_event_cluster": {k: list(v) for k, v in event_cis.items()},
             "cap_held_on_val_eval": on_val.missed_hazard_rate <= cap + 1e-12,
         }
         taus[str(cap)] = chosen.tau
@@ -175,10 +196,22 @@ def score_row(
         )
         for field in ("accuracy", "macro_f1", "ece_uniform", "brier", "nll")
     }
+    val_event_cis = {
+        field: list(
+            bootstrap_ci(
+                statistic(val_probs, val_labels, field),
+                len(val_labels),
+                resamples=RESAMPLES,
+                seed=SEED,
+                clusters=val_events,
+            )
+        )
+        for field in ("accuracy", "macro_f1", "ece_uniform", "brier", "nll", "hazard_recall")
+    }
     section = {
         "temperature": cal[1],
         "cal_fit": cal_m,
-        "val_eval": {**val_m, "ci95": val_cis},
+        "val_eval": {**val_m, "ci95": val_cis, "ci95_event_cluster": val_event_cis},
         "cal_fit_tau_operating_points": transfer,
     }
     return section, {"probs": val_probs, "taus": taus}
@@ -213,7 +246,12 @@ def main() -> None:
             "raw_tile_bytes": taxonomy.RAW_TILE_BYTES,
         },
         "missed_hazard_caps": list(CAPS),
-        "bootstrap": {"resamples": RESAMPLES, "seed": SEED, "level": 0.95},
+        "bootstrap": {
+            "resamples": RESAMPLES,
+            "seed": SEED,
+            "level": 0.95,
+            "kinds": "tile-level (ci95) and event-cluster (ci95_event_cluster, whole events)",
+        },
     }
 
     # Unadapted VLM: raw option logits (T = 1) and the checkpoint's stock temperature.
@@ -291,6 +329,19 @@ def main() -> None:
                 )
             )
         comparisons[f"vlm_raw_minus_{other}"] = pair
+        comparisons[f"vlm_raw_minus_{other}_event_cluster"] = {
+            field: list(
+                paired_bootstrap_delta(
+                    statistic(vlm_raw_int["probs"], val_labels, field),
+                    statistic(internals[other]["probs"], val_labels, field),
+                    len(val_labels),
+                    resamples=RESAMPLES,
+                    seed=SEED,
+                    clusters=locked_events(lock, "val_eval"),
+                )
+            )
+            for field in ("macro_f1", "ece_uniform", "brier", "nll")
+        }
     (args.out / "comparison.json").write_text(
         json.dumps({**common, "paired_deltas_val_eval_ci95": comparisons}, indent=1) + "\n"
     )

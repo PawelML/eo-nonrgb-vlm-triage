@@ -85,3 +85,23 @@ def test_few_degenerate_resamples_are_skipped() -> None:
     point, low, high = bootstrap_ci(stat, values.size, resamples=1000)
     assert np.isfinite([point, low, high]).all()
     assert low <= high
+
+
+def test_cluster_bootstrap_is_wider_for_correlated_clusters() -> None:
+    # 10 clusters of 50 identical values each: tile-level resampling sees 500 "independent"
+    # samples, the cluster bootstrap sees only 10.
+    values = np.repeat(np.arange(10, dtype=np.float64), 50)
+    clusters = [f"e{i}" for i in np.repeat(np.arange(10), 50)]
+
+    def mean(idx: np.ndarray) -> float:
+        return float(values[idx].mean())
+
+    _, lo_t, hi_t = bootstrap_ci(mean, len(values), resamples=500, seed=0)
+    point, lo_c, hi_c = bootstrap_ci(mean, len(values), resamples=500, seed=0, clusters=clusters)
+    assert point == 4.5
+    assert (hi_c - lo_c) > 2.5 * (hi_t - lo_t)
+
+
+def test_cluster_bootstrap_rejects_bad_labels() -> None:
+    with pytest.raises(ValueError):
+        bootstrap_ci(lambda idx: 0.0, 3, clusters=["a", "b"])

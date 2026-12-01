@@ -41,7 +41,12 @@ def _sha256(path: Path) -> str:
 
 
 def verify_snapshot(model: Path, *, full: bool = True) -> None:
-    """Check the snapshot against the pinned `SHA256SUMS` (and, with `full`, every listed file)."""
+    """Check the snapshot against the pinned `SHA256SUMS` (and, with `full`, every listed file).
+
+    `prepared/` entries are torch-inductor caches for basal's compiled mode; the eager BF16 path
+    never reads them and the snapshot may omit them, so they are skipped (as in the sibling
+    project's verified B0 run).
+    """
     manifest = model / "SHA256SUMS"
     if _sha256(manifest) != CHECKSUMS_SHA256:
         raise ValueError(f"{manifest} is not the pinned checksum manifest")
@@ -51,7 +56,7 @@ def verify_snapshot(model: Path, *, full: bool = True) -> None:
         expected, name = line.split(maxsplit=1)
         if name == "model.safetensors" and expected != WEIGHTS_SHA256:
             raise ValueError("the manifest does not pin the expected weights")
-        if full and _sha256(model / name) != expected:
+        if full and not name.startswith("prepared/") and _sha256(model / name) != expected:
             raise ValueError(f"{model / name} does not match the pinned snapshot")
 
 

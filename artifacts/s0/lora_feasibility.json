@@ -1,0 +1,110 @@
+{
+ "gate": "S0",
+ "check": "lora_trainability_and_merge_smoke",
+ "platform": "rtx3090_server",
+ "status": "measured",
+ "splits_read": [
+  "train_adapt"
+ ],
+ "model": {
+  "id": "Remek/basal-omni-1.0-mini",
+  "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+  "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+ },
+ "lora": {
+  "rank": 8,
+  "alpha": 16,
+  "target_modules": 342,
+  "trainable_parameters": 19333120,
+  "steps": 40,
+  "batch_size": 1,
+  "lr": 0.0002,
+  "train_tiles": 64,
+  "loss_first_quarter_mean": 2.68453520954506,
+  "loss_last_quarter_mean": 0.0019375536122424818,
+  "losses": [
+   0.25069311261177063,
+   0.017475906759500504,
+   4.7444173105759546e-05,
+   7.152555099310121e-07,
+   1.1920928244535389e-07,
+   0.0,
+   20.473751068115234,
+   7.033323527139146e-06,
+   0.0009029601933434606,
+   6.102473735809326,
+   2.2256317138671875,
+   0.2076597362756729,
+   7.042393684387207,
+   6.993670463562012,
+   0.09851579368114471,
+   3.649627208709717,
+   3.133007526397705,
+   1.8911885023117065,
+   0.8468959331512451,
+   0.17466145753860474,
+   0.011867162771522999,
+   7.976583957672119,
+   0.0010149095905944705,
+   0.0017807116964831948,
+   0.003125665243715048,
+   0.0029374093282967806,
+   0.0021664262749254704,
+   7.002373218536377,
+   0.004813511855900288,
+   0.01158816646784544,
+   0.012589857913553715,
+   0.004350720904767513,
+   0.0014030622551217675,
+   0.0006233894382603467,
+   0.00018916724366135895,
+   9.345571743324399e-05,
+   5.113947918289341e-05,
+   3.58813522325363e-05,
+   2.5152843591058627e-05,
+   1.3708974620385561e-05
+  ],
+  "train_seconds": 16.30474314300227,
+  "peak_train_vram_gib": 19.820937156677246
+ },
+ "probe_tiles": 16,
+ "parity": {
+  "base_served_vs_hf_forward": {
+   "max_abs_error": 0.037718454996745976,
+   "rmse": 0.013580235198660976,
+   "kl_mean": 5.44704152891657e-05,
+   "kl_p99": 0.00023410539285869,
+   "argmax_flip_rate": 0.0
+  },
+  "adapter_vs_merged_hf_forward": {
+   "max_abs_error": 0.2137473424275722,
+   "rmse": 0.12170580327310013,
+   "kl_mean": 2.295929778497023e-07,
+   "kl_p99": 4.0855893731954255e-07,
+   "argmax_flip_rate": 0.0
+  },
+  "merged_hf_forward_vs_merged_served": {
+   "max_abs_error": 0.05693276723225793,
+   "rmse": 0.02291230882840341,
+   "kl_mean": 5.0142859196059635e-09,
+   "kl_p99": 3.380757125724822e-08,
+   "argmax_flip_rate": 0.0
+  },
+  "base_served_vs_merged_served": {
+   "max_abs_error": 8.668014208475748,
+   "rmse": 5.49719069151603,
+   "kl_mean": 2.4747457510884,
+   "kl_p99": 6.182342539398125,
+   "argmax_flip_rate": 0.0
+  }
+ },
+ "versions": {
+  "torch": "2.11.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "peft": "0.22.0",
+  "transformers": "5.17.0"
+ },
+ "lock_sha256": "72f7dd21944630fc7c25c013d6a7e3a2153f96d88072659fea85df5336d6b077",
+ "git_commit": "979740de0a28c3e8d22ac549d95d449545940480-dirty",
+ "command": "~/CODE/applied-vlm-systems/eo-nonrgb-vlm-triage/.venv/bin/python3 benchmarks/scripts/lora_feasibility.py --model /data/basal-omni-inference-opt/model --root /data/eo-nonrgb-vlm-triage/datasets/mmflood/eo-triage-v1"
+}

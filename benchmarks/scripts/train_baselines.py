@@ -30,7 +30,7 @@ from eo_triage.baseline.features import N_FEATURES, fit_logistic, tile_features
 from eo_triage.data import taxonomy
 from eo_triage.data.splits import SPLITS, assert_no_leakage
 from eo_triage.platform import require_platform
-from eo_triage.provenance import command_line, portable, sha256_file
+from eo_triage.provenance import command_line, git_commit, portable, sha256_file
 
 DEFAULT_OUT_DIR = Path("/data/eo-nonrgb-vlm-triage/build/s0/baselines")
 HOLDOUT_FRACTION = 0.15
@@ -190,6 +190,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     }
     log: dict[str, Any] = {
         "platform": platform,
+        "git_commit": git_commit(Path(".")),
         "command": command_line(),
         "dataset_root": portable(str(root)),
         "seed": args.seed,
