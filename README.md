@@ -2,7 +2,7 @@
 
 Calibrated non-RGB Earth-Observation sensor triage and simulated on-board LEO downlink compression across cloud GPUs (Google Colab **A100** / **L4 native FP8**), workstation Ampere (**RTX 3090**), and physical embedded ARM64 (**NVIDIA Jetson Orin NX 16 GB**).
 
-**Status:** Planned (Gates `S0`–`S5`). Waiting for owner approval of the Gate `S0` Plan Brief before execution starts.
+**Status:** Gate `S0` complete (frozen Sentinel-1 flood benchmark, honest baselines: [`artifacts/s0/`](artifacts/s0/README.md)). Gate `S1` (adaptation) waits for its plan approval.
 
 See [`docs/roadmap.md`](docs/roadmap.md) for gates and acceptance criteria, [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the high-level execution plan and agent design space, and [`docs/specs/s0-dataset-and-baseline.md`](docs/specs/s0-dataset-and-baseline.md) for the Gate `S0` contract.
 

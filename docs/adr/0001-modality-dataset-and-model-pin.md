@@ -46,9 +46,11 @@ digital numbers; the same for every tile).
 
 ## 4. Splits (geography-disjoint)
 
-- Group key: **country** (from `activations.json`), stronger than event-level grouping: no event,
-  scene, river basin or repeat acquisition can appear in two splits.
-- Countries are taken in salted SHA-256 order (salt `eo-triage-v1`): `val_eval` until it holds 20%
+- Group key: **country component** — the connected component of countries that appear together in
+  one event's `country` field (`activations.json`; e.g. "Belgium" and "Belgium, Netherlands" form
+  `Belgium+Netherlands`). Stronger than event-level grouping: no event, scene, river basin,
+  repeat acquisition or country can appear in two splits.
+- Groups are taken in salted SHA-256 order (salt `eo-triage-v1`): `val_eval` until it holds 20%
   of the candidate tiles, then `cal_fit` until 15%, the rest `train_adapt`.
 - At most 24 tiles per image and at most 8,000 / 1,000 / 1,500 tiles for `train_adapt` / `cal_fit`
   / `val_eval`, both chosen in salted-hash order (uniform; the natural class mix is kept).
@@ -84,6 +86,17 @@ the same pixel value. The non-VLM baseline receives the two dB bands, centred by
   fractions at fixed thresholds, band means and standard deviations, mean cross-polarisation
   ratio), trained on `train_adapt` only.
 
-## 8. Evidence
+## 8. Evidence (Gate S0, `rtx3090_server`)
 
-Filled in from `artifacts/s0/` after the runs; see the Gate S0 README there.
+Frozen splits: `train_adapt` 7,524 tiles (28 groups), `cal_fit` 994 (4 groups), `val_eval` 1,494
+(672 hazard; 4 groups, 11 events). Full numbers in [`artifacts/s0/README.md`](../../artifacts/s0/README.md).
+
+- Zero-shot BF16 VLM on `val_eval`: Macro-F1 0.297, hazard recall 0.058, ECE 0.234; it labels 98%
+  of tiles `no_flood`. The ResNet-18 baseline reaches Macro-F1 0.511, hazard recall 0.564; the
+  VLM is worse by −0.214 Macro-F1 (event-cluster 95% CI [−0.254, −0.142]).
+- That weakness is the premise of the project (H1), not a reason to switch backbone: the decision
+  rests on adaptability. The S0 LoRA smoke trained the image prompt path end to end on the RTX
+  3090 (19.8 GiB peak at batch 1) and merged it with no argmax flips (max |Δlogit| 0.21,
+  BF16 merge rounding), and the merged model serves through the pinned engine (max |Δ| 0.057 vs.
+  the training forward). No blocker for S1; the Qwen-VL fallback is not needed.
+- Cost: 195 ms/tile end to end (p50, batch 1, eager BF16) against 2.6 ms for the CNN.

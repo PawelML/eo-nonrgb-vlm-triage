@@ -83,11 +83,11 @@ Then for any confidence threshold $\tau \in [0, 1]$ (tiles with top calibrated c
 
 ## 5. Exit Criteria (Gate S0)
 
-- [ ] `docs/adr/0001-modality-dataset-and-model-pin.md` and `benchmarks/PROVENANCE.md` committed.
-- [ ] Frozen 3-split lockfile committed; `tests/test_split_integrity.py`, `tests/test_eval_metrics.py`, `tests/test_platform_guard.py` pass.
-- [ ] Unadapted `BF16` VLM baseline and lightweight non-VLM baseline evaluated on `val_eval` and committed in `artifacts/s0/` with full provenance (`rtx3090_server`).
-- [ ] `uv run ruff format --check . && uv run ruff check . && uv run mypy && uv run pytest` passes cleanly.
-- [ ] Any Colab spend logged and `≤ 15 CCU` (`Active assignments: 0`).
+- [x] `docs/adr/0001-modality-dataset-and-model-pin.md` and `benchmarks/PROVENANCE.md` committed.
+- [x] Frozen 3-split lockfile committed; `tests/test_split_integrity.py`, `tests/test_eval_metrics.py`, `tests/test_platform_guard.py` pass.
+- [x] Unadapted `BF16` VLM baseline and lightweight non-VLM baseline evaluated on `val_eval` and committed in `artifacts/s0/` with full provenance (`rtx3090_server`).
+- [x] `uv run ruff format --check . && uv run ruff check . && uv run mypy && uv run pytest` passes cleanly.
+- [x] Any Colab spend logged and `≤ 15 CCU` (`Active assignments: 0`).
 
 ---
 
@@ -102,3 +102,4 @@ Then for any confidence threshold $\tau \in [0, 1]$ (tiles with top calibrated c
 - 2026-12-01 finding: `val_eval` holds only 4 country groups and 11 events, so tile-level bootstrap CIs understate uncertainty; S0 scoring also reports event-level (cluster) bootstrap CIs. `cal_fit` has only 9 `major_flood` tiles, so S3 must use global (not per-class) calibration parameters.
 - 2026-12-01 finding: LoRA smoke on the RTX 3090 (rank 8, batch 1, BF16, decoder linears): base train/serve logit max-abs 0.038, adapter-vs-merged 0.063, merged served-vs-HF 0.014, no argmax flips; peak 19.6 GiB. Local S1 training is feasible without Colab.
 - 2026-12-01 decision: full snapshot verification skips the `prepared/` entries of `SHA256SUMS` (torch-inductor caches for basal's compiled mode, absent from the local snapshot and never read by the eager BF16 path); every other listed file, including `model.safetensors`, is hashed before a scored run. (same rule as the sibling project's verified run)
+- 2026-12-01 finding: S0 complete on `rtx3090_server`. `val_eval`: zero-shot VLM Macro-F1 0.297 / hazard recall 0.058 / ECE 0.234 vs. ResNet-18 0.511 / 0.564 / 0.123 and spectral rule 0.473 / 0.540 / 0.047 (event-cluster CIs in `artifacts/s0/`). Colab spend 0 CCU, `Active assignments: 0` (balance 200.00). cal_fit-chosen tau missed its cap on val_eval for VLM@2% (2.4%) and spectral@1% (1.2%), reported as measured.
