@@ -188,7 +188,7 @@ def fan_state() -> dict[str, int | None]:
 
 def board_state() -> dict[str, Any]:
     """Load and the busiest processes, to show the board was otherwise idle; fan state."""
-    top = run(["ps", "-eo", "pid,user,pcpu,pmem,comm", "--sort=-pcpu"]).splitlines()[:8]
+    top = run(["ps", "-eo", "pid,pcpu,pmem,comm", "--sort=-pcpu"]).splitlines()[:8]
     return {
         "loadavg": Path("/proc/loadavg").read_text().split()[:3],
         "top_processes": top,
@@ -509,7 +509,7 @@ def main() -> None:
             "sample_period_s": 0.2,
             "samples": len(available),
         },
-        "tegrastats_log": {"path": str(tegra_log), "sha256": sha256_file(tegra_log)},
+        "tegrastats_log": {"path": portable(str(tegra_log)), "sha256": sha256_file(tegra_log)},
         "requests": [[round(s - t0, 4), round(d * 1000.0, 3)] for s, d in timings],
         "memory_series_kb": [
             [round(t - t0, 2), s["MemAvailable"]] for t, s in sampler.samples[::5]

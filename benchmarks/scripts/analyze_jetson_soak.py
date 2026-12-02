@@ -55,7 +55,7 @@ def main() -> None:
     if soak["mode"] != "soak":
         raise ValueError(f"{args.soak} is not a soak record")
     wall = float(soak["wall_seconds"])
-    log = Path(soak["tegrastats_log"]["path"])
+    log = Path(soak["tegrastats_log"]["path"]).expanduser()
     if sha256_file(log) != soak["tegrastats_log"]["sha256"]:
         raise ValueError("tegrastats log does not match the soak record")
 

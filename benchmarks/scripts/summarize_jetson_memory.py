@@ -26,7 +26,7 @@ from eo_triage.provenance import command_line, sha256_file
 
 def summarize(path: Path) -> dict[str, Any]:
     bench = json.loads(path.read_text())
-    log = Path(bench["tegrastats_log"]["path"])
+    log = Path(bench["tegrastats_log"]["path"]).expanduser()
     if sha256_file(log) != bench["tegrastats_log"]["sha256"]:
         raise ValueError(f"{log} does not match {path}")
     samples = [
