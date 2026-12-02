@@ -64,6 +64,10 @@ ROWS: tuple[Row, ...] = (
     Row("l4_vllm_bf16", "colab_l4_sm89", folder=BUILD / "s2" / "l4" / "l4_vllm_bf16"),
     Row("l4_vllm_fp8", "colab_l4_sm89", folder=BUILD / "s2" / "l4" / "l4_vllm_fp8"),
 )
+# Gate S4: the board row, fitted with this unchanged procedure (`--rows`, `--out`, `--gate`).
+EXTRA_ROWS: tuple[Row, ...] = (
+    Row("jetson_w4a16", "jetson_edge_verified", folder=BUILD / "s4" / "jetson_w4a16"),
+)
 BASELINE_ARTIFACT = Path("artifacts/s0/non_vlm_baseline_eval.json")
 
 
@@ -82,7 +86,7 @@ def load_cal_fit(row: Row, lock: dict[str, Any], lock_sha: str) -> tuple[Array, 
             if digest != meta["splits"][split]["logits_sha256"]:
                 raise ValueError(f"{path} differs from the logits its run recorded")
             files[split] = {"path": str(path), "sha256": digest}
-        ids, labels, logits = scoring.load_npz_split(row.folder / "cal_fit_logits.npz", "", False)
+        logits = scoring.load_aligned(row.folder / "cal_fit_logits.npz", "cal_fit", False, lock)
         source = {"run_meta_row": meta["row"], "run_git_commit": meta["git_commit"]}
     else:
         assert row.archive is not None
@@ -95,7 +99,8 @@ def load_cal_fit(row: Row, lock: dict[str, Any], lock_sha: str) -> tuple[Array, 
         with np.load(row.archive, allow_pickle=False) as data:  # lazy: only cal_fit_* keys load
             ids, labels, logits = (data[f"cal_fit_{k}"] for k in ("sample_ids", "labels", "logits"))
         source = {"scored_in": str(BASELINE_ARTIFACT)}
-    return scoring.aligned(ids, labels, logits, lock, "cal_fit"), {**source, "files": files}
+        logits = scoring.aligned(ids, labels, logits, lock, "cal_fit")
+    return logits, {**source, "files": files}
 
 
 def event_folds(events: list[str]) -> npt.NDArray[np.int64]:
@@ -175,14 +180,14 @@ def fit_row(
 def fit_two_thresholds(args: argparse.Namespace) -> None:
     """Secondary policy (owner decision at approval): discard on P(clear), alert on P(flood)."""
     lock = json.loads(args.lock.read_text(encoding="utf-8"))
-    header = scoring.common_header(args.lock, gate="S3")
+    header = scoring.common_header(args.lock, gate=args.gate)
     frozen = json.loads(args.frozen.read_text(encoding="utf-8"))
     if frozen["dataset_lock_sha256"] != header["dataset_lock_sha256"]:
         raise ValueError(f"{args.frozen} was fitted on another lockfile")
     _, labels = scoring.locked_labels(lock, "cal_fit")
     raw = scoring.raw_bytes(len(labels))
     rows: dict[str, Any] = {}
-    for row in ROWS:
+    for row in args.selected:
         logits, source = load_cal_fit(row, lock, header["dataset_lock_sha256"])
         if source["files"] != frozen["rows"][row.name]["source"]["files"]:
             raise ValueError(f"{row.name}: logit files differ from the frozen fit")
@@ -235,19 +240,25 @@ def main() -> None:
         help="fit the secondary two-threshold policy from the frozen calibration maps",
     )
     parser.add_argument("--frozen", type=Path, default=OUT)
+    known = {row.name: row for row in ROWS + EXTRA_ROWS}
+    parser.add_argument(
+        "--rows", nargs="+", choices=list(known), default=[row.name for row in ROWS]
+    )
+    parser.add_argument("--gate", default="S3")
     args = parser.parse_args()
+    args.selected = [known[name] for name in args.rows]
     if args.two_threshold:
         args.out = args.out or OUT_TWO_THRESHOLD
         fit_two_thresholds(args)
         return
     args.out = args.out or OUT
     lock = json.loads(args.lock.read_text(encoding="utf-8"))
-    header = scoring.common_header(args.lock, gate="S3")
+    header = scoring.common_header(args.lock, gate=args.gate)
     _, labels = scoring.locked_labels(lock, "cal_fit")
     folds = event_folds(scoring.locked_events(lock, "cal_fit"))
 
     rows: dict[str, Any] = {}
-    for row in ROWS:
+    for row in args.selected:
         logits, source = load_cal_fit(row, lock, header["dataset_lock_sha256"])
         # centred per tile: vLLM rows store log-probabilities (logits minus a per-tile constant);
         # the softmax ignores the constant, vector scaling does not, so every row is centred.

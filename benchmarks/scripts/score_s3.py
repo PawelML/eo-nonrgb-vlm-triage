@@ -62,7 +62,7 @@ def load_split(files: dict[str, Any], split: str, lock: dict[str, Any]) -> Array
     path = Path(record["path"])
     if sha256_file(path) != record["sha256"]:
         raise ValueError(f"{path} changed since the frozen fit")
-    return scoring.aligned(*scoring.load_npz_split(path, split, prefix), lock, split)
+    return scoring.load_aligned(path, split, prefix, lock)
 
 
 def ci_pair(stat: Stat, n: int, events: list[str]) -> dict[str, list[float]]:
@@ -144,13 +144,31 @@ def main() -> None:
     parser.add_argument("--lock", type=Path, default=scoring.LOCK)
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--probs-out", type=Path, default=PROBS_OUT)
+    # Gate S4 reuses this pass unchanged for its board row; the defaults are the S3 run.
+    parser.add_argument("--frozen", type=Path, default=FROZEN)
+    parser.add_argument("--frozen-two", type=Path, default=FROZEN_TWO)
+    parser.add_argument("--gate", default="S3")
+    parser.add_argument(
+        "--variant",
+        choices=calibration.VARIANTS,
+        default=REFERENCE[1],
+        help="variant of the reference, the ECE check and the downlink checks",
+    )
+    parser.add_argument("--quantized", nargs="+", default=list(QUANTIZED))
+    parser.add_argument("--headline", nargs="+", default=list(HEADLINE))
+    parser.add_argument(
+        "--f1-drop-rows", nargs="*", default=[], help="Macro-F1 drop check vs the reference"
+    )
+    parser.add_argument("--f1-drop-max", type=float, default=0.015)
     args = parser.parse_args()
-    require_committed((FROZEN, FROZEN_TWO))
+    frozen_path, two_path = args.frozen, args.frozen_two
+    require_committed((frozen_path, two_path))
     lock = json.loads(args.lock.read_text(encoding="utf-8"))
-    header = scoring.common_header(args.lock, gate="S3")
-    frozen = json.loads(FROZEN.read_text(encoding="utf-8"))
-    two = json.loads(FROZEN_TWO.read_text(encoding="utf-8"))
-    if two["frozen_fit"]["sha256"] != sha256_file(FROZEN):
+    header = scoring.common_header(args.lock, gate=args.gate)
+    frozen = json.loads(frozen_path.read_text(encoding="utf-8"))
+    two = json.loads(two_path.read_text(encoding="utf-8"))
+    reference_key = (REFERENCE[0], args.variant)
+    if two["frozen_fit"]["sha256"] != sha256_file(frozen_path):
         raise ValueError("the two-threshold record was fitted from another frozen_fit.json")
     for record in (frozen, two):
         if record["dataset_lock_sha256"] != header["dataset_lock_sha256"]:
@@ -173,11 +191,11 @@ def main() -> None:
             )
         print(f"scored {name}")
 
-    reference = probs_of[REFERENCE]
+    reference = probs_of[reference_key]
     for (name, variant), probs in probs_of.items():
-        if (name, variant) == REFERENCE:
+        if (name, variant) == reference_key:
             continue
-        results[name]["variants"][variant]["paired_vs_adapted_bf16_recalibrated"] = {
+        results[name]["variants"][variant][f"paired_vs_adapted_bf16_{args.variant}"] = {
             field: {
                 kind: list(
                     paired_bootstrap_delta(
@@ -195,23 +213,40 @@ def main() -> None:
         }
 
     primary_key = f"{pre['primary_cap']}/{pre['primary_rule']}"
-    ref_ece = results[REFERENCE[0]]["variants"]["recalibrated"]["metrics"]["ece_uniform"]
+    var = args.variant
+    ref_metrics = results[REFERENCE[0]]["variants"][var]["metrics"]
+    ref_ece = ref_metrics["ece_uniform"]
     checks: dict[str, Any] = {
+        "variant": var,
         "ece_recovery": {
             row: {
-                "ece_uniform": results[row]["variants"]["recalibrated"]["metrics"]["ece_uniform"],
+                "ece_uniform": results[row]["variants"][var]["metrics"]["ece_uniform"],
                 "reference_ece_uniform": ref_ece,
                 "margin": pre["ece_recovery_margin"],
-                "met": results[row]["variants"]["recalibrated"]["metrics"]["ece_uniform"]
+                "met": results[row]["variants"][var]["metrics"]["ece_uniform"]
                 <= ref_ece + pre["ece_recovery_margin"],
             }
-            for row in QUANTIZED
+            for row in args.quantized
         },
         "downlink_target_primary_policy": {},
         "downlink_target_two_threshold_policy": {},
     }
+    if args.f1_drop_rows:
+        checks["macro_f1_drop"] = {
+            row: {
+                "macro_f1": results[row]["variants"][var]["metrics"]["macro_f1"],
+                "reference_macro_f1": ref_metrics["macro_f1"],
+                "drop": ref_metrics["macro_f1"]
+                - results[row]["variants"][var]["metrics"]["macro_f1"],
+                "max_drop": args.f1_drop_max,
+                "met": ref_metrics["macro_f1"]
+                - results[row]["variants"][var]["metrics"]["macro_f1"]
+                < args.f1_drop_max,
+            }
+            for row in args.f1_drop_rows
+        }
     for row, result in results.items():
-        point = result["variants"]["recalibrated"]["primary_policy"][primary_key]
+        point = result["variants"][var]["primary_policy"][primary_key]
         saved = (point.get("val_eval") or {}).get("downlink_saved")
         checks["downlink_target_primary_policy"][row] = {
             "downlink_saved": saved,
@@ -220,7 +255,7 @@ def main() -> None:
                 saved is not None and saved >= pre["downlink_target"] and point["cap_held"]
             ),
         }
-        second = result["variants"]["recalibrated"]["two_threshold_policy"][str(pre["primary_cap"])]
+        second = result["variants"][var]["two_threshold_policy"][str(pre["primary_cap"])]
         saved2 = (second.get("val_eval") or {}).get("downlink_saved")
         checks["downlink_target_two_threshold_policy"][row] = {
             "downlink_saved": saved2,
@@ -238,21 +273,21 @@ def main() -> None:
     artifact = {
         **header,
         "work_item": "S3 phase 3: single val_eval pass with frozen calibration and thresholds",
-        "frozen_fit": {"path": str(FROZEN), "sha256": sha256_file(FROZEN)},
-        "frozen_two_threshold": {"path": str(FROZEN_TWO), "sha256": sha256_file(FROZEN_TWO)},
+        "frozen_fit": {"path": str(frozen_path), "sha256": sha256_file(frozen_path)},
+        "frozen_two_threshold": {"path": str(two_path), "sha256": sha256_file(two_path)},
         "pre_registration": pre,
         "two_threshold_pre_registration": two["pre_registration"],
         "val_eval_probs": {
             "path": portable(str(args.probs_out)),
             "sha256": sha256_file(args.probs_out),
         },
-        "headline_rows": list(HEADLINE),
+        "headline_rows": list(args.headline),
         "checks": checks,
         "rows": results,
     }
     args.out.write_text(json.dumps(artifact, indent=1) + "\n", encoding="utf-8")
     for row in results:
-        rec = results[row]["variants"]["recalibrated"]
+        rec = results[row]["variants"][var]
         p1 = rec["primary_policy"][primary_key].get("val_eval") or {}
         p2 = rec["two_threshold_policy"][str(pre["primary_cap"])].get("val_eval") or {}
         print(

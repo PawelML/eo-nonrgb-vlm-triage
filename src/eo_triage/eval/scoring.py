@@ -210,6 +210,24 @@ def load_npz_split(path: Path, split: str, prefix: bool) -> tuple[Array, Array, 
     return data["sample_ids"], data["labels"], data["logits"]
 
 
+def load_aligned(path: Path, split: str, prefix: bool, lock: dict[str, Any]) -> Array:
+    """Logits of one split in locked order (`aligned`), for archives with or without labels.
+
+    Board score archives (Gate S4) carry no labels by design; their labels come from the lockfile
+    by sample ID, so only the ID coverage is checked for them. Archives with labels are checked
+    exactly as `aligned` does.
+    """
+    key = (lambda k: f"{split}_{k}") if prefix else (lambda k: k)
+    with np.load(path, allow_pickle=False) as data:
+        ids, logits = data[key("sample_ids")], data[key("logits")]
+        labels = data[key("labels")] if key("labels") in data.files else None
+    if labels is None:
+        want_ids, want_labels = locked_labels(lock, split)
+        label_of = dict(zip(want_ids, want_labels.tolist(), strict=True))
+        labels = np.asarray([label_of.get(str(s), -1) for s in ids], dtype=np.int64)
+    return aligned(ids, labels, logits, lock, split)
+
+
 def softmax_probs(logits: npt.NDArray[np.float64], temperature: float) -> npt.NDArray[np.float64]:
     result: npt.NDArray[np.float64] = softmax(logits, temperature)
     return result
