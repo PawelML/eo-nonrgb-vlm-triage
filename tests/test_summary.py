@@ -335,7 +335,7 @@ def test_committed_summary(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
     assert "| rtx3090_server | 195.55 | 197.36 | 5.11 | 15.53 | 0.00% | 0 | Pass |" in main_table
     assert "Colab compute units" not in main_table and "Classifier missed hazards" not in markdown
     assert "### Colab compute units by gate" in appendix and "## Missing" in appendix
-    assert markdown.count("Cell pointers and SHA-256 digests") == 6
+    assert markdown.count("Cell pointers and SHA-256 digests") == 7
     figures = sorted((output / "figures").glob("*.png"))
     assert [file.name for file in figures] == [
         "downlink_vs_missed_floods.png",
