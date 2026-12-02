@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "gate": "S4",
+  "platform": "jetson_edge_verified",
+  "git_commit": "cc7f1edfa0c50273cd18c3a3cad83fda0ca28040",
+  "git_dirty": false,
+  "timestamp_utc": "2026-12-02T21:42:58.009759+00:00",
+  "command": "/usr/bin/python3 benchmarks/scripts/summarize_jetson_memory.py --bench artifacts/s4/jetson_bench_b1.json artifacts/s4/jetson_bench_b4.json --artifact artifacts/s4/jetson_memory.json",
+  "definition": "model footprint = idle MemAvailable before the engines load minus the lowest MemAvailable during the run, minus the benchmark's pinned input images; the largest over the runs. GB = 1e9 bytes. The tegrastats RAM rise is reported beside it. No target is set: the number is reported as measured.",
+  "runs": [
+    {
+      "record": {
+        "path": "artifacts/s4/jetson_bench_b1.json",
+        "sha256": "fa205f8ef8a1461285518860796c91d610b14a4f47359e52743d1f6e5c2477c6",
+        "git_commit": "cc7f1edfa0c50273cd18c3a3cad83fda0ca28040"
+      },
+      "power": {
+        "nvpmodel": "40W",
+        "nvpmodel_id": "4"
+      },
+      "batch_size": 1,
+      "image_path": "device_copy",
+      "meminfo": {
+        "idle_mem_available_kb": 14038388,
+        "min_mem_available_kb": 3001176,
+        "peak_used_vs_idle_gb": 11.302105088,
+        "pinned_image_gb": 0.1769472,
+        "peak_used_without_images_gb": 11.125157888
+      },
+      "tegrastats": {
+        "samples": 147,
+        "first_sample_offset_s": -43.571,
+        "ram_used_first_mb": 2886.0,
+        "ram_used_peak_mb": 12533.0,
+        "ram_used_peak_minus_first_gb": 10.115612672
+      }
+    },
+    {
+      "record": {
+        "path": "artifacts/s4/jetson_bench_b4.json",
+        "sha256": "2a73ed82dd3dea7ee5d37c0b2f045787cd48d07ff41b60ef73dfe5a8082f12ea",
+        "git_commit": "cc7f1edfa0c50273cd18c3a3cad83fda0ca28040"
+      },
+      "power": {
+        "nvpmodel": "40W",
+        "nvpmodel_id": "4"
+      },
+      "batch_size": 4,
+      "image_path": "device_copy",
+      "meminfo": {
+        "idle_mem_available_kb": 14125260,
+        "min_mem_available_kb": 2974856,
+        "peak_used_vs_idle_gb": 11.418013696,
+        "pinned_image_gb": 0.1769472,
+        "peak_used_without_images_gb": 11.241066496
+      },
+      "tegrastats": {
+        "samples": 545,
+        "first_sample_offset_s": -79.639,
+        "ram_used_first_mb": 2847.0,
+        "ram_used_peak_mb": 12556.0,
+        "ram_used_peak_minus_first_gb": 10.180624384
+      }
+    }
+  ],
+  "model_footprint_gb": 11.241066496,
+  "tegrastats_ram_rise_gb_max": 10.180624384
+}
