@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "gate": "S4",
+  "platform": "jetson_edge_verified",
+  "git_commit": "39f356a25cc12633d330aafa3e9863e5437405d8",
+  "git_dirty": false,
+  "timestamp_utc": "2026-12-02T22:28:02.241019+00:00",
+  "command": "/usr/bin/python3 benchmarks/scripts/run_jetson.py --inputs ~/eo-s4/inputs --split cal_fit --limit 20 --runtime ~/basal-b4/trt-edgellm-0.10.0/build --engines ~/eo-s4/engines --output ~/eo-s4/scores/s5_fresh_smoke20_cal_fit.npz --artifact artifacts/s5/jetson_fresh_smoke20_cal_fit.json",
+  "runtime_command": "~/basal-b4/trt-edgellm-0.10.0/build/examples/llm/llm_inference --engineDir=~/eo-s4/engines/llm --multimodalEngineDir=~/eo-s4/engines --inputFile=/tmp/tmpbv_em31n/in.json --outputFile=/tmp/tmpbv_em31n/out.json",
+  "hardware": {
+    "soc": "Jetson Orin NX 16 GB (SM 8.7)",
+    "device_tree_model": "NVIDIA Jetson Orin NX Engineering Reference Developer Kit Super",
+    "l4t": "# R36 (release), REVISION: 4.3, GCID: 38968081, BOARD: generic, EABI: aarch64, DATE: Wed Jan  8 01:49:37 UTC 2025",
+    "jetpack": "6.2",
+    "cuda": "12.6.11",
+    "tensorrt": "10.3.0.30-1+cuda12.5",
+    "mem_total": "16031652 kB",
+    "machine": "aarch64",
+    "kernel": "5.15.148-tegra"
+  },
+  "power": {
+    "nvpmodel": "40W",
+    "nvpmodel_id": "4"
+  },
+  "software": {
+    "python": "3.10.12",
+    "tensorrt_edgellm": "0.10.0 + patches/trt-edgellm-0.10.0",
+    "runtime_dir": "~/basal-b4/trt-edgellm-0.10.0/build",
+    "runtime_binaries_sha256": {
+      "examples/llm/llm_inference": "753c6725a6e7b673f88bfbd63ca8847c94870c69d81f46e15c5bc711e12c3894",
+      "examples/llm/llm_build": "99aa4fdb5f130871dde9c7c7fae0e105eda71033586c03016a6e091f232e8327",
+      "examples/multimodal/visual_build": "780b74e5c69576b7cfdf9ca6cfd77ee6f60debc2dc5674e8912f46763893f86a",
+      "libNvInfer_edgellm_plugin.so": "6621816ed969741d9f68d5dbd002bbe31c05776efae5ed1745012e752ec70f25",
+      "pybind/_edgellm_runtime.cpython-310-aarch64-linux-gnu.so": "f88e0948f135a76792067f827a16965448845d536a32082d5a7ef6f1f0282bf6"
+    }
+  },
+  "model": {
+    "snapshot": "/data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1",
+    "merge_report": "artifacts/s1/merge_parity.json",
+    "sha256sums_sha256": "cdc4dcf8112948825c648239693d3fdf10839c02c77fac460c17e5f695763de8",
+    "note": "tokenizer and processor are identical in the S2 W4A16 checkpoint"
+  },
+  "dataset": {
+    "lock": "benchmarks/frozen/eo-triage-v1.lock.json",
+    "lock_sha256": "72f7dd21944630fc7c25c013d6a7e3a2153f96d88072659fea85df5336d6b077"
+  },
+  "engine_row": "jetson_w4a16",
+  "engines": {
+    "llm/config.json": "2c55614575f0413c6d8de1712b42ef1f38632a86924445836fbb3d03307c5a07",
+    "llm/embedding.safetensors": "1c14cbf72e94d9b05083d4f1ae7d701230245adc1db9f78fb5381e7191fb7fb0",
+    "llm/llm.engine": "e806e4cb9258094cbc78579a1a3cd56592501b422cf278a3edfc69080e4679cb",
+    "llm/ple_embedding.safetensors": "51f9b91865c9bd6dc620789e850759ecde978e0cee58ea54e7d2e17089471568",
+    "llm/processed_chat_template.json": "e375808b192c3841f572e2342424c4d5ea074f81523d92ebd130018982b37bec",
+    "llm/tokenizer.json": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+    "llm/tokenizer_config.json": "2cd8ebfa6e4a2bc45fe54ba404aabf094b6d967bad7268bb9e5669fe546c3e80",
+    "llm/vocab_map.safetensors": "cb47cc323c7e4990ab8621bc1b262d10a00d7cea780516a9ffddbe79e54529a4",
+    "visual/config.json": "8b19bf77fc6a9cc0405fb98f23e80be77783fb3073a3a84bb94c022b166eb9db",
+    "visual/preprocessor_config.json": "8ceca74cfdcf831125b3e1bfa3cceffa7b91977a1db68be6b0155d0ce8e8f8b3",
+    "visual/visual.engine": "2d9daad666d58a8ded0a0f9ca7d6391fd5b039a0f16d53c9ee4c4882b45db95c"
+  },
+  "served_checkpoint": {
+    "path": "/data/eo-nonrgb-vlm-triage/models/eo-s4-w4a16-autogptq-r2",
+    "precision": "W4A16",
+    "format": "AutoGPTQ repack of the S2 GPTQ build",
+    "export_record": "artifacts/s4/w4a16_export.json",
+    "export_git_commit": "d7dbcba3a91077fbc65a6e6aba1c63b9d3fe4577",
+    "repack_record": "artifacts/s4/w4a16_repack_autogptq.json",
+    "build_record": "artifacts/s2/w4a16_build.json",
+    "calibration_split": "cal_fit",
+    "weights_sha256": {
+      "model.safetensors": "16d62aab2846a25fe824401a61d8b9f0cec7f0db17244e25c65b2c8791547be9"
+    }
+  },
+  "split": "cal_fit",
+  "samples": 20,
+  "smoke_limit": 20,
+  "batch_size": 1,
+  "input_manifest_sha256": "d0ef60eb4a96e0ea80218d547c16fafb5a54cac0e5f16a03aa8a758446f71b6c",
+  "readout": "log-probabilities of the first three codes of the 255-code reduced output vocabulary (each full distribution checked to sum to 1)",
+  "max_abs_code_logsumexp": 2.0639464706068145e-07,
+  "wall_seconds_untimed": 44.20529364806134,
+  "option_logprobs": {
+    "path": "~/eo-s4/scores/s5_fresh_smoke20_cal_fit.npz",
+    "sha256": "dff4e7a2e5cf5925f054b1bb5a6088a0944dee404dbb9ce18a50cc785c6ac68c"
+  }
+}
