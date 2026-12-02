@@ -20,21 +20,25 @@ fails if any value lacks a source, or if a source key does not resolve to that v
 | Adapted BF16, eager | `rtx3090_server` | S1 |
 | vLLM BF16, vLLM W4A16, W4A16 + Triton tile prep | `rtx3090_server` | S2 |
 | Eager BF16, vLLM BF16, vLLM FP8 | `colab_l4_sm89` | S2 |
-| Calibrated triage of adapted BF16 and W4A16 (both policies) | `rtx3090_server` | S3 |
+| Recalibrated triage of adapted BF16 and vLLM W4A16 (both policies) | `rtx3090_server` | S3 |
+| Raw-score triage of adapted BF16 and vLLM W4A16 using the S4 fit (both policies) | `rtx3090_server` | S4 |
 | Jetson W4A16 (TensorRT-Edge-LLM) | `jetson_edge_verified` | S4 |
-| Adapted BF16, eager (speed and agreement only) | `colab_a100_sm80` | S5 spot check |
+| Adapted BF16, eager (speed and peak VRAM only) | `colab_a100_sm80` | S5 spot check |
 
 **Columns** (blank, not estimated, when the source has none): `val_eval` Macro-F1 and its 95% CI;
-hazard recall / missed-hazard rate; uniform ECE; downlink saved and missed floods under the S0
-policy and the two-threshold policy (rows calibrated in S3/S4); p50 / p95 latency and tiles/s at
-batch 1; peak GPU memory (server, Colab) or board RAM used (Jetson); joules per tile (Jetson only);
-Colab compute units spent by the gate that produced the row.
+hazard recall; uniform ECE; downlink saved and missed floods under the S0 policy and the
+two-threshold policy (S3/S4 triage rows); p50 / p95 latency and tiles/s at batch 1; peak GPU
+memory (server, Colab) or board RAM used (Jetson); joules per tile (Jetson only). The appendix
+reports Colab compute units once per gate, with a reason where JSON evidence is absent.
 
 A row measured on one platform and scored on another records both (`platform`,
-`scores_platform`). The A100 row has no `val_eval` metrics: they would need a second read.
+`scores_platform`). The A100 row has no `val_eval` metrics because a second read is outside S5.
+Report the `cal_fit` reproducibility checks from committed `artifacts/s5/rtx3090_spot.json` and
+`artifacts/s5/a100_spot.json`, with one row per available record. Include speed, memory, parity
+against the S1 RTX 3090 reference, and the recorded parity check result.
 
 **Figures:** Macro-F1 vs. p50 latency per platform; downlink saved vs. missed floods for the
-calibrated rows under both policies; one bar chart of latency and energy for the Jetson.
+triage rows under both policies; one bar chart of latency and energy for the Jetson.
 
 ## 2. Reproducibility spot checks
 
@@ -57,3 +61,9 @@ calibrated rows under both policies; one bar chart of latency and energy for the
 ## Decision log
 
 - 2026-12-02 decision: rows, columns, pass rules and the audit list above were fixed before any S5 output. The A100 row is limited to speed and agreement on `cal_fit` because a `val_eval` read is outside S5. (window brief `window-2026-12-02`)
+- 2026-12-02 decision: display the event-cluster confidence intervals and the frozen 5% operating points. For S0–S2 use the recorded empirical point with its threshold from `cal_fit`. For S3 use the recalibrated variant, and for S4 use the pre-declared raw variant with both policies and the Clopper–Pearson primary point. (these match the gates' headline comparisons)
+- 2026-12-02 decision: leave S3 timing and memory blank. (S3 scored saved logits and did not benchmark the calibrated triage pipeline)
+- 2026-12-02 decision: use the Jetson batch-1 latency record for main-table speed and energy and its run in the memory summary for peak board RAM. (batch-4 and paced-soak measurements have separate timing scopes)
+- 2026-12-02 finding: the initial summary has no committed Jetson benchmark, memory or soak records and no A100 spot check. The existing Colab spend disclosures are in prose. (those numeric cells stay blank until there is JSON evidence)
+- 2026-12-02 decision: use the spot producer's `timing`, `parity` and `checks` fields from `rtx3090_spot.json` and optional `a100_spot.json`. (the rebased producer and committed RTX 3090 record establish the schema)
+- 2026-12-02 decision: add the two raw-score S4 server reference rows just above Jetson, omit the unrecorded classifier missed-hazard column, and show Colab spend once per gate in the appendix. (S4 server and board rows now share the score variant and fit, and the spend applies to whole gates)

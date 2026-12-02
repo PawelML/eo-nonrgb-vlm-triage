@@ -1,0 +1,3370 @@
+{
+  "git_commit": "a1d7f2db512cf33f72a280eaa25e700261ef6f2d",
+  "reproduction_command": "uv run --extra plots python benchmarks/scripts/build_summary.py",
+  "rows": [
+    {
+      "id": "spectral",
+      "label": "Spectral logistic",
+      "gate": "S0",
+      "platform": "rtx3090_server",
+      "scores_platform": null,
+      "cells": {
+        "joules_per_tile": {
+          "value": null,
+          "reason": "Jetson-only measurement"
+        },
+        "macro_f1": {
+          "value": 0.47344116438638534,
+          "source": {
+            "file": "artifacts/s0/non_vlm_baseline_eval.json",
+            "key": "/rows/spectral/val_eval/macro_f1",
+            "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+          }
+        },
+        "hazard_recall": {
+          "value": 0.5401785714285714,
+          "source": {
+            "file": "artifacts/s0/non_vlm_baseline_eval.json",
+            "key": "/rows/spectral/val_eval/hazard_recall_any_class",
+            "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+          }
+        },
+        "ece_uniform": {
+          "value": 0.04725531640139931,
+          "source": {
+            "file": "artifacts/s0/non_vlm_baseline_eval.json",
+            "key": "/rows/spectral/val_eval/ece_uniform",
+            "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+          }
+        },
+        "s0_saved": {
+          "value": 0.22074724679969882,
+          "source": {
+            "file": "artifacts/s0/non_vlm_baseline_eval.json",
+            "key": "/rows/spectral/cal_fit_tau_operating_points/0.05/val_eval/downlink_saved",
+            "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+          }
+        },
+        "s0_missed": {
+          "value": 0.044642857142857144,
+          "source": {
+            "file": "artifacts/s0/non_vlm_baseline_eval.json",
+            "key": "/rows/spectral/cal_fit_tau_operating_points/0.05/val_eval/missed_hazard_rate",
+            "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+          }
+        },
+        "two_threshold_saved": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "two_threshold_missed": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "p50_ms": {
+          "value": null,
+          "reason": "not recorded at artifacts/s0/non_vlm_baseline_eval.json#/train_log/spectral_timing/end_to_end/p50_ms"
+        },
+        "p95_ms": {
+          "value": null,
+          "reason": "not recorded at artifacts/s0/non_vlm_baseline_eval.json#/train_log/spectral_timing/end_to_end/p95_ms"
+        },
+        "tiles_per_s": {
+          "value": null,
+          "reason": "not recorded at artifacts/s0/non_vlm_baseline_eval.json#/train_log/spectral_timing/end_to_end/tiles_per_s"
+        },
+        "peak_memory": {
+          "value": null,
+          "reason": "not recorded at artifacts/s0/non_vlm_baseline_eval.json#/peak_vram_gib"
+        }
+      },
+      "intervals": {
+        "macro_f1": {
+          "low": {
+            "value": 0.37218655595220185,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/spectral/val_eval/ci95_event_cluster/macro_f1/1",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          },
+          "high": {
+            "value": 0.5168122590760229,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/spectral/val_eval/ci95_event_cluster/macro_f1/2",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          }
+        },
+        "hazard_recall": {
+          "low": {
+            "value": 0.32192330241978473,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/spectral/val_eval/ci95_event_cluster/hazard_recall/1",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          },
+          "high": {
+            "value": 0.6385217832198169,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/spectral/val_eval/ci95_event_cluster/hazard_recall/2",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          }
+        },
+        "ece_uniform": {
+          "low": {
+            "value": 0.032005094054367265,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/spectral/val_eval/ci95_event_cluster/ece_uniform/1",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          },
+          "high": {
+            "value": 0.19401036901331598,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/spectral/val_eval/ci95_event_cluster/ece_uniform/2",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          }
+        },
+        "s0_saved": {
+          "low": {
+            "value": 0.1527623867631673,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/spectral/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/1",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          },
+          "high": {
+            "value": 0.3215483932820874,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/spectral/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/2",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          }
+        },
+        "s0_missed": {
+          "low": {
+            "value": 0.005048444927886577,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/spectral/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/1",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          },
+          "high": {
+            "value": 0.09601526037828544,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/spectral/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/2",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          }
+        },
+        "two_threshold_saved": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        },
+        "two_threshold_missed": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        }
+      }
+    },
+    {
+      "id": "cnn",
+      "label": "ResNet-18",
+      "gate": "S0",
+      "platform": "rtx3090_server",
+      "scores_platform": null,
+      "cells": {
+        "joules_per_tile": {
+          "value": null,
+          "reason": "Jetson-only measurement"
+        },
+        "macro_f1": {
+          "value": 0.5107472940992908,
+          "source": {
+            "file": "artifacts/s0/non_vlm_baseline_eval.json",
+            "key": "/rows/cnn/val_eval/macro_f1",
+            "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+          }
+        },
+        "hazard_recall": {
+          "value": 0.5639880952380952,
+          "source": {
+            "file": "artifacts/s0/non_vlm_baseline_eval.json",
+            "key": "/rows/cnn/val_eval/hazard_recall_any_class",
+            "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+          }
+        },
+        "ece_uniform": {
+          "value": 0.123470808791767,
+          "source": {
+            "file": "artifacts/s0/non_vlm_baseline_eval.json",
+            "key": "/rows/cnn/val_eval/ece_uniform",
+            "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+          }
+        },
+        "s0_saved": {
+          "value": 0.23822830384036142,
+          "source": {
+            "file": "artifacts/s0/non_vlm_baseline_eval.json",
+            "key": "/rows/cnn/cal_fit_tau_operating_points/0.05/val_eval/downlink_saved",
+            "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+          }
+        },
+        "s0_missed": {
+          "value": 0.046130952380952384,
+          "source": {
+            "file": "artifacts/s0/non_vlm_baseline_eval.json",
+            "key": "/rows/cnn/cal_fit_tau_operating_points/0.05/val_eval/missed_hazard_rate",
+            "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+          }
+        },
+        "two_threshold_saved": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "two_threshold_missed": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "p50_ms": {
+          "value": 2.6073580083902925,
+          "source": {
+            "file": "artifacts/s0/non_vlm_baseline_eval.json",
+            "key": "/train_log/cnn_timing/end_to_end/p50_ms",
+            "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+          }
+        },
+        "p95_ms": {
+          "value": 2.636555113713257,
+          "source": {
+            "file": "artifacts/s0/non_vlm_baseline_eval.json",
+            "key": "/train_log/cnn_timing/end_to_end/p95_ms",
+            "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+          }
+        },
+        "tiles_per_s": {
+          "value": 383.1489461991248,
+          "source": {
+            "file": "artifacts/s0/non_vlm_baseline_eval.json",
+            "key": "/train_log/cnn_timing/end_to_end/tiles_per_s",
+            "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+          }
+        },
+        "peak_memory": {
+          "value": null,
+          "reason": "not recorded at artifacts/s0/non_vlm_baseline_eval.json#/peak_vram_gib"
+        }
+      },
+      "intervals": {
+        "macro_f1": {
+          "low": {
+            "value": 0.37165392855783397,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/cnn/val_eval/ci95_event_cluster/macro_f1/1",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          },
+          "high": {
+            "value": 0.5656417947706921,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/cnn/val_eval/ci95_event_cluster/macro_f1/2",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          }
+        },
+        "hazard_recall": {
+          "low": {
+            "value": 0.30637338310230555,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/cnn/val_eval/ci95_event_cluster/hazard_recall/1",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          },
+          "high": {
+            "value": 0.6844735242864883,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/cnn/val_eval/ci95_event_cluster/hazard_recall/2",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          }
+        },
+        "ece_uniform": {
+          "low": {
+            "value": 0.07089973284795784,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/cnn/val_eval/ci95_event_cluster/ece_uniform/1",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          },
+          "high": {
+            "value": 0.26119449566741254,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/cnn/val_eval/ci95_event_cluster/ece_uniform/2",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          }
+        },
+        "s0_saved": {
+          "low": {
+            "value": 0.1516334062685831,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/cnn/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/1",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          },
+          "high": {
+            "value": 0.35723964094001714,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/cnn/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/2",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          }
+        },
+        "s0_missed": {
+          "low": {
+            "value": 0.013565493824498316,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/cnn/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/1",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          },
+          "high": {
+            "value": 0.14882826212326358,
+            "source": {
+              "file": "artifacts/s0/non_vlm_baseline_eval.json",
+              "key": "/rows/cnn/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/2",
+              "sha256": "9c3bb928889b2dac0839ab719d839f916631d1024e4312b71186831ae1c0c316"
+            }
+          }
+        },
+        "two_threshold_saved": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        },
+        "two_threshold_missed": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        }
+      }
+    },
+    {
+      "id": "unadapted_bf16",
+      "label": "Unadapted BF16 (zero-shot)",
+      "gate": "S0",
+      "platform": "rtx3090_server",
+      "scores_platform": null,
+      "cells": {
+        "joules_per_tile": {
+          "value": null,
+          "reason": "Jetson-only measurement"
+        },
+        "macro_f1": {
+          "value": 0.2971003150522746,
+          "source": {
+            "file": "artifacts/s0/unadapted_bf16_eval.json",
+            "key": "/variants/raw_logits_T1/val_eval/macro_f1",
+            "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+          }
+        },
+        "hazard_recall": {
+          "value": 0.05803571428571429,
+          "source": {
+            "file": "artifacts/s0/unadapted_bf16_eval.json",
+            "key": "/variants/raw_logits_T1/val_eval/hazard_recall_any_class",
+            "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+          }
+        },
+        "ece_uniform": {
+          "value": 0.23398184239116762,
+          "source": {
+            "file": "artifacts/s0/unadapted_bf16_eval.json",
+            "key": "/variants/raw_logits_T1/val_eval/ece_uniform",
+            "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+          }
+        },
+        "s0_saved": {
+          "value": 0.1023846362010542,
+          "source": {
+            "file": "artifacts/s0/unadapted_bf16_eval.json",
+            "key": "/variants/raw_logits_T1/cal_fit_tau_operating_points/0.05/val_eval/downlink_saved",
+            "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+          }
+        },
+        "s0_missed": {
+          "value": 0.03273809523809524,
+          "source": {
+            "file": "artifacts/s0/unadapted_bf16_eval.json",
+            "key": "/variants/raw_logits_T1/cal_fit_tau_operating_points/0.05/val_eval/missed_hazard_rate",
+            "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+          }
+        },
+        "two_threshold_saved": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "two_threshold_missed": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "p50_ms": {
+          "value": 195.4001485137269,
+          "source": {
+            "file": "artifacts/s0/unadapted_bf16_eval.json",
+            "key": "/timing_rule1/p50_ms",
+            "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+          }
+        },
+        "p95_ms": {
+          "value": 199.033846151724,
+          "source": {
+            "file": "artifacts/s0/unadapted_bf16_eval.json",
+            "key": "/timing_rule1/p95_ms",
+            "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+          }
+        },
+        "tiles_per_s": {
+          "value": 5.104630191855989,
+          "source": {
+            "file": "artifacts/s0/unadapted_bf16_eval.json",
+            "key": "/timing_rule1/tiles_per_s",
+            "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+          }
+        },
+        "peak_memory": {
+          "value": 15.5261549949646,
+          "source": {
+            "file": "artifacts/s0/unadapted_bf16_eval.json",
+            "key": "/peak_vram_gib",
+            "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+          }
+        }
+      },
+      "intervals": {
+        "macro_f1": {
+          "low": {
+            "value": 0.22198195260944326,
+            "source": {
+              "file": "artifacts/s0/unadapted_bf16_eval.json",
+              "key": "/variants/raw_logits_T1/val_eval/ci95_event_cluster/macro_f1/1",
+              "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+            }
+          },
+          "high": {
+            "value": 0.3238454522539916,
+            "source": {
+              "file": "artifacts/s0/unadapted_bf16_eval.json",
+              "key": "/variants/raw_logits_T1/val_eval/ci95_event_cluster/macro_f1/2",
+              "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+            }
+          }
+        },
+        "hazard_recall": {
+          "low": {
+            "value": 0.007575280512937944,
+            "source": {
+              "file": "artifacts/s0/unadapted_bf16_eval.json",
+              "key": "/variants/raw_logits_T1/val_eval/ci95_event_cluster/hazard_recall/1",
+              "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+            }
+          },
+          "high": {
+            "value": 0.08137789888409182,
+            "source": {
+              "file": "artifacts/s0/unadapted_bf16_eval.json",
+              "key": "/variants/raw_logits_T1/val_eval/ci95_event_cluster/hazard_recall/2",
+              "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+            }
+          }
+        },
+        "ece_uniform": {
+          "low": {
+            "value": 0.1712044097888095,
+            "source": {
+              "file": "artifacts/s0/unadapted_bf16_eval.json",
+              "key": "/variants/raw_logits_T1/val_eval/ci95_event_cluster/ece_uniform/1",
+              "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+            }
+          },
+          "high": {
+            "value": 0.33155078649769804,
+            "source": {
+              "file": "artifacts/s0/unadapted_bf16_eval.json",
+              "key": "/variants/raw_logits_T1/val_eval/ci95_event_cluster/ece_uniform/2",
+              "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+            }
+          }
+        },
+        "s0_saved": {
+          "low": {
+            "value": 0.08099530582535559,
+            "source": {
+              "file": "artifacts/s0/unadapted_bf16_eval.json",
+              "key": "/variants/raw_logits_T1/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/1",
+              "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+            }
+          },
+          "high": {
+            "value": 0.13168743508838926,
+            "source": {
+              "file": "artifacts/s0/unadapted_bf16_eval.json",
+              "key": "/variants/raw_logits_T1/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/2",
+              "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+            }
+          }
+        },
+        "s0_missed": {
+          "low": {
+            "value": 0.01625148571133275,
+            "source": {
+              "file": "artifacts/s0/unadapted_bf16_eval.json",
+              "key": "/variants/raw_logits_T1/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/1",
+              "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+            }
+          },
+          "high": {
+            "value": 0.07501179245283017,
+            "source": {
+              "file": "artifacts/s0/unadapted_bf16_eval.json",
+              "key": "/variants/raw_logits_T1/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/2",
+              "sha256": "6c5da3874058f2daa31c72e51e6388c10344594aa2b3d677a60146ec64fe6efd"
+            }
+          }
+        },
+        "two_threshold_saved": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        },
+        "two_threshold_missed": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        }
+      }
+    },
+    {
+      "id": "adapted_bf16",
+      "label": "Adapted BF16, eager",
+      "gate": "S1",
+      "platform": "rtx3090_server",
+      "scores_platform": null,
+      "cells": {
+        "joules_per_tile": {
+          "value": null,
+          "reason": "Jetson-only measurement"
+        },
+        "macro_f1": {
+          "value": 0.6714139068758916,
+          "source": {
+            "file": "artifacts/s1/adapted_bf16_eval.json",
+            "key": "/metrics/val_eval/macro_f1",
+            "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+          }
+        },
+        "hazard_recall": {
+          "value": 0.8392857142857143,
+          "source": {
+            "file": "artifacts/s1/adapted_bf16_eval.json",
+            "key": "/metrics/val_eval/hazard_recall_any_class",
+            "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+          }
+        },
+        "ece_uniform": {
+          "value": 0.037450559849931925,
+          "source": {
+            "file": "artifacts/s1/adapted_bf16_eval.json",
+            "key": "/metrics/val_eval/ece_uniform",
+            "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+          }
+        },
+        "s0_saved": {
+          "value": 0.2736948771649096,
+          "source": {
+            "file": "artifacts/s1/adapted_bf16_eval.json",
+            "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval/downlink_saved",
+            "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+          }
+        },
+        "s0_missed": {
+          "value": 0.023809523809523808,
+          "source": {
+            "file": "artifacts/s1/adapted_bf16_eval.json",
+            "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval/missed_hazard_rate",
+            "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+          }
+        },
+        "two_threshold_saved": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "two_threshold_missed": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "p50_ms": {
+          "value": 196.17446399934124,
+          "source": {
+            "file": "artifacts/s1/adapted_bf16_eval.json",
+            "key": "/timing_rule1/p50_ms",
+            "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+          }
+        },
+        "p95_ms": {
+          "value": 199.94319869729225,
+          "source": {
+            "file": "artifacts/s1/adapted_bf16_eval.json",
+            "key": "/timing_rule1/p95_ms",
+            "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+          }
+        },
+        "tiles_per_s": {
+          "value": 5.081124324093097,
+          "source": {
+            "file": "artifacts/s1/adapted_bf16_eval.json",
+            "key": "/timing_rule1/tiles_per_s",
+            "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+          }
+        },
+        "peak_memory": {
+          "value": 15.5261549949646,
+          "source": {
+            "file": "artifacts/s1/adapted_bf16_eval.json",
+            "key": "/peak_vram_gib",
+            "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+          }
+        }
+      },
+      "intervals": {
+        "macro_f1": {
+          "low": {
+            "value": 0.5144364994539973,
+            "source": {
+              "file": "artifacts/s1/adapted_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/macro_f1/1",
+              "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+            }
+          },
+          "high": {
+            "value": 0.7121433517954634,
+            "source": {
+              "file": "artifacts/s1/adapted_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/macro_f1/2",
+              "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+            }
+          }
+        },
+        "hazard_recall": {
+          "low": {
+            "value": 0.6315517475860193,
+            "source": {
+              "file": "artifacts/s1/adapted_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/hazard_recall/1",
+              "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+            }
+          },
+          "high": {
+            "value": 0.9124575646335341,
+            "source": {
+              "file": "artifacts/s1/adapted_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/hazard_recall/2",
+              "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+            }
+          }
+        },
+        "ece_uniform": {
+          "low": {
+            "value": 0.029445858270698396,
+            "source": {
+              "file": "artifacts/s1/adapted_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/ece_uniform/1",
+              "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+            }
+          },
+          "high": {
+            "value": 0.11536698451494087,
+            "source": {
+              "file": "artifacts/s1/adapted_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/ece_uniform/2",
+              "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+            }
+          }
+        },
+        "s0_saved": {
+          "low": {
+            "value": 0.23638922061104023,
+            "source": {
+              "file": "artifacts/s1/adapted_bf16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/1",
+              "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+            }
+          },
+          "high": {
+            "value": 0.3526219009688525,
+            "source": {
+              "file": "artifacts/s1/adapted_bf16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/2",
+              "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+            }
+          }
+        },
+        "s0_missed": {
+          "low": {
+            "value": 0.009687771224232884,
+            "source": {
+              "file": "artifacts/s1/adapted_bf16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/1",
+              "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+            }
+          },
+          "high": {
+            "value": 0.0649750617937853,
+            "source": {
+              "file": "artifacts/s1/adapted_bf16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/2",
+              "sha256": "f7126a5bde7e77216666d2b5191c5b18f7c0386b1353089bc67efb33ec6b6004"
+            }
+          }
+        },
+        "two_threshold_saved": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        },
+        "two_threshold_missed": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        }
+      }
+    },
+    {
+      "id": "vllm_bf16",
+      "label": "vLLM BF16",
+      "gate": "S2",
+      "platform": "rtx3090_server",
+      "scores_platform": null,
+      "cells": {
+        "joules_per_tile": {
+          "value": null,
+          "reason": "Jetson-only measurement"
+        },
+        "macro_f1": {
+          "value": 0.6731324266832903,
+          "source": {
+            "file": "artifacts/s2/vllm_bf16_eval.json",
+            "key": "/metrics/val_eval/macro_f1",
+            "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+          }
+        },
+        "hazard_recall": {
+          "value": 0.8303571428571429,
+          "source": {
+            "file": "artifacts/s2/vllm_bf16_eval.json",
+            "key": "/metrics/val_eval/hazard_recall_any_class",
+            "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+          }
+        },
+        "ece_uniform": {
+          "value": 0.036385542559914,
+          "source": {
+            "file": "artifacts/s2/vllm_bf16_eval.json",
+            "key": "/metrics/val_eval/ece_uniform",
+            "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+          }
+        },
+        "s0_saved": {
+          "value": 0.2723565159073795,
+          "source": {
+            "file": "artifacts/s2/vllm_bf16_eval.json",
+            "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval/downlink_saved",
+            "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+          }
+        },
+        "s0_missed": {
+          "value": 0.028273809523809524,
+          "source": {
+            "file": "artifacts/s2/vllm_bf16_eval.json",
+            "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval/missed_hazard_rate",
+            "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+          }
+        },
+        "two_threshold_saved": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "two_threshold_missed": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "p50_ms": {
+          "value": 112.03166049381252,
+          "source": {
+            "file": "artifacts/s2/vllm_bf16_eval.json",
+            "key": "/timing_rule1/p50_ms",
+            "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+          }
+        },
+        "p95_ms": {
+          "value": 115.88202853454277,
+          "source": {
+            "file": "artifacts/s2/vllm_bf16_eval.json",
+            "key": "/timing_rule1/p95_ms",
+            "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+          }
+        },
+        "tiles_per_s": {
+          "value": 8.82341308312667,
+          "source": {
+            "file": "artifacts/s2/vllm_bf16_eval.json",
+            "key": "/timing_rule1/tiles_per_s",
+            "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+          }
+        },
+        "peak_memory": {
+          "value": 18.05196475982666,
+          "source": {
+            "file": "artifacts/s2/vllm_bf16_eval.json",
+            "key": "/peak_vram_gib",
+            "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+          }
+        }
+      },
+      "intervals": {
+        "macro_f1": {
+          "low": {
+            "value": 0.5123574730077491,
+            "source": {
+              "file": "artifacts/s2/vllm_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/macro_f1/1",
+              "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+            }
+          },
+          "high": {
+            "value": 0.7162995859912831,
+            "source": {
+              "file": "artifacts/s2/vllm_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/macro_f1/2",
+              "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+            }
+          }
+        },
+        "hazard_recall": {
+          "low": {
+            "value": 0.6229155107187895,
+            "source": {
+              "file": "artifacts/s2/vllm_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/hazard_recall/1",
+              "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+            }
+          },
+          "high": {
+            "value": 0.9069208013984134,
+            "source": {
+              "file": "artifacts/s2/vllm_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/hazard_recall/2",
+              "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+            }
+          }
+        },
+        "ece_uniform": {
+          "low": {
+            "value": 0.03161271774760858,
+            "source": {
+              "file": "artifacts/s2/vllm_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/ece_uniform/1",
+              "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+            }
+          },
+          "high": {
+            "value": 0.11296702829277558,
+            "source": {
+              "file": "artifacts/s2/vllm_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/ece_uniform/2",
+              "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+            }
+          }
+        },
+        "s0_saved": {
+          "low": {
+            "value": 0.23462535774549728,
+            "source": {
+              "file": "artifacts/s2/vllm_bf16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/1",
+              "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+            }
+          },
+          "high": {
+            "value": 0.35809243267066576,
+            "source": {
+              "file": "artifacts/s2/vllm_bf16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/2",
+              "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+            }
+          }
+        },
+        "s0_missed": {
+          "low": {
+            "value": 0.012223369457477038,
+            "source": {
+              "file": "artifacts/s2/vllm_bf16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/1",
+              "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+            }
+          },
+          "high": {
+            "value": 0.07493914860967801,
+            "source": {
+              "file": "artifacts/s2/vllm_bf16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/2",
+              "sha256": "5d83f3b4e8638b9d2880750d13d9bd7194e50bd50afb0a7263cbb018dcd716f8"
+            }
+          }
+        },
+        "two_threshold_saved": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        },
+        "two_threshold_missed": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        }
+      }
+    },
+    {
+      "id": "vllm_w4a16",
+      "label": "vLLM W4A16",
+      "gate": "S2",
+      "platform": "rtx3090_server",
+      "scores_platform": null,
+      "cells": {
+        "joules_per_tile": {
+          "value": null,
+          "reason": "Jetson-only measurement"
+        },
+        "macro_f1": {
+          "value": 0.6731969674768745,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_eval.json",
+            "key": "/metrics/val_eval/macro_f1",
+            "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+          }
+        },
+        "hazard_recall": {
+          "value": 0.8258928571428571,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_eval.json",
+            "key": "/metrics/val_eval/hazard_recall_any_class",
+            "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+          }
+        },
+        "ece_uniform": {
+          "value": 0.031566798095070604,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_eval.json",
+            "key": "/metrics/val_eval/ece_uniform",
+            "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+          }
+        },
+        "s0_saved": {
+          "value": 0.2783791415662651,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_eval.json",
+            "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval/downlink_saved",
+            "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+          }
+        },
+        "s0_missed": {
+          "value": 0.025297619047619048,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_eval.json",
+            "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval/missed_hazard_rate",
+            "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+          }
+        },
+        "two_threshold_saved": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "two_threshold_missed": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "p50_ms": {
+          "value": 106.93399648880586,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_eval.json",
+            "key": "/timing_rule1/p50_ms",
+            "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+          }
+        },
+        "p95_ms": {
+          "value": 111.09728304290911,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_eval.json",
+            "key": "/timing_rule1/p95_ms",
+            "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+          }
+        },
+        "tiles_per_s": {
+          "value": 9.29508427070335,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_eval.json",
+            "key": "/timing_rule1/tiles_per_s",
+            "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+          }
+        },
+        "peak_memory": {
+          "value": 12.687501430511475,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_eval.json",
+            "key": "/peak_vram_gib",
+            "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+          }
+        }
+      },
+      "intervals": {
+        "macro_f1": {
+          "low": {
+            "value": 0.5096560175185906,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/macro_f1/1",
+              "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+            }
+          },
+          "high": {
+            "value": 0.7143624563021314,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/macro_f1/2",
+              "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+            }
+          }
+        },
+        "hazard_recall": {
+          "low": {
+            "value": 0.6147261549925485,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/hazard_recall/1",
+              "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+            }
+          },
+          "high": {
+            "value": 0.9028155907210934,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/hazard_recall/2",
+              "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+            }
+          }
+        },
+        "ece_uniform": {
+          "low": {
+            "value": 0.02696265523621225,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/ece_uniform/1",
+              "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+            }
+          },
+          "high": {
+            "value": 0.11073276358531269,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/ece_uniform/2",
+              "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+            }
+          }
+        },
+        "s0_saved": {
+          "low": {
+            "value": 0.2422479192948161,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/1",
+              "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+            }
+          },
+          "high": {
+            "value": 0.3548585703675176,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/2",
+              "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+            }
+          }
+        },
+        "s0_missed": {
+          "low": {
+            "value": 0.011486380691756476,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/1",
+              "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+            }
+          },
+          "high": {
+            "value": 0.06636766776564323,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/2",
+              "sha256": "22b9b8868b720466440ff7465af04db2c3e8d8bff285d829089be0cdb163f3b3"
+            }
+          }
+        },
+        "two_threshold_saved": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        },
+        "two_threshold_missed": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        }
+      }
+    },
+    {
+      "id": "vllm_w4a16_fused",
+      "label": "W4A16 + Triton tile prep",
+      "gate": "S2",
+      "platform": "rtx3090_server",
+      "scores_platform": null,
+      "cells": {
+        "joules_per_tile": {
+          "value": null,
+          "reason": "Jetson-only measurement"
+        },
+        "macro_f1": {
+          "value": 0.6731969674768745,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+            "key": "/metrics/val_eval/macro_f1",
+            "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+          }
+        },
+        "hazard_recall": {
+          "value": 0.8258928571428571,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+            "key": "/metrics/val_eval/hazard_recall_any_class",
+            "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+          }
+        },
+        "ece_uniform": {
+          "value": 0.031566798095070604,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+            "key": "/metrics/val_eval/ece_uniform",
+            "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+          }
+        },
+        "s0_saved": {
+          "value": 0.2783791415662651,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+            "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval/downlink_saved",
+            "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+          }
+        },
+        "s0_missed": {
+          "value": 0.025297619047619048,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+            "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval/missed_hazard_rate",
+            "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+          }
+        },
+        "two_threshold_saved": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "two_threshold_missed": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "p50_ms": {
+          "value": 92.58573400438763,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+            "key": "/timing_rule1/p50_ms",
+            "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+          }
+        },
+        "p95_ms": {
+          "value": 94.33193291333737,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+            "key": "/timing_rule1/p95_ms",
+            "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+          }
+        },
+        "tiles_per_s": {
+          "value": 10.710928766862745,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+            "key": "/timing_rule1/tiles_per_s",
+            "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+          }
+        },
+        "peak_memory": {
+          "value": 12.687501430511475,
+          "source": {
+            "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+            "key": "/peak_vram_gib",
+            "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+          }
+        }
+      },
+      "intervals": {
+        "macro_f1": {
+          "low": {
+            "value": 0.5096560175185906,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/macro_f1/1",
+              "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+            }
+          },
+          "high": {
+            "value": 0.7143624563021314,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/macro_f1/2",
+              "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+            }
+          }
+        },
+        "hazard_recall": {
+          "low": {
+            "value": 0.6147261549925485,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/hazard_recall/1",
+              "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+            }
+          },
+          "high": {
+            "value": 0.9028155907210934,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/hazard_recall/2",
+              "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+            }
+          }
+        },
+        "ece_uniform": {
+          "low": {
+            "value": 0.02696265523621225,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/ece_uniform/1",
+              "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+            }
+          },
+          "high": {
+            "value": 0.11073276358531269,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/ece_uniform/2",
+              "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+            }
+          }
+        },
+        "s0_saved": {
+          "low": {
+            "value": 0.2422479192948161,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/1",
+              "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+            }
+          },
+          "high": {
+            "value": 0.3548585703675176,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/2",
+              "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+            }
+          }
+        },
+        "s0_missed": {
+          "low": {
+            "value": 0.011486380691756476,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/1",
+              "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+            }
+          },
+          "high": {
+            "value": 0.06636766776564323,
+            "source": {
+              "file": "artifacts/s2/vllm_w4a16_fused_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/2",
+              "sha256": "9fb84a3bd98cec4c4aceda6b96ae3b02dc892f66d3703176acdc31311d0db7ba"
+            }
+          }
+        },
+        "two_threshold_saved": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        },
+        "two_threshold_missed": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        }
+      }
+    },
+    {
+      "id": "l4_eager_bf16",
+      "label": "Eager BF16",
+      "gate": "S2",
+      "platform": "colab_l4_sm89",
+      "scores_platform": null,
+      "cells": {
+        "joules_per_tile": {
+          "value": null,
+          "reason": "Jetson-only measurement"
+        },
+        "macro_f1": {
+          "value": 0.6724095953260699,
+          "source": {
+            "file": "artifacts/s2/l4_eager_bf16_eval.json",
+            "key": "/metrics/val_eval/macro_f1",
+            "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+          }
+        },
+        "hazard_recall": {
+          "value": 0.8407738095238095,
+          "source": {
+            "file": "artifacts/s2/l4_eager_bf16_eval.json",
+            "key": "/metrics/val_eval/hazard_recall_any_class",
+            "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+          }
+        },
+        "ece_uniform": {
+          "value": 0.03428225643158172,
+          "source": {
+            "file": "artifacts/s2/l4_eager_bf16_eval.json",
+            "key": "/metrics/val_eval/ece_uniform",
+            "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+          }
+        },
+        "s0_saved": {
+          "value": 0.28038668345256024,
+          "source": {
+            "file": "artifacts/s2/l4_eager_bf16_eval.json",
+            "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval/downlink_saved",
+            "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+          }
+        },
+        "s0_missed": {
+          "value": 0.025297619047619048,
+          "source": {
+            "file": "artifacts/s2/l4_eager_bf16_eval.json",
+            "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval/missed_hazard_rate",
+            "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+          }
+        },
+        "two_threshold_saved": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "two_threshold_missed": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "p50_ms": {
+          "value": 418.45973200020126,
+          "source": {
+            "file": "artifacts/s2/l4_eager_bf16_eval.json",
+            "key": "/timing_rule1/p50_ms",
+            "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+          }
+        },
+        "p95_ms": {
+          "value": 424.9950239501004,
+          "source": {
+            "file": "artifacts/s2/l4_eager_bf16_eval.json",
+            "key": "/timing_rule1/p95_ms",
+            "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+          }
+        },
+        "tiles_per_s": {
+          "value": 2.385042732845145,
+          "source": {
+            "file": "artifacts/s2/l4_eager_bf16_eval.json",
+            "key": "/timing_rule1/tiles_per_s",
+            "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+          }
+        },
+        "peak_memory": {
+          "value": 15.5261549949646,
+          "source": {
+            "file": "artifacts/s2/l4_eager_bf16_eval.json",
+            "key": "/peak_vram_gib",
+            "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+          }
+        }
+      },
+      "intervals": {
+        "macro_f1": {
+          "low": {
+            "value": 0.5155639611868595,
+            "source": {
+              "file": "artifacts/s2/l4_eager_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/macro_f1/1",
+              "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+            }
+          },
+          "high": {
+            "value": 0.7152264711891193,
+            "source": {
+              "file": "artifacts/s2/l4_eager_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/macro_f1/2",
+              "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+            }
+          }
+        },
+        "hazard_recall": {
+          "low": {
+            "value": 0.6370288266474707,
+            "source": {
+              "file": "artifacts/s2/l4_eager_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/hazard_recall/1",
+              "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+            }
+          },
+          "high": {
+            "value": 0.9127661225173391,
+            "source": {
+              "file": "artifacts/s2/l4_eager_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/hazard_recall/2",
+              "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+            }
+          }
+        },
+        "ece_uniform": {
+          "low": {
+            "value": 0.029017026926380078,
+            "source": {
+              "file": "artifacts/s2/l4_eager_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/ece_uniform/1",
+              "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+            }
+          },
+          "high": {
+            "value": 0.12221032795110168,
+            "source": {
+              "file": "artifacts/s2/l4_eager_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/ece_uniform/2",
+              "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+            }
+          }
+        },
+        "s0_saved": {
+          "low": {
+            "value": 0.24517956901999086,
+            "source": {
+              "file": "artifacts/s2/l4_eager_bf16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/1",
+              "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+            }
+          },
+          "high": {
+            "value": 0.3591962731402853,
+            "source": {
+              "file": "artifacts/s2/l4_eager_bf16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/2",
+              "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+            }
+          }
+        },
+        "s0_missed": {
+          "low": {
+            "value": 0.011486380691756476,
+            "source": {
+              "file": "artifacts/s2/l4_eager_bf16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/1",
+              "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+            }
+          },
+          "high": {
+            "value": 0.06636766776564323,
+            "source": {
+              "file": "artifacts/s2/l4_eager_bf16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/2",
+              "sha256": "dc7aabf5d55b440189e9c219cfd9cb15359d0751502d2ff74dce525ba162120b"
+            }
+          }
+        },
+        "two_threshold_saved": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        },
+        "two_threshold_missed": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        }
+      }
+    },
+    {
+      "id": "l4_vllm_bf16",
+      "label": "vLLM BF16",
+      "gate": "S2",
+      "platform": "colab_l4_sm89",
+      "scores_platform": null,
+      "cells": {
+        "joules_per_tile": {
+          "value": null,
+          "reason": "Jetson-only measurement"
+        },
+        "macro_f1": {
+          "value": 0.6730995025906189,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+            "key": "/metrics/val_eval/macro_f1",
+            "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+          }
+        },
+        "hazard_recall": {
+          "value": 0.8348214285714286,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+            "key": "/metrics/val_eval/hazard_recall_any_class",
+            "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+          }
+        },
+        "ece_uniform": {
+          "value": 0.03278757074175683,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+            "key": "/metrics/val_eval/ece_uniform",
+            "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+          }
+        },
+        "s0_saved": {
+          "value": 0.2696797933923193,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+            "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval/downlink_saved",
+            "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+          }
+        },
+        "s0_missed": {
+          "value": 0.025297619047619048,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+            "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval/missed_hazard_rate",
+            "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+          }
+        },
+        "two_threshold_saved": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "two_threshold_missed": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "p50_ms": {
+          "value": 166.6605574996538,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+            "key": "/timing_rule1/p50_ms",
+            "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+          }
+        },
+        "p95_ms": {
+          "value": 171.96400725006242,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+            "key": "/timing_rule1/p95_ms",
+            "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+          }
+        },
+        "tiles_per_s": {
+          "value": 5.920463498602774,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+            "key": "/timing_rule1/tiles_per_s",
+            "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+          }
+        },
+        "peak_memory": {
+          "value": 18.027174949645996,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+            "key": "/peak_vram_gib",
+            "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+          }
+        }
+      },
+      "intervals": {
+        "macro_f1": {
+          "low": {
+            "value": 0.5169042100481499,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/macro_f1/1",
+              "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+            }
+          },
+          "high": {
+            "value": 0.7155782738041102,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/macro_f1/2",
+              "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+            }
+          }
+        },
+        "hazard_recall": {
+          "low": {
+            "value": 0.6354726205997393,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/hazard_recall/1",
+              "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+            }
+          },
+          "high": {
+            "value": 0.9096159966396448,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/hazard_recall/2",
+              "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+            }
+          }
+        },
+        "ece_uniform": {
+          "low": {
+            "value": 0.03032468185389542,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/ece_uniform/1",
+              "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+            }
+          },
+          "high": {
+            "value": 0.1080910558929642,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/ece_uniform/2",
+              "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+            }
+          }
+        },
+        "s0_saved": {
+          "low": {
+            "value": 0.230712890625,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/1",
+              "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+            }
+          },
+          "high": {
+            "value": 0.3550382650037081,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/2",
+              "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+            }
+          }
+        },
+        "s0_missed": {
+          "low": {
+            "value": 0.010442990672348025,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/1",
+              "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+            }
+          },
+          "high": {
+            "value": 0.06875538793103449,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_bf16_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/2",
+              "sha256": "b9a81c20e79d591496d3e51039a77910b27ab6c286e71839f83a05614b632343"
+            }
+          }
+        },
+        "two_threshold_saved": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        },
+        "two_threshold_missed": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        }
+      }
+    },
+    {
+      "id": "l4_vllm_fp8",
+      "label": "vLLM FP8",
+      "gate": "S2",
+      "platform": "colab_l4_sm89",
+      "scores_platform": null,
+      "cells": {
+        "joules_per_tile": {
+          "value": null,
+          "reason": "Jetson-only measurement"
+        },
+        "macro_f1": {
+          "value": 0.6741918942111895,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+            "key": "/metrics/val_eval/macro_f1",
+            "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+          }
+        },
+        "hazard_recall": {
+          "value": 0.8333333333333334,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+            "key": "/metrics/val_eval/hazard_recall_any_class",
+            "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+          }
+        },
+        "ece_uniform": {
+          "value": 0.029504666152071604,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+            "key": "/metrics/val_eval/ece_uniform",
+            "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+          }
+        },
+        "s0_saved": {
+          "value": 0.27570241905120485,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+            "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval/downlink_saved",
+            "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+          }
+        },
+        "s0_missed": {
+          "value": 0.023809523809523808,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+            "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval/missed_hazard_rate",
+            "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+          }
+        },
+        "two_threshold_saved": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "two_threshold_missed": {
+          "value": null,
+          "reason": "two-threshold policy not evaluated in this gate"
+        },
+        "p50_ms": {
+          "value": 173.33254750019478,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+            "key": "/timing_rule1/p50_ms",
+            "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+          }
+        },
+        "p95_ms": {
+          "value": 179.85392164996483,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+            "key": "/timing_rule1/p95_ms",
+            "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+          }
+        },
+        "tiles_per_s": {
+          "value": 5.68083996812677,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+            "key": "/timing_rule1/tiles_per_s",
+            "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+          }
+        },
+        "peak_memory": {
+          "value": 13.948422908782959,
+          "source": {
+            "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+            "key": "/peak_vram_gib",
+            "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+          }
+        }
+      },
+      "intervals": {
+        "macro_f1": {
+          "low": {
+            "value": 0.5149182579442131,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/macro_f1/1",
+              "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+            }
+          },
+          "high": {
+            "value": 0.7147165584485513,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/macro_f1/2",
+              "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+            }
+          }
+        },
+        "hazard_recall": {
+          "low": {
+            "value": 0.6246073446327683,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/hazard_recall/1",
+              "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+            }
+          },
+          "high": {
+            "value": 0.9079925127533552,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/hazard_recall/2",
+              "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+            }
+          }
+        },
+        "ece_uniform": {
+          "low": {
+            "value": 0.024906582861076238,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/ece_uniform/1",
+              "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+            }
+          },
+          "high": {
+            "value": 0.10404039311635245,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+              "key": "/metrics/val_eval/ci95_event_cluster/ece_uniform/2",
+              "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+            }
+          }
+        },
+        "s0_saved": {
+          "low": {
+            "value": 0.23386445886948531,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/1",
+              "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+            }
+          },
+          "high": {
+            "value": 0.36264283123538743,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/downlink_saved/2",
+              "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+            }
+          }
+        },
+        "s0_missed": {
+          "low": {
+            "value": 0.008143115081250596,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/1",
+              "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+            }
+          },
+          "high": {
+            "value": 0.06840387800662537,
+            "source": {
+              "file": "artifacts/s2/l4_vllm_fp8_eval.json",
+              "key": "/metrics/cal_fit_tau_operating_points/0.05/val_eval_ci95_event_cluster/missed_hazard_rate/2",
+              "sha256": "6e7d62ddb2098e33b69c57c7604e680a69933aa90285f70af9172ef0c593b24d"
+            }
+          }
+        },
+        "two_threshold_saved": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        },
+        "two_threshold_missed": {
+          "low": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          },
+          "high": {
+            "value": null,
+            "reason": "two-threshold policy not evaluated in this gate"
+          }
+        }
+      }
+    },
+    {
+      "id": "adapted_bf16_calibrated",
+      "label": "Triage, adapted BF16 (S3, recalibrated)",
+      "gate": "S3",
+      "platform": "rtx3090_server",
+      "scores_platform": null,
+      "cells": {
+        "joules_per_tile": {
+          "value": null,
+          "reason": "Jetson-only measurement"
+        },
+        "macro_f1": {
+          "value": 0.6448953774800339,
+          "source": {
+            "file": "artifacts/s3/s3_eval.json",
+            "key": "/rows/adapted_bf16/variants/recalibrated/metrics/macro_f1",
+            "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+          }
+        },
+        "hazard_recall": {
+          "value": 0.7827380952380952,
+          "source": {
+            "file": "artifacts/s3/s3_eval.json",
+            "key": "/rows/adapted_bf16/variants/recalibrated/metrics/hazard_recall_any_class",
+            "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+          }
+        },
+        "ece_uniform": {
+          "value": 0.03415406062196703,
+          "source": {
+            "file": "artifacts/s3/s3_eval.json",
+            "key": "/rows/adapted_bf16/variants/recalibrated/metrics/ece_uniform",
+            "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+          }
+        },
+        "s0_saved": {
+          "value": 0.23354403943900603,
+          "source": {
+            "file": "artifacts/s3/s3_eval.json",
+            "key": "/rows/adapted_bf16/variants/recalibrated/primary_policy/0.05~1clopper_pearson/val_eval/downlink_saved",
+            "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+          }
+        },
+        "s0_missed": {
+          "value": 0.017857142857142856,
+          "source": {
+            "file": "artifacts/s3/s3_eval.json",
+            "key": "/rows/adapted_bf16/variants/recalibrated/primary_policy/0.05~1clopper_pearson/val_eval/missed_hazard_rate",
+            "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+          }
+        },
+        "two_threshold_saved": {
+          "value": 0.5504679852221386,
+          "source": {
+            "file": "artifacts/s3/s3_eval.json",
+            "key": "/rows/adapted_bf16/variants/recalibrated/two_threshold_policy/0.05/val_eval/downlink_saved",
+            "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+          }
+        },
+        "two_threshold_missed": {
+          "value": 0.017857142857142856,
+          "source": {
+            "file": "artifacts/s3/s3_eval.json",
+            "key": "/rows/adapted_bf16/variants/recalibrated/two_threshold_policy/0.05/val_eval/missed_hazard_rate",
+            "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+          }
+        },
+        "p50_ms": {
+          "value": null,
+          "reason": "server triage runtime not benchmarked in S3"
+        },
+        "p95_ms": {
+          "value": null,
+          "reason": "server triage runtime not benchmarked in S3"
+        },
+        "tiles_per_s": {
+          "value": null,
+          "reason": "server triage runtime not benchmarked in S3"
+        },
+        "peak_memory": {
+          "value": null,
+          "reason": "server triage runtime not benchmarked in S3"
+        }
+      },
+      "intervals": {
+        "macro_f1": {
+          "low": {
+            "value": 0.46258487819515387,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/adapted_bf16/variants/recalibrated/cis/macro_f1/ci95_event_cluster/1",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          },
+          "high": {
+            "value": 0.6917201188463468,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/adapted_bf16/variants/recalibrated/cis/macro_f1/ci95_event_cluster/2",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          }
+        },
+        "hazard_recall": {
+          "low": {
+            "value": 0.5781087167133618,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/adapted_bf16/variants/recalibrated/cis/hazard_recall/ci95_event_cluster/1",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          },
+          "high": {
+            "value": 0.8621938184560132,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/adapted_bf16/variants/recalibrated/cis/hazard_recall/ci95_event_cluster/2",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          }
+        },
+        "ece_uniform": {
+          "low": {
+            "value": 0.03265451687300044,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/adapted_bf16/variants/recalibrated/cis/ece_uniform/ci95_event_cluster/1",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          },
+          "high": {
+            "value": 0.12900623417127244,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/adapted_bf16/variants/recalibrated/cis/ece_uniform/ci95_event_cluster/2",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          }
+        },
+        "s0_saved": {
+          "low": {
+            "value": 0.19264134046788065,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/adapted_bf16/variants/recalibrated/primary_policy/0.05~1clopper_pearson/val_eval_cis/downlink_saved/ci95_event_cluster/1",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          },
+          "high": {
+            "value": 0.3155904257194622,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/adapted_bf16/variants/recalibrated/primary_policy/0.05~1clopper_pearson/val_eval_cis/downlink_saved/ci95_event_cluster/2",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          }
+        },
+        "s0_missed": {
+          "low": {
+            "value": 0.004402796811502115,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/adapted_bf16/variants/recalibrated/primary_policy/0.05~1clopper_pearson/val_eval_cis/missed_hazard_rate/ci95_event_cluster/1",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          },
+          "high": {
+            "value": 0.05368709762186308,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/adapted_bf16/variants/recalibrated/primary_policy/0.05~1clopper_pearson/val_eval_cis/missed_hazard_rate/ci95_event_cluster/2",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          }
+        },
+        "two_threshold_saved": {
+          "low": {
+            "value": 0.5085627084022952,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/adapted_bf16/variants/recalibrated/two_threshold_policy/0.05/val_eval_cis/downlink_saved/ci95_event_cluster/1",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          },
+          "high": {
+            "value": 0.5930527109572166,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/adapted_bf16/variants/recalibrated/two_threshold_policy/0.05/val_eval_cis/downlink_saved/ci95_event_cluster/2",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          }
+        },
+        "two_threshold_missed": {
+          "low": {
+            "value": 0.004402796811502115,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/adapted_bf16/variants/recalibrated/two_threshold_policy/0.05/val_eval_cis/missed_hazard_rate/ci95_event_cluster/1",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          },
+          "high": {
+            "value": 0.05368709762186308,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/adapted_bf16/variants/recalibrated/two_threshold_policy/0.05/val_eval_cis/missed_hazard_rate/ci95_event_cluster/2",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "vllm_w4a16_calibrated",
+      "label": "Triage, vLLM W4A16 (S3, recalibrated)",
+      "gate": "S3",
+      "platform": "rtx3090_server",
+      "scores_platform": null,
+      "cells": {
+        "joules_per_tile": {
+          "value": null,
+          "reason": "Jetson-only measurement"
+        },
+        "macro_f1": {
+          "value": 0.6386235169518361,
+          "source": {
+            "file": "artifacts/s3/s3_eval.json",
+            "key": "/rows/vllm_w4a16/variants/recalibrated/metrics/macro_f1",
+            "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+          }
+        },
+        "hazard_recall": {
+          "value": 0.7678571428571429,
+          "source": {
+            "file": "artifacts/s3/s3_eval.json",
+            "key": "/rows/vllm_w4a16/variants/recalibrated/metrics/hazard_recall_any_class",
+            "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+          }
+        },
+        "ece_uniform": {
+          "value": 0.02924254916728377,
+          "source": {
+            "file": "artifacts/s3/s3_eval.json",
+            "key": "/rows/vllm_w4a16/variants/recalibrated/metrics/ece_uniform",
+            "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+          }
+        },
+        "s0_saved": {
+          "value": 0.23354403943900603,
+          "source": {
+            "file": "artifacts/s3/s3_eval.json",
+            "key": "/rows/vllm_w4a16/variants/recalibrated/primary_policy/0.05~1clopper_pearson/val_eval/downlink_saved",
+            "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+          }
+        },
+        "s0_missed": {
+          "value": 0.01636904761904762,
+          "source": {
+            "file": "artifacts/s3/s3_eval.json",
+            "key": "/rows/vllm_w4a16/variants/recalibrated/primary_policy/0.05~1clopper_pearson/val_eval/missed_hazard_rate",
+            "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+          }
+        },
+        "two_threshold_saved": {
+          "value": 0.5504679852221386,
+          "source": {
+            "file": "artifacts/s3/s3_eval.json",
+            "key": "/rows/vllm_w4a16/variants/recalibrated/two_threshold_policy/0.05/val_eval/downlink_saved",
+            "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+          }
+        },
+        "two_threshold_missed": {
+          "value": 0.01636904761904762,
+          "source": {
+            "file": "artifacts/s3/s3_eval.json",
+            "key": "/rows/vllm_w4a16/variants/recalibrated/two_threshold_policy/0.05/val_eval/missed_hazard_rate",
+            "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+          }
+        },
+        "p50_ms": {
+          "value": null,
+          "reason": "server triage runtime not benchmarked in S3"
+        },
+        "p95_ms": {
+          "value": null,
+          "reason": "server triage runtime not benchmarked in S3"
+        },
+        "tiles_per_s": {
+          "value": null,
+          "reason": "server triage runtime not benchmarked in S3"
+        },
+        "peak_memory": {
+          "value": null,
+          "reason": "server triage runtime not benchmarked in S3"
+        }
+      },
+      "intervals": {
+        "macro_f1": {
+          "low": {
+            "value": 0.4585409237135244,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/vllm_w4a16/variants/recalibrated/cis/macro_f1/ci95_event_cluster/1",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          },
+          "high": {
+            "value": 0.6815718825241608,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/vllm_w4a16/variants/recalibrated/cis/macro_f1/ci95_event_cluster/2",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          }
+        },
+        "hazard_recall": {
+          "low": {
+            "value": 0.5624526515151516,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/vllm_w4a16/variants/recalibrated/cis/hazard_recall/ci95_event_cluster/1",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          },
+          "high": {
+            "value": 0.8452300155395451,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/vllm_w4a16/variants/recalibrated/cis/hazard_recall/ci95_event_cluster/2",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          }
+        },
+        "ece_uniform": {
+          "low": {
+            "value": 0.027323361618079956,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/vllm_w4a16/variants/recalibrated/cis/ece_uniform/ci95_event_cluster/1",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          },
+          "high": {
+            "value": 0.12056712808333178,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/vllm_w4a16/variants/recalibrated/cis/ece_uniform/ci95_event_cluster/2",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          }
+        },
+        "s0_saved": {
+          "low": {
+            "value": 0.19264861848480877,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/vllm_w4a16/variants/recalibrated/primary_policy/0.05~1clopper_pearson/val_eval_cis/downlink_saved/ci95_event_cluster/1",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          },
+          "high": {
+            "value": 0.3141747739055369,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/vllm_w4a16/variants/recalibrated/primary_policy/0.05~1clopper_pearson/val_eval_cis/downlink_saved/ci95_event_cluster/2",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          }
+        },
+        "s0_missed": {
+          "low": {
+            "value": 0.0029834795249593514,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/vllm_w4a16/variants/recalibrated/primary_policy/0.05~1clopper_pearson/val_eval_cis/missed_hazard_rate/ci95_event_cluster/1",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          },
+          "high": {
+            "value": 0.051620158499832564,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/vllm_w4a16/variants/recalibrated/primary_policy/0.05~1clopper_pearson/val_eval_cis/missed_hazard_rate/ci95_event_cluster/2",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          }
+        },
+        "two_threshold_saved": {
+          "low": {
+            "value": 0.5078672869363183,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/vllm_w4a16/variants/recalibrated/two_threshold_policy/0.05/val_eval_cis/downlink_saved/ci95_event_cluster/1",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          },
+          "high": {
+            "value": 0.5992116028242311,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/vllm_w4a16/variants/recalibrated/two_threshold_policy/0.05/val_eval_cis/downlink_saved/ci95_event_cluster/2",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          }
+        },
+        "two_threshold_missed": {
+          "low": {
+            "value": 0.0029834795249593514,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/vllm_w4a16/variants/recalibrated/two_threshold_policy/0.05/val_eval_cis/missed_hazard_rate/ci95_event_cluster/1",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          },
+          "high": {
+            "value": 0.051620158499832564,
+            "source": {
+              "file": "artifacts/s3/s3_eval.json",
+              "key": "/rows/vllm_w4a16/variants/recalibrated/two_threshold_policy/0.05/val_eval_cis/missed_hazard_rate/ci95_event_cluster/2",
+              "sha256": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "adapted_bf16_s4_raw",
+      "label": "Raw-score triage, adapted BF16 (S4 fit)",
+      "gate": "S4",
+      "platform": "rtx3090_server",
+      "scores_platform": null,
+      "cells": {
+        "joules_per_tile": {
+          "value": null,
+          "reason": "Jetson-only measurement"
+        },
+        "macro_f1": {
+          "value": 0.6714139068758916,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/adapted_bf16/variants/raw/metrics/macro_f1",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "hazard_recall": {
+          "value": 0.8392857142857143,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/adapted_bf16/variants/raw/metrics/hazard_recall_any_class",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "ece_uniform": {
+          "value": 0.03745055984993193,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/adapted_bf16/variants/raw/metrics/ece_uniform",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "s0_saved": {
+          "value": 0.23354403943900603,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/adapted_bf16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval/downlink_saved",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "s0_missed": {
+          "value": 0.017857142857142856,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/adapted_bf16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval/missed_hazard_rate",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "two_threshold_saved": {
+          "value": 0.5451969008847892,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/adapted_bf16/variants/raw/two_threshold_policy/0.05/val_eval/downlink_saved",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "two_threshold_missed": {
+          "value": 0.017857142857142856,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/adapted_bf16/variants/raw/two_threshold_policy/0.05/val_eval/missed_hazard_rate",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "p50_ms": {
+          "value": null,
+          "reason": "server triage runtime not benchmarked in S4"
+        },
+        "p95_ms": {
+          "value": null,
+          "reason": "server triage runtime not benchmarked in S4"
+        },
+        "tiles_per_s": {
+          "value": null,
+          "reason": "server triage runtime not benchmarked in S4"
+        },
+        "peak_memory": {
+          "value": null,
+          "reason": "server triage runtime not benchmarked in S4"
+        }
+      },
+      "intervals": {
+        "macro_f1": {
+          "low": {
+            "value": 0.5144364994539973,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/adapted_bf16/variants/raw/cis/macro_f1/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.7121433517954634,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/adapted_bf16/variants/raw/cis/macro_f1/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "hazard_recall": {
+          "low": {
+            "value": 0.6315517475860193,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/adapted_bf16/variants/raw/cis/hazard_recall/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.9124575646335341,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/adapted_bf16/variants/raw/cis/hazard_recall/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "ece_uniform": {
+          "low": {
+            "value": 0.029445858270698396,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/adapted_bf16/variants/raw/cis/ece_uniform/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.11536698451494087,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/adapted_bf16/variants/raw/cis/ece_uniform/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "s0_saved": {
+          "low": {
+            "value": 0.19264134046788065,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/adapted_bf16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval_cis/downlink_saved/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.3155904257194622,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/adapted_bf16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval_cis/downlink_saved/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "s0_missed": {
+          "low": {
+            "value": 0.004402796811502115,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/adapted_bf16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval_cis/missed_hazard_rate/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.05368709762186308,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/adapted_bf16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval_cis/missed_hazard_rate/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "two_threshold_saved": {
+          "low": {
+            "value": 0.5066416407439318,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/adapted_bf16/variants/raw/two_threshold_policy/0.05/val_eval_cis/downlink_saved/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.5921339431386986,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/adapted_bf16/variants/raw/two_threshold_policy/0.05/val_eval_cis/downlink_saved/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "two_threshold_missed": {
+          "low": {
+            "value": 0.004402796811502115,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/adapted_bf16/variants/raw/two_threshold_policy/0.05/val_eval_cis/missed_hazard_rate/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.05368709762186308,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/adapted_bf16/variants/raw/two_threshold_policy/0.05/val_eval_cis/missed_hazard_rate/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "vllm_w4a16_s4_raw",
+      "label": "Raw-score triage, vLLM W4A16 (S4 fit)",
+      "gate": "S4",
+      "platform": "rtx3090_server",
+      "scores_platform": null,
+      "cells": {
+        "joules_per_tile": {
+          "value": null,
+          "reason": "Jetson-only measurement"
+        },
+        "macro_f1": {
+          "value": 0.6731969674768745,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/vllm_w4a16/variants/raw/metrics/macro_f1",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "hazard_recall": {
+          "value": 0.8258928571428571,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/vllm_w4a16/variants/raw/metrics/hazard_recall_any_class",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "ece_uniform": {
+          "value": 0.031566798095070604,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/vllm_w4a16/variants/raw/metrics/ece_uniform",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "s0_saved": {
+          "value": 0.23354403943900603,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/vllm_w4a16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval/downlink_saved",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "s0_missed": {
+          "value": 0.01636904761904762,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/vllm_w4a16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval/missed_hazard_rate",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "two_threshold_saved": {
+          "value": 0.5346547322100903,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/vllm_w4a16/variants/raw/two_threshold_policy/0.05/val_eval/downlink_saved",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "two_threshold_missed": {
+          "value": 0.01636904761904762,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/vllm_w4a16/variants/raw/two_threshold_policy/0.05/val_eval/missed_hazard_rate",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "p50_ms": {
+          "value": null,
+          "reason": "server triage runtime not benchmarked in S4"
+        },
+        "p95_ms": {
+          "value": null,
+          "reason": "server triage runtime not benchmarked in S4"
+        },
+        "tiles_per_s": {
+          "value": null,
+          "reason": "server triage runtime not benchmarked in S4"
+        },
+        "peak_memory": {
+          "value": null,
+          "reason": "server triage runtime not benchmarked in S4"
+        }
+      },
+      "intervals": {
+        "macro_f1": {
+          "low": {
+            "value": 0.5096560175185906,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/vllm_w4a16/variants/raw/cis/macro_f1/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.7143624563021314,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/vllm_w4a16/variants/raw/cis/macro_f1/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "hazard_recall": {
+          "low": {
+            "value": 0.6147261549925485,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/vllm_w4a16/variants/raw/cis/hazard_recall/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.9028155907210934,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/vllm_w4a16/variants/raw/cis/hazard_recall/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "ece_uniform": {
+          "low": {
+            "value": 0.02696265523621225,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/vllm_w4a16/variants/raw/cis/ece_uniform/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.11073276358531269,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/vllm_w4a16/variants/raw/cis/ece_uniform/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "s0_saved": {
+          "low": {
+            "value": 0.19264861848480877,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/vllm_w4a16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval_cis/downlink_saved/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.3141747739055369,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/vllm_w4a16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval_cis/downlink_saved/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "s0_missed": {
+          "low": {
+            "value": 0.0029834795249593514,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/vllm_w4a16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval_cis/missed_hazard_rate/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.051620158499832564,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/vllm_w4a16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval_cis/missed_hazard_rate/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "two_threshold_saved": {
+          "low": {
+            "value": 0.4955167454741288,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/vllm_w4a16/variants/raw/two_threshold_policy/0.05/val_eval_cis/downlink_saved/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.5870082701241363,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/vllm_w4a16/variants/raw/two_threshold_policy/0.05/val_eval_cis/downlink_saved/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "two_threshold_missed": {
+          "low": {
+            "value": 0.0029834795249593514,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/vllm_w4a16/variants/raw/two_threshold_policy/0.05/val_eval_cis/missed_hazard_rate/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.051620158499832564,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/vllm_w4a16/variants/raw/two_threshold_policy/0.05/val_eval_cis/missed_hazard_rate/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "jetson_w4a16",
+      "label": "Jetson W4A16 (TensorRT-Edge-LLM)",
+      "gate": "S4",
+      "platform": "jetson_edge_verified",
+      "scores_platform": "jetson_edge_verified",
+      "cells": {
+        "joules_per_tile": {
+          "value": null,
+          "reason": "not yet measured"
+        },
+        "macro_f1": {
+          "value": 0.6711909197081493,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/jetson_w4a16/variants/raw/metrics/macro_f1",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "hazard_recall": {
+          "value": 0.8333333333333334,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/jetson_w4a16/variants/raw/metrics/hazard_recall_any_class",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "ece_uniform": {
+          "value": 0.03418743958722513,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/jetson_w4a16/variants/raw/metrics/ece_uniform",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "s0_saved": {
+          "value": 0.2395666650978916,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/jetson_w4a16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval/downlink_saved",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "s0_missed": {
+          "value": 0.01636904761904762,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/jetson_w4a16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval/missed_hazard_rate",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "two_threshold_saved": {
+          "value": 0.5459484422063253,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/jetson_w4a16/variants/raw/two_threshold_policy/0.05/val_eval/downlink_saved",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "two_threshold_missed": {
+          "value": 0.01636904761904762,
+          "source": {
+            "file": "artifacts/s4/s4_eval.json",
+            "key": "/rows/jetson_w4a16/variants/raw/two_threshold_policy/0.05/val_eval/missed_hazard_rate",
+            "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+          }
+        },
+        "p50_ms": {
+          "value": null,
+          "reason": "not yet measured"
+        },
+        "p95_ms": {
+          "value": null,
+          "reason": "not yet measured"
+        },
+        "tiles_per_s": {
+          "value": null,
+          "reason": "not yet measured"
+        },
+        "peak_memory": {
+          "value": null,
+          "reason": "not yet measured"
+        }
+      },
+      "intervals": {
+        "macro_f1": {
+          "low": {
+            "value": 0.5095879633636509,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/jetson_w4a16/variants/raw/cis/macro_f1/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.7144946463899632,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/jetson_w4a16/variants/raw/cis/macro_f1/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "hazard_recall": {
+          "low": {
+            "value": 0.6246073446327683,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/jetson_w4a16/variants/raw/cis/hazard_recall/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.9071519623545141,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/jetson_w4a16/variants/raw/cis/hazard_recall/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "ece_uniform": {
+          "low": {
+            "value": 0.03126029650404038,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/jetson_w4a16/variants/raw/cis/ece_uniform/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.11755205178101985,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/jetson_w4a16/variants/raw/cis/ece_uniform/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "s0_saved": {
+          "low": {
+            "value": 0.19899651022694106,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/jetson_w4a16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval_cis/downlink_saved/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.32270061555651386,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/jetson_w4a16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval_cis/downlink_saved/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "s0_missed": {
+          "low": {
+            "value": 0.0029834795249593514,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/jetson_w4a16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval_cis/missed_hazard_rate/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.051620158499832564,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/jetson_w4a16/variants/raw/primary_policy/0.05~1clopper_pearson/val_eval_cis/missed_hazard_rate/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "two_threshold_saved": {
+          "low": {
+            "value": 0.5072068121107363,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/jetson_w4a16/variants/raw/two_threshold_policy/0.05/val_eval_cis/downlink_saved/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.5977578900884042,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/jetson_w4a16/variants/raw/two_threshold_policy/0.05/val_eval_cis/downlink_saved/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        },
+        "two_threshold_missed": {
+          "low": {
+            "value": 0.0029834795249593514,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/jetson_w4a16/variants/raw/two_threshold_policy/0.05/val_eval_cis/missed_hazard_rate/ci95_event_cluster/1",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          },
+          "high": {
+            "value": 0.051620158499832564,
+            "source": {
+              "file": "artifacts/s4/s4_eval.json",
+              "key": "/rows/jetson_w4a16/variants/raw/two_threshold_policy/0.05/val_eval_cis/missed_hazard_rate/ci95_event_cluster/2",
+              "sha256": "6625e30df68f8fb05d2bd9730342f069fa26a58d17545cb1df30c0f6f9d07f43"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "a100_adapted_bf16",
+      "label": "Adapted BF16, eager (A100 spot check)",
+      "gate": "S5",
+      "platform": null,
+      "scores_platform": null,
+      "cells": {
+        "joules_per_tile": {
+          "value": null,
+          "reason": "Jetson-only measurement"
+        },
+        "macro_f1": {
+          "value": null,
+          "reason": "not measured: a second val_eval read is outside S5"
+        },
+        "hazard_recall": {
+          "value": null,
+          "reason": "not measured: a second val_eval read is outside S5"
+        },
+        "ece_uniform": {
+          "value": null,
+          "reason": "not measured: a second val_eval read is outside S5"
+        },
+        "s0_saved": {
+          "value": null,
+          "reason": "not measured: a second val_eval read is outside S5"
+        },
+        "s0_missed": {
+          "value": null,
+          "reason": "not measured: a second val_eval read is outside S5"
+        },
+        "two_threshold_saved": {
+          "value": null,
+          "reason": "not measured: a second val_eval read is outside S5"
+        },
+        "two_threshold_missed": {
+          "value": null,
+          "reason": "not measured: a second val_eval read is outside S5"
+        },
+        "p50_ms": {
+          "value": null,
+          "reason": "no A100 record committed"
+        },
+        "p95_ms": {
+          "value": null,
+          "reason": "no A100 record committed"
+        },
+        "tiles_per_s": {
+          "value": null,
+          "reason": "no A100 record committed"
+        },
+        "peak_memory": {
+          "value": null,
+          "reason": "no A100 record committed"
+        }
+      },
+      "intervals": {
+        "macro_f1": {
+          "low": {
+            "value": null,
+            "reason": "not measured: a second val_eval read is outside S5"
+          },
+          "high": {
+            "value": null,
+            "reason": "not measured: a second val_eval read is outside S5"
+          }
+        },
+        "hazard_recall": {
+          "low": {
+            "value": null,
+            "reason": "not measured: a second val_eval read is outside S5"
+          },
+          "high": {
+            "value": null,
+            "reason": "not measured: a second val_eval read is outside S5"
+          }
+        },
+        "ece_uniform": {
+          "low": {
+            "value": null,
+            "reason": "not measured: a second val_eval read is outside S5"
+          },
+          "high": {
+            "value": null,
+            "reason": "not measured: a second val_eval read is outside S5"
+          }
+        },
+        "s0_saved": {
+          "low": {
+            "value": null,
+            "reason": "not measured: a second val_eval read is outside S5"
+          },
+          "high": {
+            "value": null,
+            "reason": "not measured: a second val_eval read is outside S5"
+          }
+        },
+        "s0_missed": {
+          "low": {
+            "value": null,
+            "reason": "not measured: a second val_eval read is outside S5"
+          },
+          "high": {
+            "value": null,
+            "reason": "not measured: a second val_eval read is outside S5"
+          }
+        },
+        "two_threshold_saved": {
+          "low": {
+            "value": null,
+            "reason": "not measured: a second val_eval read is outside S5"
+          },
+          "high": {
+            "value": null,
+            "reason": "not measured: a second val_eval read is outside S5"
+          }
+        },
+        "two_threshold_missed": {
+          "low": {
+            "value": null,
+            "reason": "not measured: a second val_eval read is outside S5"
+          },
+          "high": {
+            "value": null,
+            "reason": "not measured: a second val_eval read is outside S5"
+          }
+        }
+      }
+    }
+  ],
+  "jetson_cal_fit_parity_platforms": {
+    "platform": "rtx3090_server",
+    "scores_platform": "jetson_edge_verified"
+  },
+  "jetson_batch_4": {
+    "p50_ms": {
+      "value": null,
+      "reason": "not yet measured"
+    },
+    "p95_ms": {
+      "value": null,
+      "reason": "not yet measured"
+    },
+    "tiles_per_s": {
+      "value": null,
+      "reason": "not yet measured"
+    },
+    "joules_per_tile": {
+      "value": null,
+      "reason": "not yet measured"
+    }
+  },
+  "jetson_soak": {
+    "p50_ms": {
+      "value": null,
+      "reason": "not yet measured"
+    },
+    "p95_ms": {
+      "value": null,
+      "reason": "not yet measured"
+    },
+    "tiles_per_s": {
+      "value": null,
+      "reason": "not yet measured"
+    },
+    "joules_per_tile": {
+      "value": null,
+      "reason": "not yet measured"
+    }
+  },
+  "jetson_memory": {
+    "model_footprint_gb": {
+      "value": null,
+      "reason": "not yet measured"
+    },
+    "tegrastats_ram_rise_gb_max": {
+      "value": null,
+      "reason": "not yet measured"
+    }
+  },
+  "spot_checks": [
+    {
+      "file": "artifacts/s5/rtx3090_spot.json",
+      "platform": "rtx3090_server",
+      "cells": {
+        "p50_ms": {
+          "value": 195.54965799034107,
+          "source": {
+            "file": "artifacts/s5/rtx3090_spot.json",
+            "key": "/timing/p50_ms",
+            "sha256": "856e356cc4adffd519e3ad10bad2d4d407cde590bf4b7255f37745e8b86dfb76"
+          }
+        },
+        "p95_ms": {
+          "value": 197.35575722443173,
+          "source": {
+            "file": "artifacts/s5/rtx3090_spot.json",
+            "key": "/timing/p95_ms",
+            "sha256": "856e356cc4adffd519e3ad10bad2d4d407cde590bf4b7255f37745e8b86dfb76"
+          }
+        },
+        "tiles_per_s": {
+          "value": 5.1084666326961425,
+          "source": {
+            "file": "artifacts/s5/rtx3090_spot.json",
+            "key": "/timing/tiles_per_s",
+            "sha256": "856e356cc4adffd519e3ad10bad2d4d407cde590bf4b7255f37745e8b86dfb76"
+          }
+        },
+        "peak_memory": {
+          "value": 15.5261549949646,
+          "source": {
+            "file": "artifacts/s5/rtx3090_spot.json",
+            "key": "/peak_vram_gib",
+            "sha256": "856e356cc4adffd519e3ad10bad2d4d407cde590bf4b7255f37745e8b86dfb76"
+          }
+        },
+        "top1_flip_rate": {
+          "value": 0.0,
+          "source": {
+            "file": "artifacts/s5/rtx3090_spot.json",
+            "key": "/parity/top1_flip_rate",
+            "sha256": "856e356cc4adffd519e3ad10bad2d4d407cde590bf4b7255f37745e8b86dfb76"
+          }
+        },
+        "largest_centred_difference": {
+          "value": 0.0,
+          "source": {
+            "file": "artifacts/s5/rtx3090_spot.json",
+            "key": "/parity/largest_centred_difference",
+            "sha256": "856e356cc4adffd519e3ad10bad2d4d407cde590bf4b7255f37745e8b86dfb76"
+          }
+        }
+      },
+      "check_pass": {
+        "value": true,
+        "source": {
+          "file": "artifacts/s5/rtx3090_spot.json",
+          "key": "/checks/top1_flip_rate_le_2_percent",
+          "sha256": "856e356cc4adffd519e3ad10bad2d4d407cde590bf4b7255f37745e8b86dfb76"
+        }
+      }
+    }
+  ],
+  "colab_compute_units": {
+    "S0": {
+      "value": null,
+      "reason": "spend recorded in docs/specs/s0-dataset-and-baseline.md decision log only"
+    },
+    "S1": {
+      "value": null,
+      "reason": "spend recorded in docs/specs/s1-adaptation.md decision log only"
+    },
+    "S2": {
+      "value": null,
+      "reason": "spend recorded in docs/specs/s2-quantization.md decision log only"
+    },
+    "S3": {
+      "value": null,
+      "reason": "spend recorded in artifacts/s3/README.md only"
+    },
+    "S4": {
+      "value": null,
+      "reason": "Colab spend not recorded in JSON"
+    },
+    "S5": {
+      "value": null,
+      "reason": "Colab spend not recorded in JSON"
+    }
+  }
+}

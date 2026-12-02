@@ -67,6 +67,15 @@ uv run --extra server python profiling/prep_kernel.py --model <snapshot> --root 
 uv run python benchmarks/scripts/score_s2.py
 ```
 
+## Commands (Gate S5)
+
+```bash
+# master table, provenance and figures from committed JSON evidence (CPU only)
+uv run --extra plots python benchmarks/scripts/build_summary.py
+# quality gates
+.venv/bin/ruff format --check . && .venv/bin/ruff check . && .venv/bin/mypy && .venv/bin/pytest
+```
+
 ## Modules
 
 - `eo_triage.data`: taxonomy and labelling rule, grouped split assignment and leakage checks, SAR dB scaling and false-colour PNG.
