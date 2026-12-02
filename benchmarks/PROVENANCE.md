@@ -45,3 +45,25 @@ The frozen benchmark derived from MMFlood is `benchmarks/frozen/eo-triage-v1.loc
 - ResNet-18 architecture from `torchvision` 0.26 (BSD-3-Clause), **randomly initialised** and
   trained only on `train_adapt`; no pretrained weights are downloaded.
 - Spectral logistic regression on fixed dB statistics, NumPy only, trained only on `train_adapt`.
+
+## Runtimes and tooling (Gates S2–S4)
+
+Each licence below was checked on its canonical page on 2026-12-02 (S5 release audit). None of
+these projects is vendored here beyond the files named in their source headers.
+
+| Component | Version used | Licence (as declared at the source) | Used for |
+| --- | --- | --- | --- |
+| [vLLM](https://github.com/vllm-project/vllm) | 0.31.0 | Apache-2.0 | S2 serving of the BF16, W4A16 and FP8 rows |
+| [llm-compressor](https://github.com/vllm-project/llm-compressor) | 0.15.0 | Apache-2.0 | S2 GPTQ W4A16 build |
+| [compressed-tensors](https://pypi.org/project/compressed-tensors/) | 0.20.1 | Apache-2.0 | W4A16 checkpoint format, S4 lossless repack |
+| [TensorRT-Edge-LLM](https://github.com/NVIDIA/TensorRT-Edge-LLM) | 0.10.0, git `71dd1bae` | Apache-2.0 | S4 Jetson runtime; four patches in `patches/`, copied from `basal-omni-inference-opt` |
+| [NVIDIA Model Optimizer](https://github.com/NVIDIA/Model-Optimizer) (`nvidia-modelopt`) | 0.45.0 | Apache-2.0 | S4 ONNX export environment |
+| [nlohmann/json](https://github.com/nlohmann/json) | submodule `722c0349` of TensorRT-Edge-LLM | MIT | header used to compile `benchmarks/jetson/encode_prompts.cpp` on the board (not copied) |
+
+The Gemma 4 base licence link on the model card resolves to the plain Apache License 2.0 text
+(`gemma.ai/resources/apache-2/`). NVIDIA's CUDA, cuDNN and TensorRT libraries (workstation, Colab,
+JetPack 6.2 on the board) are vendor prerequisites under NVIDIA's own licences; they are neither
+distributed nor downloaded by this repository's scripts.
+
+Code copied from the sibling project `basal-omni-inference-opt` (same author, Apache-2.0, commit
+`e292235`) carries a header naming the source file in every copied file.
