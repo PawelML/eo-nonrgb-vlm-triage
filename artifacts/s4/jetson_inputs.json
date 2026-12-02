@@ -1,0 +1,57 @@
+{
+  "gate": "S4",
+  "work_item": "frozen Jetson inputs (exact processor contract, no forward pass)",
+  "platform": "rtx3090_server",
+  "git_commit": "763233471ea6a31992c7c85e512e8b3ab30ee466",
+  "command": "~/CODE/applied-vlm-systems/eo-nonrgb-vlm-triage/.venv/bin/python3 benchmarks/scripts/prepare_jetson_inputs.py --model /data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1 --root /data/eo-nonrgb-vlm-triage/datasets/mmflood/eo-triage-v1 --output /data/eo-nonrgb-vlm-triage/build/s4/inputs --artifact artifacts/s4/jetson_inputs.json",
+  "model": {
+    "snapshot": "/data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1",
+    "merge_report": "artifacts/s1/merge_parity.json",
+    "sha256sums_sha256": "cdc4dcf8112948825c648239693d3fdf10839c02c77fac460c17e5f695763de8",
+    "note": "tokenizer and processor are identical in the S2 W4A16 checkpoint"
+  },
+  "dataset": {
+    "lock": "benchmarks/frozen/eo-triage-v1.lock.json",
+    "lock_sha256": "72f7dd21944630fc7c25c013d6a7e3a2153f96d88072659fea85df5336d6b077"
+  },
+  "prompt_version": "triage-prompt-v1",
+  "vocab_record": "artifacts/s4/vocab_map.json",
+  "labels_written": false,
+  "output": "/data/eo-nonrgb-vlm-triage/build/s4/inputs",
+  "smoke_limit": null,
+  "patch_size": 16,
+  "splits": {
+    "cal_fit": {
+      "decisions": 994,
+      "manifest_sha256": "d0ef60eb4a96e0ea80218d547c16fafb5a54cac0e5f16a03aa8a758446f71b6c",
+      "input_ids_sha256": "700fc54fc0a139bcabfb2a3527d083f96a9c94f01b718ea46389fd057b79b466",
+      "images_sha256": "4c8273eab7a2a28170ff472d64e13c6f1ef261e9d08ad3a4120f4ddc7f9c7818",
+      "image_sizes": [
+        [
+          768,
+          768
+        ]
+      ],
+      "input_tokens_max": 487,
+      "max_soft_tokens": [
+        280
+      ]
+    },
+    "val_eval": {
+      "decisions": 1494,
+      "manifest_sha256": "5342628df09386dd5d99d5615fec3ab5a225ab72a43cd36a15feff9025384d7c",
+      "input_ids_sha256": "ae971b85fc7f2fe8face8dfc02b2f0314cbf25d69bc21f4d9ce62b0d8f7439d1",
+      "images_sha256": "45d67f8abc90ec5ea022f32b672490587a0e01cdecec8c727d5769cf7dd431ff",
+      "image_sizes": [
+        [
+          768,
+          768
+        ]
+      ],
+      "input_tokens_max": 487,
+      "max_soft_tokens": [
+        280
+      ]
+    }
+  }
+}
