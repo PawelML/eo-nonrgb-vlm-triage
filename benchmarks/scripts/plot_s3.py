@@ -454,6 +454,7 @@ def main() -> None:
     )
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     args = parser.parse_args()
+    commit = git_commit(Path("."))  # before any figure is written, which would mark the tree dirty
 
     artifact: dict[str, Any] = json.loads(S3_EVAL.read_text(encoding="utf-8"))
     recorded = artifact["val_eval_probs"]
@@ -478,7 +479,7 @@ def main() -> None:
 
     summary = {
         "gate": "S3",
-        "git_commit": git_commit(Path(".")),
+        "git_commit": commit,
         "command": command_line(),
         "inputs": {
             str(S3_EVAL): sha256_file(S3_EVAL),
