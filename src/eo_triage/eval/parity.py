@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import numpy as np
 import numpy.typing as npt
 
 JETSON_FLIP_RATE_MAX = 0.05
+SPOT_FLIP_RATE_MAX = 0.02  # S5 spot check: top-1 flips <= 2% (docs/specs/s5-summary.md, section 2)
 
 
 def _log_softmax(x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
@@ -68,3 +71,30 @@ def compare_scores(reference: npt.ArrayLike, candidate: npt.ArrayLike) -> dict[s
         "largest_centred_difference": parity["max_abs_error"],
         "rmse_centred": parity["rmse"],
     }
+
+
+def spot_parity(
+    reference_ids: Sequence[object],
+    reference_logits: npt.ArrayLike,
+    ids: Sequence[object],
+    logits: npt.ArrayLike,
+    max_flip_rate: float,
+) -> tuple[dict[str, float | int], bool]:
+    """Compare a run on the first ``len(ids)`` tiles with a reference archive, by locked order.
+
+    The reference must hold at least as many rows as the run, and its first rows must carry the
+    same ``sample_ids`` in the same order; otherwise a ``ValueError`` is raised. Returns the
+    :func:`compare_scores` dict and whether its ``top1_flip_rate`` is at most ``max_flip_rate``.
+    """
+    n = len(ids)
+    if n == 0:
+        raise ValueError("spot parity needs at least one tile")
+    ref_ids = [str(x) for x in reference_ids]
+    run_ids = [str(x) for x in ids]
+    if len(ref_ids) < n:
+        raise ValueError(f"reference holds {len(ref_ids)} rows, the run needs {n}")
+    if ref_ids[:n] != run_ids:
+        raise ValueError("reference sample_ids differ from the run's sample_ids in locked order")
+    ref = np.asarray(reference_logits, dtype=np.float64)
+    result = compare_scores(ref[:n], logits)
+    return result, bool(result["top1_flip_rate"] <= max_flip_rate)
