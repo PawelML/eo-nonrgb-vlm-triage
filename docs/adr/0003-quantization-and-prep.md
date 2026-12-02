@@ -1,8 +1,7 @@
 # ADR-0003 — Quantization and tile preparation for the adapted model
 
-**Status:** Proposed for Gate S2 (2026-12-02); the RTX 3090 rows and the tile-prep decision are
-final, the Colab L4 rows are pending. Every recipe was fixed and checked on `cal_fit` before its
-single `val_eval` read. Spec and full decision log:
+**Status:** Accepted for Gate S2 (2026-12-02). Every recipe was fixed and checked on `cal_fit`
+before its single `val_eval` read; Macro-F1 is 0.671–0.674 and ECE 0.030–0.037 for every row. Spec and full decision log:
 [`docs/specs/s2-quantization.md`](../specs/s2-quantization.md); evidence in `artifacts/s2/`.
 
 ## 1. Serving runtime: vLLM through basal's own media path
@@ -30,7 +29,7 @@ single `val_eval` read. Spec and full decision log:
 
 | Row (`rtx3090_server`, batch 1, Rule 1 cold) | p50 ms | p95 ms | p99 ms | tiles/s | Peak GiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| S1 eager BF16 (`adapted_bf16`) | 196.2 | — | — | 5.08 | 15.5 |
+| S1 eager BF16 (`adapted_bf16`) | 196.2 | 199.9 | 203.0 | 5.08 | 15.5 |
 | vLLM BF16 (`vllm_bf16`) | 112.0 | 115.9 | 117.9 | 8.82 | 18.05* |
 | vLLM W4A16 (`vllm_w4a16`) | 106.9 | 111.1 | 113.1 | 9.30 | 12.69* |
 | vLLM W4A16 + GPU tile prep (`vllm_w4a16_fused`) | 92.6 | 94.3 | 96.8 | 10.71 | 12.69* |
@@ -46,12 +45,34 @@ must address in calibration.
 
 ## 3. FP8 on the Colab L4 (Ada SM 8.9)
 
-*Pending the L4 run.* Recipe fixed before it: vLLM online FP8 (per-tensor weight scales computed at
-load, dynamic activation scales; no `cal_fit` calibration, no FP8 checkpoint upload). vLLM applies
-it to 502 linear layers including the vision and audio towers, a wider scope than the W4A16 recipe;
-this is recorded as a difference, not equalized. The merged model is rebuilt on the VM from the
-public base and the S1 adapter and compared per file and per tensor with the local snapshot; the
-L4 eager BF16 row measures platform drift separately from engine and quantization drift.
+- **Recipe:** vLLM online FP8 (per-tensor weight scales computed at load, dynamic activation
+  scales; no `cal_fit` calibration, no FP8 checkpoint upload). vLLM applies it to 502 linear layers
+  including the vision and audio towers, a wider scope than the W4A16 recipe; recorded as a
+  difference, not equalized. On the L4 it runs on native FP8 tensor cores
+  (`CutlassFP8ScaledMMLinearKernel`); on the RTX 3090 the same flag only gives weight-only Marlin.
+- **Same weights:** the merged model rebuilt on the VM from the public base and the S1 adapter is
+  file-identical to the local snapshot (9 of 9 files).
+- **Checks before `val_eval`:** L4 vLLM BF16 vs S1 eager 0.95% flips (limit 2%); FP8 vs L4 vLLM
+  BF16 1.90% flips, mean KL 2.7e-3 (limit 5%). On `val_eval` FP8 flips 2.5% against L4 vLLM BF16;
+  hazard-recall change against S1 eager −0.6 pp (event CI −1.5 to 0.0).
+- **Run-to-run noise:** vLLM on the L4 is not deterministic across processes (same inputs: up to
+  1 flip in 738 for BF16, 7 for FP8); on the RTX 3090 it is. L4 drift figures include this noise.
+
+| Row (`colab_l4_sm89`, batch 1, Rule 1 cold) | p50 ms | p95 ms | p99 ms | tiles/s | Peak GiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Eager BF16 (`l4_eager_bf16`) | 418.5 | 425.0 | 427.7 | 2.39 | 15.5 |
+| vLLM BF16 (`l4_vllm_bf16`) | 166.7 | 172.0 | 174.7 | 5.92 | 18.03* |
+| vLLM FP8 (`l4_vllm_fp8`) | 173.3 | 179.9 | 182.3 | 5.68 | 13.95* |
+| vLLM BF16 + GPU tile prep | 140.8 | 143.4 | 144.0 | 7.10 | 18.03* |
+| vLLM FP8 + GPU tile prep | 147.5 | 151.7 | 160.4 | 6.67 | 13.95* |
+
+\* including the 2 GiB KV pool.
+
+**Decision:** FP8 is the L4 low-memory row (−4.1 GiB) but not a speed-up: at batch 1 it is 4%
+slower than BF16 (not profiled; dynamic activation quantization is the likely cost). Per tile, the
+L4 is about 1.6× slower than the RTX 3090 on the same software (vLLM BF16 166.7 vs 112.0 ms;
+eager 418.5 vs 196.2 ms is 2.1×). For a server deployment the RTX 3090 W4A16 row with GPU tile prep
+is the fastest measured (92.6 ms, 10.7 tiles/s).
 
 ## 4. Tile preparation: a fused Triton kernel on the vLLM path
 
