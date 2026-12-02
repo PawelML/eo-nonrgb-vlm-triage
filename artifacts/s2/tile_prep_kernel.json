@@ -2,7 +2,7 @@
  "gate": "S2",
  "work_item": "tile-prep kernel parity and timing",
  "platform": "rtx3090_server",
- "git_commit": "c54829c9d5cbadf7e2e3d5a9a6a8380675bdedf9",
+ "git_commit": "c0d17815ee8449383c6d22530755cb6d5fe794ee",
  "command": "~/CODE/applied-vlm-systems/eo-nonrgb-vlm-triage/.venv/bin/python3 profiling/prep_kernel.py --model /data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1 --root /data/eo-nonrgb-vlm-triage/datasets/mmflood/eo-triage-v1",
  "lock_sha256": "72f7dd21944630fc7c25c013d6a7e3a2153f96d88072659fea85df5336d6b077",
  "model": {
@@ -26,6 +26,8 @@
    "cal_fit",
    "val_eval"
   ],
+  "criterion": "max_abs_error <= 1e-3 against the reference processor (plan, Gate S2)",
+  "note": "max_abs_error compares the served BF16 output with the float32 processor output, so it includes BF16 rounding; fp32_output_* use float32 kernel output",
   "per_split": {
    "cal_fit": {
     "tiles": 994,
@@ -34,6 +36,8 @@
     "composite_mismatch_tiles": 0,
     "bf16_not_bitwise_tiles": 0,
     "max_abs_error": 0.0019454360008239746,
+    "fp32_output_max_abs_error": 0.0,
+    "fp32_output_not_bitwise_tiles": 0,
     "position_mismatch_tiles": 0,
     "num_soft_tokens_mismatch_tiles": 0,
     "bitwise_exact": true
@@ -45,6 +49,8 @@
     "composite_mismatch_tiles": 0,
     "bf16_not_bitwise_tiles": 0,
     "max_abs_error": 0.0019454360008239746,
+    "fp32_output_max_abs_error": 0.0,
+    "fp32_output_not_bitwise_tiles": 0,
     "position_mismatch_tiles": 0,
     "num_soft_tokens_mismatch_tiles": 0,
     "bitwise_exact": true
@@ -59,30 +65,30 @@
   "batch": 1,
   "variants": {
    "reference_cpu": {
-    "p50_ms": 17.386722000082955,
-    "p95_ms": 24.24577075289562,
-    "p99_ms": 26.809331124823064,
-    "mean_ms": 17.52359170917771,
-    "tiles_per_s": 57.06592670019044
+    "p50_ms": 20.70082849240862,
+    "p95_ms": 28.13190494634909,
+    "p99_ms": 30.13229866628535,
+    "mean_ms": 20.833292051247554,
+    "tiles_per_s": 48.00009511411411
    },
    "fused_gpu_resident": {
-    "p50_ms": 0.8047110022744164,
-    "p95_ms": 1.1113877160823904,
-    "p99_ms": 1.2414003550657065,
-    "mean_ms": 0.8363491295312997,
-    "tiles_per_s": 1195.67291300992
+    "p50_ms": 0.8848619909258559,
+    "p95_ms": 1.1807995513663627,
+    "p99_ms": 1.280173506529536,
+    "mean_ms": 0.9060498399776407,
+    "tiles_per_s": 1103.6920441646762
    },
    "fused_host_output": {
-    "p50_ms": 1.0304805036867037,
-    "p95_ms": 1.3798205502098426,
-    "p99_ms": 1.5267215186031535,
-    "mean_ms": 1.066653414745815,
-    "tiles_per_s": 937.5116473407637
+    "p50_ms": 1.1595080140978098,
+    "p95_ms": 1.4881418654113072,
+    "p99_ms": 1.5455319525790399,
+    "mean_ms": 1.1903586600965355,
+    "tiles_per_s": 840.0829376239445
    }
   },
   "speedup_vs_reference": {
-   "fused_gpu_resident": 20.952483945308995,
-   "fused_host_output": 16.428571330598142
+   "fused_gpu_resident": 22.993538690721113,
+   "fused_host_output": 17.50169318678962
   }
  }
 }
