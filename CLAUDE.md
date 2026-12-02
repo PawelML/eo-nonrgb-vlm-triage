@@ -48,10 +48,31 @@ uv run --extra server python benchmarks/scripts/run_vlm_zero_shot.py --model /da
 uv run python benchmarks/scripts/score_s1.py
 ```
 
+## Commands (Gate S2)
+
+```bash
+# separate environments on /data: venv-quant (llm-compressor 0.15.0), venv-vllm (vLLM 0.31.0)
+Q=/data/eo-nonrgb-vlm-triage/venv-quant/bin/python; V=/data/eo-nonrgb-vlm-triage/venv-vllm/bin/python
+# GPTQ W4A16: cal_fit 256/738 split and calibration inputs (main env), then the build
+uv run --extra server python benchmarks/scripts/build_w4a16_calibration.py --model /data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1 --root <root>/eo-triage-v1
+$Q benchmarks/scripts/build_w4a16.py --model /data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1 --calibration /data/eo-nonrgb-vlm-triage/build/s2/w4a16_calibration_inputs.pt --output /data/eo-nonrgb-vlm-triage/models/eo-s2-w4a16-gptq
+# vLLM rows: check (738 cal_fit check tiles) -> logits (cal_fit + val_eval once) -> Rule-1 timing
+$V benchmarks/scripts/run_vllm.py --row vllm_w4a16 --checkpoint /data/eo-nonrgb-vlm-triage/models/eo-s2-w4a16-gptq --provenance artifacts/s2/w4a16_build.json --root <root>/eo-triage-v1 --check --reference /data/eo-nonrgb-vlm-triage/build/s2/vllm_bf16/check_logits.npz
+#   then the same with --logits, then --time; add --prep fused for the GPU tile-prep kernels
+# tile-prep profile, kernel parity/timing, Nsight summary
+uv run --extra server python profiling/profile_tile_prep.py --model <snapshot> --root <root>/eo-triage-v1
+uv run --extra server python profiling/prep_kernel.py --model <snapshot> --root <root>/eo-triage-v1
+# Colab L4 rows: benchmarks/colab/s2_l4_vm.sh on the VM; outputs under /data/eo-nonrgb-vlm-triage/build/s2/l4
+# scoring of every S2 row that exists -> artifacts/s2/
+uv run python benchmarks/scripts/score_s2.py
+```
+
 ## Modules
 
 - `eo_triage.data`: taxonomy and labelling rule, grouped split assignment and leakage checks, SAR dB scaling and false-colour PNG.
 - `eo_triage.eval`: the shared evaluator (`scoring`), classification and calibration metrics, downlink byte model and Pareto sweep, bootstrap CIs, logit parity.
+- `eo_triage.prep`: Gate S2 GPU tile preparation: Triton SAR composite kernel, bit-exact Gemma 4 image-prep kernels (copied from the sibling), and the swap into the engines (`fused`).
+- `eo_triage.quant`: `cal_fit` calibration split and the GPTQ W4A16 recipe.
 - `eo_triage.vlm`: basal engine runner (single-pass option-logit readout), the frozen prompt, and LoRA training / fp32 merge / snapshot export (`lora`).
 - `eo_triage.baseline`: ResNet-18 and spectral logistic baselines.
 - `eo_triage.platform`, `eo_triage.provenance`: platform-flag guards and artifact provenance.

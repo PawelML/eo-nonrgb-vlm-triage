@@ -59,6 +59,7 @@ def parity_split(
     composite: SarComposite,
     prep: Gemma4ImagePrep,
     processor: Any,
+    prep_fp32: Gemma4ImagePrep,
 ) -> dict[str, Any]:
     """Compare the fused path with the reference processor on every tile of one split."""
     device = prep.device
@@ -69,6 +70,8 @@ def parity_split(
         "composite_mismatch_tiles": 0,
         "bf16_not_bitwise_tiles": 0,
         "max_abs_error": 0.0,
+        "fp32_output_max_abs_error": 0.0,
+        "fp32_output_not_bitwise_tiles": 0,
         "position_mismatch_tiles": 0,
         "num_soft_tokens_mismatch_tiles": 0,
     }
@@ -87,6 +90,11 @@ def parity_split(
         stats["bf16_not_bitwise_tiles"] += int(not torch.equal(fused_pixels, ref_bf16))
         error = (fused_pixels.float() - ref_fp32).abs().max()
         stats["max_abs_error"] = max(stats["max_abs_error"], float(error.item()))
+        # the same kernels with float32 output, against the processor's float32 output
+        wide = prep_fp32([fused_rgb]).pixel_values
+        stats["fp32_output_not_bitwise_tiles"] += int(not torch.equal(wide, ref_fp32))
+        wide_error = float((wide - ref_fp32).abs().max().item())
+        stats["fp32_output_max_abs_error"] = max(stats["fp32_output_max_abs_error"], wide_error)
 
         # positions are compared as int64, the processor's dtype
         ref_positions = reference["image_position_ids"].to(device, torch.int64)
@@ -175,11 +183,14 @@ def main() -> None:
     processor: Any = auto.from_pretrained(str(args.model)).image_processor
     composite = SarComposite("cuda")
     prep = Gemma4ImagePrep("cuda", torch.bfloat16)
+    prep_fp32 = Gemma4ImagePrep("cuda", torch.float32)
 
     parity: dict[str, Any] = {}
     for split in PARITY_SPLITS:
         records = tiles.load_split(args.root, lock, split)
-        parity[split] = parity_split(args.root, records, split, composite, prep, processor)
+        parity[split] = parity_split(
+            args.root, records, split, composite, prep, processor, prep_fp32
+        )
 
     count = args.warmup + args.iters
     cal_fit = tiles.load_split(args.root, lock, "cal_fit")
@@ -211,7 +222,13 @@ def main() -> None:
             "sha256sums_sha256": sha256_file(args.model / "SHA256SUMS"),
         },
         "versions": tiles.runtime_versions(("transformers", "torch", "triton")),
-        "parity": {"splits_read": list(PARITY_SPLITS), "per_split": parity},
+        "parity": {
+            "splits_read": list(PARITY_SPLITS),
+            "criterion": "max_abs_error <= 1e-3 against the reference processor (plan, Gate S2)",
+            "note": "max_abs_error compares the served BF16 output with the float32 processor "
+            "output, so it includes BF16 rounding; fp32_output_* use float32 kernel output",
+            "per_split": parity,
+        },
         "timing": {
             "method": SYNC,
             "split_read": "cal_fit",
