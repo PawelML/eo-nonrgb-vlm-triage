@@ -192,3 +192,4 @@ Local RTX 3090 (`0 CCU`) handles all development, dry runs, unit tests, `W4A16`,
 - 2026-12-02 deviation: S1 trained on the local RTX 3090 (0 CCU) instead of Colab A100; the A100 was not needed (16.1 GiB peak with gradient checkpointing). Platform for all S1 evidence: `rtx3090_server`.
 - 2026-12-02 deviation: S1 ran no radiometric / colour-mapping ablation (the fixed dB false-colour composite was kept); the band-representation vs. weight-adaptation split stays open. (budget went to the adaptation axes; see `docs/specs/s1-adaptation.md`)
 - 2026-12-02 finding: Gate S1 closed: adapted BF16 `val_eval` Macro-F1 0.671 vs. 0.297 unadapted and 0.511 ResNet-18 (event-cluster CIs exclude zero); evidence `artifacts/s1/`, recipe ADR-0002.
+- 2026-12-02 decision (owner): S2 brief `eo-s2` approved: W4A16 on the local RTX 3090, FP8 and BF16 on Colab L4 (cap 30 CCU), tile-prep profile with a data-backed Triton decision.
