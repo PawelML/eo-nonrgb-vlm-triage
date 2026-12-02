@@ -110,9 +110,9 @@ Local RTX 3090 (`0 CCU`) handles all development, dry runs, unit tests, `W4A16`,
 - **Profiler-Driven Non-RGB Tile Prep (RTX 3090 `nsys`/`ncu`):** Profile 16-bit GeoTIFF/multi-band array → radiometric scale/clip → resize/normalize → tensor cast. If preprocessing is a meaningful fraction of pipeline latency (or as a standalone verified GPU micro-kernel if clean and high-ROI), implement a fused **OpenAI Triton** non-RGB tile-prep kernel verified to `max_abs_error ≤ 1e-3` against the NumPy/PyTorch reference with `ncu` DRAM traffic comparison; otherwise document the profiled breakdown and skip it cleanly in `ADR-0003`.
 
 **Exit Criteria (`S2`):**
-- [ ] Rule-1 timing, peak VRAM, and full `val_eval` logit parity (`KL`, RMSE, argmax flip rate) recorded for `colab_l4_sm89` (`BF16` + native `FP8`) and `rtx3090_server` (`BF16` + `W4A16`).
-- [ ] `cal_fit` and `val_eval` logits saved for Gate `S3`; zero `val_eval` leakage during quantization calibration.
-- [ ] `docs/adr/0003-quantization-and-prep.md` committed; Colab L4 CCU spend within cap and `Active assignments: 0`.
+- [x] Rule-1 timing, peak VRAM, and full `val_eval` logit parity (`KL`, RMSE, argmax flip rate) recorded for `colab_l4_sm89` (`BF16` + native `FP8`) and `rtx3090_server` (`BF16` + `W4A16`).
+- [x] `cal_fit` and `val_eval` logits saved for Gate `S3`; zero `val_eval` leakage during quantization calibration.
+- [x] `docs/adr/0003-quantization-and-prep.md` committed; Colab L4 CCU spend within cap and `Active assignments: 0`.
 
 ---
 
@@ -193,3 +193,4 @@ Local RTX 3090 (`0 CCU`) handles all development, dry runs, unit tests, `W4A16`,
 - 2026-12-02 deviation: S1 ran no radiometric / colour-mapping ablation (the fixed dB false-colour composite was kept); the band-representation vs. weight-adaptation split stays open. (budget went to the adaptation axes; see `docs/specs/s1-adaptation.md`)
 - 2026-12-02 finding: Gate S1 closed: adapted BF16 `val_eval` Macro-F1 0.671 vs. 0.297 unadapted and 0.511 ResNet-18 (event-cluster CIs exclude zero); evidence `artifacts/s1/`, recipe ADR-0002.
 - 2026-12-02 decision (owner): S2 brief `eo-s2` approved: W4A16 on the local RTX 3090, FP8 and BF16 on Colab L4 (cap 30 CCU), tile-prep profile with a data-backed Triton decision.
+- 2026-12-02 finding: Gate S2 closed: across vLLM BF16, GPTQ W4A16 (RTX 3090) and native FP8 (Colab L4) `val_eval` Macro-F1 stays 0.671–0.674 and ECE 0.030–0.037; vLLM and W4A16 lose 0.9 / 1.3 pp hazard recall (CIs exclude zero); W4A16 + Triton GPU tile prep is the fastest row (92.6 ms p50, 12.7 GiB). 4.86 CCU. Evidence `artifacts/s2/`, ADR-0003.
