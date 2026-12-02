@@ -164,8 +164,8 @@ Local RTX 3090 (`0 CCU`) handles all development, dry runs, unit tests, `W4A16`,
 **Objective:** Produce one clean, script-generated engineering summary comparing all four hardware tiers (`colab_a100_sm80`, `colab_l4_sm89`, `rtx3090_server`, `jetson_edge_verified`) and verify end-to-end reproducibility.
 
 **Exit Criteria (`S5`):**
-- [ ] Script-generated `artifacts/summary/summary.json`, `artifacts/summary/report.md`, and master figures comparing: unadapted `BF16`, non-VLM baseline, adapted `BF16`, `L4 FP8`, `3090 W4A16`, and physical Jetson `INT4` (Macro-F1, Missed-Hazard Rate, Downlink Savings %, ECE, Latency, VRAM/RAM, Joules/tile, Colab CCU cost).
-- [ ] All CPU quality gates (`ruff`, `mypy`, `pytest`) pass cleanly; zero private/commercial references; all dataset & model licences verified in `benchmarks/PROVENANCE.md`.
+- [x] Script-generated `artifacts/summary/summary.json`, `artifacts/summary/report.md`, and master figures comparing: unadapted `BF16`, non-VLM baseline, adapted `BF16`, `L4 FP8`, `3090 W4A16`, and physical Jetson `INT4` (Macro-F1, Missed-Hazard Rate, Downlink Savings %, ECE, Latency, VRAM/RAM, Joules/tile, Colab CCU cost). **Met, except CCU cost**: every other column is filled from committed JSON with a source pointer; Colab spend is recorded in the gates' decision logs, not in JSON, so the appendix gives the reason instead of a number.
+- [ ] All CPU quality gates (`ruff`, `mypy`, `pytest`) pass cleanly; zero private/commercial references; all dataset & model licences verified in `benchmarks/PROVENANCE.md`. **Partly met (2026-12-02):** checks pass in a fresh clone (with the `server` and `plots` extras); licences verified at their sources; no commercial or employer reference, but the commit author address, three recorded home paths and the recorded workspace folder name wait for the owner's release decision (`docs/specs/s5-summary.md`).
 
 ---
 
