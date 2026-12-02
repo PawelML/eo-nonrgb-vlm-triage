@@ -1,0 +1,78 @@
+{
+ "row": "l4_vllm_bf16_fused",
+ "platform": "colab_l4_sm89",
+ "checkpoint": {
+  "path": "/content/models/merged",
+  "sha256sums_sha256": "cdc4dcf8112948825c648239693d3fdf10839c02c77fac460c17e5f695763de8",
+  "provenance": "/content/out/merged_rebuild.json",
+  "provenance_sha256": "bfa3087e483197d1b3336e892a230dea7d2563c6557b4ed0e50e19bdd1580f2c"
+ },
+ "engine": "basal 50ce799 --mode vllm --media on, one option order, max-len 1024, explicit KV pool 2147483648 bytes",
+ "vllm_quantization": null,
+ "prep": "fused",
+ "readout": "option-code log-probabilities (processed_logprobs over the allowed codes)",
+ "prompt": {
+  "version": "triage-prompt-v1",
+  "options": [
+   "no flood water (less than 0.5% of the tile)",
+   "minor flooding (2% to 20% of the tile)",
+   "major flooding (20% of the tile or more)"
+  ]
+ },
+ "lock_sha256": "72f7dd21944630fc7c25c013d6a7e3a2153f96d88072659fea85df5336d6b077",
+ "versions": {
+  "gpu": "NVIDIA L4",
+  "compute_capability": "8.9",
+  "nvidia_smi_gpu": "NVIDIA L4",
+  "driver": "580.82.07",
+  "cuda_runtime": "13.0",
+  "torch": "2.13.0+cu130",
+  "python": "3.12.3",
+  "machine": "x86_64",
+  "vllm": "0.31.0",
+  "transformers": "5.17.0",
+  "basal": "2.8.1",
+  "compressed-tensors": "0.17.0"
+ },
+ "git_commit": "97d985956ad0bc024da8bf7534d9f812ca8e301a",
+ "command": "/content/venv-vllm/bin/python benchmarks/scripts/run_vllm.py --row l4_vllm_bf16_fused --prep fused --checkpoint /content/models/merged --provenance /content/out/merged_rebuild.json --root /content/data/eo-triage-v1 --platform colab_l4_sm89 --artifacts-dir /content/out/artifacts --out-dir /content/out/l4_vllm_bf16_fused --check --reference /content/out/l4_vllm_bf16/check_logits.npz",
+ "fused_prep": {
+  "kernel_calls": 738,
+  "fallbacks": 0
+ },
+ "mode": "check",
+ "check_tiles": {
+  "source": "cal_fit check part (not the quantizer calibration tiles)",
+  "manifest": "artifacts/s2/w4a16_calibration.json",
+  "manifest_sha256": "7adaba49df9a7bb4976441b7e7c3ec6fbf307c5301132e2fda0fa6caa8d1e260",
+  "count": 738
+ },
+ "logits": {
+  "count": 738,
+  "logits_path": "/content/out/l4_vllm_bf16_fused/check_logits.npz",
+  "logits_sha256": "2e1b468bf0a45933d9c8c00b5fb551d7ff747dad1870fea0d3c5effe5c481a84",
+  "option_token_ids": [
+   236776,
+   236799,
+   236780
+  ],
+  "stock_temperature": 1.0,
+  "wall_seconds_untimed_pass": 163.236,
+  "fused_composite_mismatched_pixels": 0
+ },
+ "reference": {
+  "path": "/content/out/l4_vllm_bf16/check_logits.npz",
+  "sha256": "3984f9ef7dd4e74a35378b69a22835a23cb5385f963c6e69568adb609824553d"
+ },
+ "parity": {
+  "max_abs_error": 0.125,
+  "rmse": 0.033742966916733085,
+  "kl_mean": 0.00022491199354859016,
+  "kl_p99": 0.0019429939259037097,
+  "argmax_flip_rate": 0.005420054200542005
+ },
+ "accuracy_check_tiles": 0.7344173441734417,
+ "reference_accuracy_check_tiles": 0.7344173441734417,
+ "max_flip_rate": 0.05,
+ "passed": true
+}

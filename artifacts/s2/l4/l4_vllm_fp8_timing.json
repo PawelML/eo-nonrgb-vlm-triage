@@ -1,0 +1,58 @@
+{
+ "row": "l4_vllm_fp8",
+ "platform": "colab_l4_sm89",
+ "checkpoint": {
+  "path": "/content/models/merged",
+  "sha256sums_sha256": "cdc4dcf8112948825c648239693d3fdf10839c02c77fac460c17e5f695763de8",
+  "provenance": "/content/out/merged_rebuild.json",
+  "provenance_sha256": "bfa3087e483197d1b3336e892a230dea7d2563c6557b4ed0e50e19bdd1580f2c"
+ },
+ "engine": "basal 50ce799 --mode vllm --media on, one option order, max-len 1024, explicit KV pool 2147483648 bytes",
+ "vllm_quantization": "fp8",
+ "prep": "reference",
+ "readout": "option-code log-probabilities (processed_logprobs over the allowed codes)",
+ "prompt": {
+  "version": "triage-prompt-v1",
+  "options": [
+   "no flood water (less than 0.5% of the tile)",
+   "minor flooding (2% to 20% of the tile)",
+   "major flooding (20% of the tile or more)"
+  ]
+ },
+ "lock_sha256": "72f7dd21944630fc7c25c013d6a7e3a2153f96d88072659fea85df5336d6b077",
+ "versions": {
+  "gpu": "NVIDIA L4",
+  "compute_capability": "8.9",
+  "nvidia_smi_gpu": "NVIDIA L4",
+  "driver": "580.82.07",
+  "cuda_runtime": "13.0",
+  "torch": "2.13.0+cu130",
+  "python": "3.12.3",
+  "machine": "x86_64",
+  "vllm": "0.31.0",
+  "transformers": "5.17.0",
+  "basal": "2.8.1",
+  "compressed-tensors": "0.17.0"
+ },
+ "git_commit": "97d985956ad0bc024da8bf7534d9f812ca8e301a",
+ "command": "/content/venv-vllm/bin/python benchmarks/scripts/run_vllm.py --row l4_vllm_fp8 --checkpoint /content/models/merged --provenance /content/out/merged_rebuild.json --root /content/data/eo-triage-v1 --platform colab_l4_sm89 --artifacts-dir /content/out/artifacts --vllm-quantization fp8 --out-dir /content/out/l4_vllm_fp8 --time",
+ "startup_peak_allocated_bytes": 15388155904,
+ "steady_allocated_bytes": 14854597120,
+ "timing": {
+  "scope": "end_to_end_from_linear_tile (false colour + PNG + processor + forward + readout)",
+  "batch_size": 1,
+  "warmup": 20,
+  "iters": 200,
+  "sync": "LLM.generate returns after the engine's output is on the host; perf_counter",
+  "cache": "cold: distinct tiles, fresh process",
+  "p50_ms": 173.33254750019478,
+  "p95_ms": 179.85392164996483,
+  "p99_ms": 182.31175208076817,
+  "mean_ms": 176.030306365019,
+  "tiles_per_s": 5.68083996812677
+ },
+ "serving_peak_allocated_bytes": 14977005056,
+ "peak_vram_gib": 13.948422908782959,
+ "raw_tile_bytes": 262144,
+ "fused_prep": null
+}
