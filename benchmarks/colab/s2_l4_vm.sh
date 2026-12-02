@@ -5,7 +5,8 @@
 #   s1_adapter.tar.gz  the S1 adapter (best_adapter, run.json) and S1 eager cal_fit logits
 # Steps: environments as on the workstation (uv.lock main env; vLLM 0.31.0 env), the pinned public
 # base model from Hugging Face, the merged S1 model rebuilt and compared file by file, then rows
-# l4_eager_bf16, l4_vllm_bf16 and l4_vllm_fp8, each written to /content/out. Outputs never go into
+# l4_eager_bf16, l4_vllm_bf16 and l4_vllm_fp8, each written to /content/out, then the fused-prep check and
+# timing of both vLLM rows. Outputs never go into
 # the repository copy, so every run records a clean commit. Ends by writing /content/DONE.
 set -euxo pipefail
 cd /content
@@ -21,6 +22,8 @@ python3 --version > out/colab_python.txt
 python3 -c "import torch; print(torch.__version__, torch.version.cuda)" >> out/colab_python.txt || true
 
 cd /content/eo-nonrgb-vlm-triage
+# the archive keeps the workstation's file owner; the VM runs as root
+git config --global --add safe.directory /content/eo-nonrgb-vlm-triage
 git status --porcelain | tee /content/out/git_status.txt
 test -z "$(git status --porcelain)"
 uv sync --extra server --frozen
@@ -56,6 +59,17 @@ $V benchmarks/scripts/run_vllm.py $F --check \
   --reference /content/out/l4_vllm_bf16/check_logits.npz > /content/out/l4_vllm_fp8_check.log 2>&1
 $V benchmarks/scripts/run_vllm.py $F --logits > /content/out/l4_vllm_fp8_logits.log 2>&1
 $V benchmarks/scripts/run_vllm.py $F --time > /content/out/l4_vllm_fp8_time.log 2>&1
+
+# Fused GPU tile prep (phase 3 kernels) on SM 8.9: check against each row's reference-prep check
+# logits (expected identical), then Rule-1 timing.
+for row in l4_vllm_bf16 l4_vllm_fp8; do
+  Q=""; [ $row = l4_vllm_fp8 ] && Q="--vllm-quantization fp8"
+  $V benchmarks/scripts/run_vllm.py --row ${row}_fused --prep fused $C $Q \
+    --out-dir /content/out/${row}_fused --check \
+    --reference /content/out/$row/check_logits.npz > /content/out/${row}_fused_check.log 2>&1
+  $V benchmarks/scripts/run_vllm.py --row ${row}_fused --prep fused $C $Q \
+    --out-dir /content/out/${row}_fused --time > /content/out/${row}_fused_time.log 2>&1
+done
 
 tar czf /content/out.tar.gz -C /content out
 touch /content/DONE
