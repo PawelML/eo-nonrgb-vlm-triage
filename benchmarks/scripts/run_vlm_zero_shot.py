@@ -1,5 +1,7 @@
-"""Unadapted BF16 zero-shot VLM row on the RTX 3090: option logits on `cal_fit` and `val_eval`, plus
-Rule-1 synchronized timing. Metrics are computed separately by `score_s0.py` from the saved logits.
+"""BF16 VLM row on the RTX 3090: option logits on `cal_fit` and `val_eval`, plus Rule-1
+synchronized timing. Metrics are computed separately (`score_s0.py`, `score_s1.py`) from the saved
+logits. Without `--adapted-from` it scores the pinned unadapted snapshot (S0); with it, a snapshot
+written by `merge_lora.py`, verified against the manifest hash its merge report recorded (S1).
 
     uv run --extra server python benchmarks/scripts/run_vlm_zero_shot.py \
         --model /path/to/basal-omni-1.0-mini \
@@ -84,6 +86,9 @@ def main() -> None:
     parser.add_argument(
         "--out-dir", type=Path, default=Path("/data/eo-nonrgb-vlm-triage/build/s0/vlm")
     )
+    parser.add_argument(
+        "--adapted-from", type=Path, help="merge report (S1) of the snapshot passed as --model"
+    )
     parser.add_argument("--warmup", type=int, default=20)
     parser.add_argument("--iters", type=int, default=200)
     parser.add_argument(
@@ -94,7 +99,12 @@ def main() -> None:
         raise ValueError("Rule 1 requires at least 20 warmup and 200 timed iterations")
 
     require_platform("rtx3090_server")
-    basal_runner.verify_snapshot(args.model, full=not args.smoke)
+    merge = None
+    if args.adapted_from:
+        merge = json.loads(args.adapted_from.read_text(encoding="utf-8"))
+        basal_runner.verify_derived_snapshot(args.model, merge["snapshot"]["sha256sums_sha256"])
+    else:
+        basal_runner.verify_snapshot(args.model, full=not args.smoke)
     lock = json.loads(args.lock.read_text(encoding="utf-8"))
     out = args.out_dir / ("smoke" if args.smoke else "")
     out.mkdir(parents=True, exist_ok=True)
@@ -102,15 +112,25 @@ def main() -> None:
     srv = basal_runner.load_server(args.model)
     torch.cuda.reset_peak_memory_stats()
     meta: dict[str, Any] = {
-        "row": "unadapted_bf16_zero_shot",
+        "row": "adapted_bf16_lora_merged" if merge else "unadapted_bf16_zero_shot",
         "platform": "rtx3090_server",
         "model": {
             "id": basal_runner.MODEL_ID,
             "revision": basal_runner.MODEL_REVISION,
             "weights_sha256": basal_runner.WEIGHTS_SHA256,
             "checksum_manifest_sha256": basal_runner.CHECKSUMS_SHA256,
-            "snapshot_verified": "full" if not args.smoke else "manifest_only",
+            "snapshot_verified": "full" if merge or not args.smoke else "manifest_only",
             "engine": f"basal {basal_runner.BASAL_COMMIT} eager, BF16, media on, one option order",
+        },
+        "adaptation": None
+        if merge is None
+        else {
+            "merge_report": portable(str(args.adapted_from)),
+            "merge_report_sha256": sha256_file(args.adapted_from),
+            "snapshot_sha256sums_sha256": merge["snapshot"]["sha256sums_sha256"],
+            "snapshot_weights_sha256": merge["snapshot"]["files"].get("model.safetensors"),
+            "run_dir": merge["run_dir"],
+            "adapter_sha256": merge["adapter_sha256"],
         },
         "prompt": {
             "version": prompt.PROMPT_VERSION,

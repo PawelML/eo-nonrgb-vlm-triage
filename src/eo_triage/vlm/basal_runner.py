@@ -60,6 +60,20 @@ def verify_snapshot(model: Path, *, full: bool = True) -> None:
             raise ValueError(f"{model / name} does not match the pinned snapshot")
 
 
+def verify_derived_snapshot(model: Path, manifest_sha256: str) -> None:
+    """Check a snapshot this project wrote (e.g. the S1 LoRA merge) against its own `SHA256SUMS`,
+    whose hash was recorded when it was written, and every file the manifest lists."""
+    manifest = model / "SHA256SUMS"
+    if _sha256(manifest) != manifest_sha256:
+        raise ValueError(f"{manifest} is not the manifest recorded for this snapshot")
+    for line in manifest.read_text().splitlines():
+        if not line.strip():
+            continue
+        expected, name = line.split(maxsplit=1)
+        if _sha256(model / name) != expected:
+            raise ValueError(f"{model / name} does not match its manifest")
+
+
 def load_server(model: Path, *, device: str = "cuda") -> Any:
     """The pinned eager BF16 engine with media on and one option order (the B0 reference flags)."""
     flags = server.parser().parse_args(

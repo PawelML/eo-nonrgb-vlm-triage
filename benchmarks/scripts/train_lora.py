@@ -92,6 +92,7 @@ def main() -> None:
     parser.add_argument("--max-holdout-tiles", type=int, default=0, help="smoke: cap holdout")
     args = parser.parse_args()
 
+    commit = git_commit(Path("."))  # at start: the code this run executes
     require_platform("rtx3090_server")
     basal_runner.verify_snapshot(args.model, full=False)
     lock = json.loads(args.lock.read_text(encoding="utf-8"))
@@ -248,7 +249,7 @@ def main() -> None:
         },
         "dataset_root": portable(str(args.root)),
         "lock_sha256": sha256_file(args.lock),
-        "git_commit": git_commit(Path(".")),
+        "git_commit": commit,
         "command": command_line(),
     }
     (run_dir / "run.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
