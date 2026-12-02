@@ -1,0 +1,88 @@
+{
+ "gate": "S2",
+ "work_item": "tile-prep kernel parity and timing",
+ "platform": "rtx3090_server",
+ "git_commit": "c54829c9d5cbadf7e2e3d5a9a6a8380675bdedf9",
+ "command": "~/CODE/applied-vlm-systems/eo-nonrgb-vlm-triage/.venv/bin/python3 profiling/prep_kernel.py --model /data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1 --root /data/eo-nonrgb-vlm-triage/datasets/mmflood/eo-triage-v1",
+ "lock_sha256": "72f7dd21944630fc7c25c013d6a7e3a2153f96d88072659fea85df5336d6b077",
+ "model": {
+  "path": "/data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1",
+  "sha256sums_sha256": "cdc4dcf8112948825c648239693d3fdf10839c02c77fac460c17e5f695763de8"
+ },
+ "versions": {
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "compute_capability": "8.6",
+  "nvidia_smi_gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "580.178.04",
+  "cuda_runtime": "12.8",
+  "torch": "2.11.0+cu128",
+  "python": "3.12.3",
+  "machine": "x86_64",
+  "transformers": "5.17.0",
+  "triton": "3.6.0"
+ },
+ "parity": {
+  "splits_read": [
+   "cal_fit",
+   "val_eval"
+  ],
+  "per_split": {
+   "cal_fit": {
+    "tiles": 994,
+    "composite_pixels": 65142784,
+    "composite_mismatch_pixels": 0,
+    "composite_mismatch_tiles": 0,
+    "bf16_not_bitwise_tiles": 0,
+    "max_abs_error": 0.0019454360008239746,
+    "position_mismatch_tiles": 0,
+    "num_soft_tokens_mismatch_tiles": 0,
+    "bitwise_exact": true
+   },
+   "val_eval": {
+    "tiles": 1494,
+    "composite_pixels": 97910784,
+    "composite_mismatch_pixels": 0,
+    "composite_mismatch_tiles": 0,
+    "bf16_not_bitwise_tiles": 0,
+    "max_abs_error": 0.0019454360008239746,
+    "position_mismatch_tiles": 0,
+    "num_soft_tokens_mismatch_tiles": 0,
+    "bitwise_exact": true
+   }
+  }
+ },
+ "timing": {
+  "method": "torch.cuda.synchronize() before and after every sample; time.perf_counter(); batch 1; milliseconds; warmup samples discarded",
+  "split_read": "cal_fit",
+  "warmup": 20,
+  "timed_tiles": 200,
+  "batch": 1,
+  "variants": {
+   "reference_cpu": {
+    "p50_ms": 17.386722000082955,
+    "p95_ms": 24.24577075289562,
+    "p99_ms": 26.809331124823064,
+    "mean_ms": 17.52359170917771,
+    "tiles_per_s": 57.06592670019044
+   },
+   "fused_gpu_resident": {
+    "p50_ms": 0.8047110022744164,
+    "p95_ms": 1.1113877160823904,
+    "p99_ms": 1.2414003550657065,
+    "mean_ms": 0.8363491295312997,
+    "tiles_per_s": 1195.67291300992
+   },
+   "fused_host_output": {
+    "p50_ms": 1.0304805036867037,
+    "p95_ms": 1.3798205502098426,
+    "p99_ms": 1.5267215186031535,
+    "mean_ms": 1.066653414745815,
+    "tiles_per_s": 937.5116473407637
+   }
+  },
+  "speedup_vs_reference": {
+   "fused_gpu_resident": 20.952483945308995,
+   "fused_host_output": 16.428571330598142
+  }
+ }
+}
