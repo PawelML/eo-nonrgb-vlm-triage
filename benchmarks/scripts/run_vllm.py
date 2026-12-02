@@ -137,6 +137,7 @@ def save(path: Path, result: dict[str, Any]) -> dict[str, Any]:
         "option_token_ids": result["option_token_ids"],
         "stock_temperature": result["stock_temperature"],
         "wall_seconds_untimed_pass": result["wall_seconds_untimed_pass"],
+        "fused_composite_mismatched_pixels": result["fused_composite_mismatched_pixels"],
     }
 
 
