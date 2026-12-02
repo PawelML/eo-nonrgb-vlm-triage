@@ -1,0 +1,13 @@
+diff --git a/cpp/sampler/sampling.h b/cpp/sampler/sampling.h
+index 969cc93..8a3f085 100644
+--- a/cpp/sampler/sampling.h
++++ b/cpp/sampler/sampling.h
+@@ -91,7 +91,7 @@ struct SamplingWorkspace;
+  *  budget across requests or batches. A batch computes at the maximum K requested by its
+  *  requests. Input parsing rejects values above this; the runtime clamps as a backstop for
+  *  direct API callers. */
+-inline constexpr int32_t kMaxLogprobsK = 50;
++inline constexpr int32_t kMaxLogprobsK = 256;
+ 
+ /*!
+  * @brief Decide whether sampling parameters require non-greedy decoding

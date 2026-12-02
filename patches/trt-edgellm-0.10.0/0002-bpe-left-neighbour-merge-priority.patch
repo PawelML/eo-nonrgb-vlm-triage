@@ -1,0 +1,21 @@
+diff --git a/cpp/tokenizer/tokenEncoder.cpp b/cpp/tokenizer/tokenEncoder.cpp
+index 0bd3f64..3766716 100644
+--- a/cpp/tokenizer/tokenEncoder.cpp
++++ b/cpp/tokenizer/tokenEncoder.cpp
+@@ -292,10 +292,14 @@ void TokenEncoder::bytePairEncode(std::string const& piece, std::vector<Rank>& o
+     {
+         size_t i = static_cast<size_t>(minRank.first);
+ 
+-        // Update adjacent ranks
++        // Update adjacent ranks. The left neighbour's new pair is (parts[i-1], merged parts[i..i+2]);
++        // with merge priorities the split point matters, so it is not getMergedRank(i - 1), which
++        // pairs (parts[i-1..i+1], parts[i+1..i+2]).
+         if (i > 0)
+         {
+-            parts[i - 1].second = getMergedRank(i - 1);
++            std::string left(piece.begin() + parts[i - 1].first, piece.begin() + parts[i].first);
++            std::string right(piece.begin() + parts[i].first, piece.begin() + parts[i + 2].first);
++            parts[i - 1].second = getPairPriority(left, right);
+         }
+         parts[i].second = getMergedRank(i);
+ 

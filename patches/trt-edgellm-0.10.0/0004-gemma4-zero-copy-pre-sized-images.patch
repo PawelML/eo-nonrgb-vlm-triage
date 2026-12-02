@@ -1,0 +1,129 @@
+diff --git a/cpp/multimodal/gemma4ViTRunner.cpp b/cpp/multimodal/gemma4ViTRunner.cpp
+index 95de78b..e24cdb8 100644
+--- a/cpp/multimodal/gemma4ViTRunner.cpp
++++ b/cpp/multimodal/gemma4ViTRunner.cpp
+@@ -25,6 +25,7 @@
+ #include "profiling/timer.h"
+ #include <algorithm>
+ #include <cmath>
++#include <cstdlib>
+ #include <fstream>
+ #include <nlohmann/json.hpp>
+ #include <numeric>
+@@ -50,6 +51,19 @@ Gemma4ViTRunner::Gemma4ViTRunner(std::string const& engineDir, cudaStream_t stre
+         LOG_ERROR("Failed to allocate buffer");
+         throw std::runtime_error("Gemma4ViTRunner::Gemma4ViTRunner(): Failed to allocate buffer");
+     }
++    char const* zeroCopy = std::getenv("EDGELLM_ZERO_COPY_IMAGES");
++    if (zeroCopy != nullptr && std::string(zeroCopy) == "1")
++    {
++        int device = 0;
++        int integrated = 0;
++        int canMapHostMemory = 0;
++        CUDA_CHECK(cudaGetDevice(&device));
++        CUDA_CHECK(cudaDeviceGetAttribute(&integrated, cudaDevAttrIntegrated, device));
++        CUDA_CHECK(cudaDeviceGetAttribute(&canMapHostMemory, cudaDevAttrCanMapHostMemory, device));
++        mZeroCopyImages = integrated != 0 && canMapHostMemory != 0;
++        LOG_INFO("Gemma4ViTRunner: zero-copy images %s (integrated=%d, canMapHostMemory=%d)",
++            mZeroCopyImages ? "enabled" : "unavailable", integrated, canMapHostMemory);
++    }
+ }
+ 
+ bool Gemma4ViTRunner::validateAndFillConfig(std::string const& engineDir)
+@@ -284,9 +298,9 @@ bool Gemma4ViTRunner::allocateBuffer(cudaStream_t stream)
+     return true;
+ }
+ 
+-void Gemma4ViTRunner::formatPatch(rt::imageUtils::ImageData const& image, std::vector<ImageGrid>& imageGrids,
+-    std::vector<int64_t>& imageTokenLengths, int32_t* cuSeqlensData, int64_t& cuSeqlensSize, int64_t& maxSeqLen,
+-    cudaStream_t stream)
++void Gemma4ViTRunner::formatPatch(rt::imageUtils::ImageData const& image, rt::Tensor const& sourceImage,
++    std::vector<ImageGrid>& imageGrids, std::vector<int64_t>& imageTokenLengths, int32_t* cuSeqlensData,
++    int64_t& cuSeqlensSize, int64_t& maxSeqLen, cudaStream_t stream)
+ {
+     int64_t const height = image.height;
+     int64_t const width = image.width;
+@@ -309,10 +323,10 @@ void Gemma4ViTRunner::formatPatch(rt::imageUtils::ImageData const& image, std::v
+     imageGrids.push_back(ImageGrid{patchHeight, patchWidth});
+     maxSeqLen = std::max(maxSeqLen, curSeqLength);
+ 
+-    // mImageDevice already holds the [1, height, width, channels] image (resized on the GPU by the
+-    // caller); normalize and patchify consume it in place.
++    // sourceImage holds the [1, height, width, channels] image: mImageDevice (copied and resized on the GPU by
++    // the caller) or, on the zero-copy path, a device view of the caller's pinned host buffer.
+     check::check(mNormalizedImageDevice.reshape({1, height, width, channels}), "Tensor reshape failed");
+-    kernel::normalizeImage(mImageDevice, mImageMean, mImageStd, mNormalizedImageDevice, stream);
++    kernel::normalizeImage(sourceImage, mImageMean, mImageStd, mNormalizedImageDevice, stream);
+     kernel::transposeToPatchGemma4ViT(
+         mNormalizedImageDevice, mVitInput, prevCuSeqlen * mConfig.inputDim, mConfig.patchSize, stream);
+ 
+@@ -373,15 +387,37 @@ void Gemma4ViTRunner::imagePreprocess(rt::LLMGenerationRequest const& request, s
+                 kernel::copyImageToDeviceAndResize(image.data(), image.frames, image.height, image.width,
+                     image.channels, mRawImageDevice, mResizeTmpDevice, mImageDevice, resizedHeight, resizedWidth,
+                     stream);
+-                formatPatch(image.resizedMeta(resizedHeight, resizedWidth), imageGrids, imageTokenLengths,
+-                    cuSeqlensData, cuSeqlensSize, maxSeqLen, stream);
++                formatPatch(image.resizedMeta(resizedHeight, resizedWidth), mImageDevice, imageGrids,
++                    imageTokenLengths, cuSeqlensData, cuSeqlensSize, maxSeqLen, stream);
+             }
+             else
+             {
+                 LOG_DEBUG("Skipping resize for pre-resized image %ldx%ld", image.height, image.width);
+-                kernel::copyImageToDeviceAndResize(image.data(), image.frames, image.height, image.width,
+-                    image.channels, mRawImageDevice, mResizeTmpDevice, mImageDevice, image.height, image.width, stream);
+-                formatPatch(image, imageGrids, imageTokenLengths, cuSeqlensData, cuSeqlensSize, maxSeqLen, stream);
++                void* mappedImage = nullptr;
++                if (mZeroCopyImages && image.frames == 1)
++                {
++                    cudaPointerAttributes attributes{};
++                    CUDA_CHECK(cudaPointerGetAttributes(&attributes, image.data()));
++                    if (attributes.type == cudaMemoryTypeHost)
++                    {
++                        CUDA_CHECK(cudaHostGetDevicePointer(&mappedImage, image.data(), 0));
++                    }
++                }
++                if (mappedImage != nullptr)
++                {
++                    rt::Tensor const view(mappedImage, {1, image.height, image.width, image.channels},
++                        rt::DeviceType::kGPU, nvinfer1::DataType::kUINT8, "Gemma4ViTRunner::zeroCopyImage");
++                    formatPatch(image, view, imageGrids, imageTokenLengths, cuSeqlensData, cuSeqlensSize, maxSeqLen,
++                        stream);
++                }
++                else
++                {
++                    kernel::copyImageToDeviceAndResize(image.data(), image.frames, image.height, image.width,
++                        image.channels, mRawImageDevice, mResizeTmpDevice, mImageDevice, image.height, image.width,
++                        stream);
++                    formatPatch(image, mImageDevice, imageGrids, imageTokenLengths, cuSeqlensData, cuSeqlensSize,
++                        maxSeqLen, stream);
++                }
+             }
+             ++numImage;
+         }
+diff --git a/cpp/multimodal/gemma4ViTRunner.h b/cpp/multimodal/gemma4ViTRunner.h
+index 9aa26f0..8302b4c 100644
+--- a/cpp/multimodal/gemma4ViTRunner.h
++++ b/cpp/multimodal/gemma4ViTRunner.h
+@@ -76,9 +76,9 @@ private:
+         int64_t patchWidth{0};
+     };
+ 
+-    void formatPatch(rt::imageUtils::ImageData const& image, std::vector<ImageGrid>& imageGrids,
+-        std::vector<int64_t>& imageTokenLengths, int32_t* cuSeqlensData, int64_t& cuSeqlensSize, int64_t& maxSeqLen,
+-        cudaStream_t stream);
++    void formatPatch(rt::imageUtils::ImageData const& image, rt::Tensor const& sourceImage,
++        std::vector<ImageGrid>& imageGrids, std::vector<int64_t>& imageTokenLengths, int32_t* cuSeqlensData,
++        int64_t& cuSeqlensSize, int64_t& maxSeqLen, cudaStream_t stream);
+ 
+     void imagePreprocess(rt::LLMGenerationRequest const& request, std::vector<ImageGrid>& imageGrids,
+         std::vector<int64_t>& imageTokenLengths, std::vector<int64_t>& numImages, cudaStream_t stream);
+@@ -108,6 +108,9 @@ private:
+     rt::Tensor mResizeTmpDevice{};       //!< Float scratch (horizontal pass) for the GPU resize
+ 
+     bool mUseTrtNativeVitAttn{false}; //!< Use TRT IAttentionV2 instead of ViTAttentionPlugin
++    //! EDGELLM_ZERO_COPY_IMAGES=1 on an integrated GPU: pre-sized images in pinned host memory are read in place
++    //! by the normalize kernel instead of being copied to mImageDevice first.
++    bool mZeroCopyImages{false};
+     bool mHasMaxSeqLenCarrier{false}; //!< Whether the visual engine has max_seqlen_carrier binding
+ };
+ 
