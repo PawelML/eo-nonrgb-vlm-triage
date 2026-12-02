@@ -1,0 +1,48 @@
+{
+ "gate": "S2",
+ "work_item": "tile-prep kernel Nsight Systems summary",
+ "platform": "rtx3090_server",
+ "git_commit": "e80611520ab6eb3985d09da0d41fa9f5d28c7159",
+ "command": "~/CODE/applied-vlm-systems/eo-nonrgb-vlm-triage/.venv/bin/python3 profiling/nsys_prep_summary.py --capture /data/eo-nonrgb-vlm-triage/build/s2/nsys/prep_kernel",
+ "nsys_version": "NVIDIA Nsight Systems version 2025.3.2.474-253236389321v0",
+ "report": {
+  "path": "/data/eo-nonrgb-vlm-triage/build/s2/nsys/prep_kernel.nsys-rep",
+  "sha256": "3f448a5aac081480d8ac30ac523eb89b2629151e8e87d6992576d74f8b3b90f3"
+ },
+ "note": "kernel times are GPU execution only; NVTX ranges are host wall time per tile (synchronized), and include the capture's own overhead",
+ "triton_kernels": {
+  "_composite": {
+   "instances": 2928.0,
+   "median_ns": 27712.0,
+   "mean_ns": 27495.2
+  },
+  "_vertical_patches": {
+   "instances": 2928.0,
+   "median_ns": 15041.0,
+   "mean_ns": 15060.0
+  },
+  "_horizontal": {
+   "instances": 2928.0,
+   "median_ns": 5472.0,
+   "mean_ns": 5491.7
+  }
+ },
+ "nvtx_ranges": {
+  "reference_cpu": {
+   "instances": 220.0,
+   "median_ns": 17527938.0,
+   "mean_ns": 17488491.2
+  },
+  "fused_host_output": {
+   "instances": 220.0,
+   "median_ns": 1191342.0,
+   "mean_ns": 1198056.0
+  },
+  "fused_gpu_resident": {
+   "instances": 220.0,
+   "median_ns": 973202.5,
+   "mean_ns": 975076.5
+  }
+ },
+ "fused_gpu_kernel_median_ns_per_tile": 48225.0
+}
