@@ -83,8 +83,8 @@ ROWS: tuple[Row, ...] = (
     Row(
         "l4_vllm_bf16",
         S2_BUILD / "l4" / "l4_vllm_bf16",
-        timing=S2_BUILD / "l4" / "artifacts" / "l4_vllm_bf16_timing.json",
-        check=S2_BUILD / "l4" / "artifacts" / "l4_vllm_bf16_check.json",
+        timing=S2_ARTIFACTS / "l4" / "l4_vllm_bf16_timing.json",
+        check=S2_ARTIFACTS / "l4" / "l4_vllm_bf16_check.json",
         references=(
             ("l4_engine_drift", "l4_eager_bf16"),
             ("platform_and_engine_drift", "adapted_bf16"),
@@ -93,8 +93,8 @@ ROWS: tuple[Row, ...] = (
     Row(
         "l4_vllm_fp8",
         S2_BUILD / "l4" / "l4_vllm_fp8",
-        timing=S2_BUILD / "l4" / "artifacts" / "l4_vllm_fp8_timing.json",
-        check=S2_BUILD / "l4" / "artifacts" / "l4_vllm_fp8_check.json",
+        timing=S2_ARTIFACTS / "l4" / "l4_vllm_fp8_timing.json",
+        check=S2_ARTIFACTS / "l4" / "l4_vllm_fp8_check.json",
         references=(("quantization_drift", "l4_vllm_bf16"), ("total_drift", "adapted_bf16")),
     ),
 )
