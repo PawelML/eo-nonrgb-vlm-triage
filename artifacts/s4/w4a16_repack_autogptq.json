@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "gate": "S4",
+  "platform": "rtx3090_server",
+  "git_commit": "2901df4961b231d79f792d7a927b8819b80429e3",
+  "timestamp_utc": "2026-12-02T18:22:02.695596+00:00",
+  "command": "/data/eo-nonrgb-vlm-triage/venv-edgellm/bin/python benchmarks/scripts/repack_w4a16_gptq.py --checkpoint /data/eo-nonrgb-vlm-triage/models/eo-s2-w4a16-gptq --output /data/eo-nonrgb-vlm-triage/models/eo-s4-w4a16-autogptq-r2 --artifact artifacts/s4/w4a16_repack_autogptq.json",
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.13.0+cu130",
+    "compressed_tensors": "0.20.1",
+    "tensorrt_edgellm": "0.10.0 (git 71dd1bae032e70771265917ec74d3ff4cad07a10)",
+    "licences": {
+      "compressed-tensors": "Apache-2.0",
+      "tensorrt-edgellm": "Apache-2.0"
+    }
+  },
+  "source": {
+    "build_record": "artifacts/s2/w4a16_build.json",
+    "path": "/data/eo-nonrgb-vlm-triage/models/eo-s2-w4a16-gptq",
+    "model_safetensors_sha256": "52db11758621a25180783a67386b69fa908f6ad2c1c577aa68eb21cd9fded8b1",
+    "calibration_split": "cal_fit"
+  },
+  "scheme": {
+    "bits": 4,
+    "group_size": 128,
+    "symmetric": true,
+    "zero_point": 8
+  },
+  "converted_modules": 258,
+  "config_translation": "text_config.per_layer_config -> global_head_dim (exact inverse)",
+  "checks": {
+    "codes_equal_compressed_tensors_unpack": true,
+    "codes_equal_edgellm_gptq_unpack": true,
+    "scales_exact_in_fp16": true,
+    "edgellm_quant_type": "int4_gptq",
+    "edgellm_zero_point_offset": 0,
+    "edgellm_excluded_modules": 835
+  },
+  "output": "/data/eo-nonrgb-vlm-triage/models/eo-s4-w4a16-autogptq-r2",
+  "weights": {
+    "model.safetensors": "16d62aab2846a25fe824401a61d8b9f0cec7f0db17244e25c65b2c8791547be9"
+  },
+  "weights_bytes": 10127133260,
+  "output_sha256sums_sha256": "79b00a5302ac6d065380f4e6e3386e3b6623b362a47ee932f8909bb779c92f3f"
+}
