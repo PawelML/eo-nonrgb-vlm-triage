@@ -1,0 +1,67 @@
+# Gate S1 specification — non-RGB adaptation of basal-omni-1.0-mini (`train_adapt` only)
+
+Contract for Gate `S1`. Inputs are frozen by Gate `S0`: benchmark `eo-triage-v1`
+(`benchmarks/frozen/eo-triage-v1.lock.json`), preprocessing contract, prompt `triage-prompt-v1`,
+backbone pin (ADR-0001), evaluator (`score_s0.py`). Nothing here may change them.
+
+## 1. Data hygiene
+
+- **Training:** `train_adapt` only, split into `fit` and an internal `holdout` of whole country
+  groups by `eo_triage.baseline.data.internal_holdout` (salt `eo-triage-v1-internal`, 15%) — the
+  same holdout the S0 ResNet-18 used for epoch selection, so every trained row is selected the same
+  way. Fit: 6,392 tiles; holdout: 1,132 tiles (494 / 449 / 189 by class).
+- **Selection:** every recipe choice and checkpoint choice uses the holdout only (Macro-F1, ties
+  broken by holdout NLL).
+- **`cal_fit`:** read once by the final model to dump logits for Gate S3; never used to choose.
+- **`val_eval`:** scored once, after the recipe and checkpoint are frozen and committed.
+
+## 2. Objective and training loop (matches inference)
+
+- One prompt per tile, exactly the served request (`basal_runner.request_body`, same image
+  encoding through the eager backend's processor, same prefill `{"answer": "`).
+- Loss: cross-entropy over the three option-code logits at the answer position, read with basal's
+  `CodeReadout` in fp32 — the quantity the served model's decision is read from.
+- BF16 weights, LoRA in BF16 under autocast, AdamW, linear warm-up then cosine decay, gradient
+  clipping 1.0, effective batch by gradient accumulation (the RTX 3090 fits batch 1: 19.8 GiB peak
+  in the S0 smoke).
+- Augmentation: random flips / 90° rotations of the linear tile before false colour (labels are
+  invariant), as for the ResNet-18.
+
+## 3. Ablation (phase 1, holdout only)
+
+Short runs, same step budget each; at most one alternative radar colour mapping.
+
+| Axis | Values |
+| --- | --- |
+| LoRA scope | decoder linears (basal's `lora_targets`) / + vision projector (`embed_vision.embedding_projection`) / + vision-tower linears |
+| Class weighting | none / inverse square-root frequency |
+| Learning rate | 1e-4 / 2e-4 |
+
+Rank 16, alpha 32, dropout 0.05 unless the ablation shows a reason to change.
+
+## 4. Merge and parity (phase 2)
+
+- Merge in fp32 (`W + scale · B A` computed in fp32, rounded to BF16 once), save a full basal
+  snapshot (side files copied from the base by `basal.finetune.copy_side_files`, new `basal.json`
+  with a `finetuned` block, uncalibrated `CALIBRATION.json`, own `SHA256SUMS`).
+- Parity on holdout tiles: adapter-attached vs. merged (training forward) and merged training
+  forward vs. merged served path: max |Δlogit|, RMSE, KL, argmax flips (Rule 2).
+
+## 5. Exit criteria (Gate S1)
+
+- [ ] ADR-0002 records the ablation table, the chosen recipe, the training curve, hygiene proof
+  (splits read by each step) and compute spent.
+- [ ] Merged BF16 snapshot with SHA-256 manifest; parity report in `artifacts/s1/`.
+- [ ] `artifacts/s1/`: merged model's `cal_fit` and `val_eval` logits scored with the S0 evaluator
+  beside the unadapted VLM and both baselines, paired tile-level and event-cluster bootstrap 95%
+  CIs, Rule-1 timing, `rtx3090_server` provenance from a clean commit.
+- [ ] Quality gates pass; Colab spend logged (target 0) with `Active assignments: 0`.
+
+## Decision log
+
+- 2026-12-02 decision: S1 trains on the local RTX 3090 (approved brief `eo-s1`), Colab A100 only
+  as fallback. (S0 smoke: 19.8 GiB peak at batch 1, ~0.4 s per step)
+- 2026-12-02 decision: internal holdout reuses the S0 baseline's country holdout so the VLM and
+  ResNet-18 are selected on identical data. (like-for-like, Rule 5)
+- 2026-12-02 finding: rank 16 with the vision-tower scope runs out of memory on the 24 GB RTX 3090 without gradient checkpointing; with non-reentrant checkpointing it peaks at 16.8 GiB (455 target modules, 43.2 M trainable parameters) and gradients reach decoder, projector and vision-tower adapters. Checkpointing is on for every run so the recipes compare on the same footing.
+- 2026-12-02 decision: phase-1 ablation is a fixed grid fixed before any result: a1 decoder/none/1e-4, a2 decoder/inv_sqrt/1e-4, a3 decoder/inv_sqrt/2e-4, a4 decoder+projector/inv_sqrt/1e-4, a5 decoder+projector+vision/inv_sqrt/1e-4; rank 16, alpha 32, dropout 0.05, 150 steps x 8 tiles (1,200 tiles, ~0.19 epoch), holdout scored at steps 75 and 150. No alternative colour mapping (the fixed physical dB composite is kept; the budget goes to the adaptation axes). Selection: best holdout Macro-F1, ties by NLL.
