@@ -15,8 +15,9 @@ standard library are used.
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -297,3 +298,34 @@ def select_threshold(
         return Threshold(rule, cap, None, None, hazard_count, None, None)
     point, missed, bound = max(admissible, key=lambda item: (item[0].downlink_saved, -item[0].tau))
     return Threshold(rule, cap, point.tau, missed, hazard_count, bound, point)
+
+
+VARIANTS: tuple[str, ...] = ("raw", "recalibrated")
+
+
+def frozen_probs(
+    recalibration: Mapping[str, Any], logits: npt.ArrayLike, variant: str
+) -> npt.NDArray[np.float64]:
+    """Probabilities of one frozen S3 variant (`artifacts/s3/frozen_fit.json` row record).
+
+    Logits are centred per tile first (vLLM rows store log-probabilities, which differ from eager
+    logits by a per-tile constant). ``raw`` is the softmax at T = 1; ``recalibrated`` applies the
+    row's frozen temperature or vector scaling.
+    """
+    z = _check_logits(logits)
+    z = z - z.mean(axis=1, keepdims=True)
+    if variant == "raw":
+        return softmax(z)
+    if variant != "recalibrated":
+        raise ValueError(f"variant must be one of {VARIANTS}, got {variant!r}")
+    method = recalibration["method"]
+    if method == "temperature":
+        return softmax(z, float(recalibration["temperature"]))
+    if method == "vector_scaling":
+        record = recalibration["vector_scaling"]
+        mapping = VectorScaling(
+            scale=tuple(float(v) for v in record["scale"]),
+            bias=tuple(float(v) for v in record["bias"]),
+        )
+        return softmax(mapping.apply(z))
+    raise ValueError(f"unknown calibration method {method!r}")

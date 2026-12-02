@@ -222,3 +222,25 @@ def test_select_threshold_rejects_unknown_rule() -> None:
     probs, targets, raw = _hand_example()
     with pytest.raises(ValueError, match="rule must be"):
         select_threshold(probs, targets, raw, [1], 0.4, "bayes")
+
+
+def test_frozen_probs_ignore_a_per_tile_constant() -> None:
+    from eo_triage.eval.calibration import frozen_probs
+
+    rng = np.random.default_rng(11)
+    z = rng.normal(size=(50, 3))
+    shifted = z + rng.normal(size=(50, 1)) * 5.0  # e.g. log-probabilities instead of logits
+    records = (
+        {"method": "temperature", "temperature": 1.7},
+        {
+            "method": "vector_scaling",
+            "vector_scaling": {"scale": [1.0, 0.7, 0.9], "bias": [0.4, 0.3, -0.7]},
+        },
+    )
+    for record in records:
+        for variant in ("raw", "recalibrated"):
+            assert np.allclose(
+                frozen_probs(record, z, variant), frozen_probs(record, shifted, variant)
+            )
+    with pytest.raises(ValueError):
+        frozen_probs(records[0], z, "other")

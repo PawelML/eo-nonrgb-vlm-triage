@@ -24,12 +24,14 @@ import numpy as np
 import numpy.typing as npt
 
 from eo_triage.data import taxonomy
-from eo_triage.eval import calibration, scoring
+from eo_triage.eval import calibration, scoring, two_threshold
 from eo_triage.eval.metrics import nll, softmax
 from eo_triage.provenance import sha256_file
 
 BUILD = Path("/data/eo-nonrgb-vlm-triage/build")
 OUT = Path("artifacts/s3/frozen_fit.json")
+OUT_TWO_THRESHOLD = Path("artifacts/s3/frozen_two_threshold.json")
+FALSE_ALERT_CAP = 0.10
 CAPS = (0.05, 0.02, 0.01)
 PRIMARY_CAP = 0.05
 PRIMARY_RULE = "clopper_pearson"
@@ -170,11 +172,75 @@ def fit_row(
     }
 
 
+def fit_two_thresholds(args: argparse.Namespace) -> None:
+    """Secondary policy (owner decision at approval): discard on P(clear), alert on P(flood)."""
+    lock = json.loads(args.lock.read_text(encoding="utf-8"))
+    header = scoring.common_header(args.lock, gate="S3")
+    frozen = json.loads(args.frozen.read_text(encoding="utf-8"))
+    if frozen["dataset_lock_sha256"] != header["dataset_lock_sha256"]:
+        raise ValueError(f"{args.frozen} was fitted on another lockfile")
+    _, labels = scoring.locked_labels(lock, "cal_fit")
+    raw = scoring.raw_bytes(len(labels))
+    rows: dict[str, Any] = {}
+    for row in ROWS:
+        logits, source = load_cal_fit(row, lock, header["dataset_lock_sha256"])
+        if source["files"] != frozen["rows"][row.name]["source"]["files"]:
+            raise ValueError(f"{row.name}: logit files differ from the frozen fit")
+        recal = frozen["rows"][row.name]["recalibration"]
+        fits: dict[str, Any] = {}
+        for variant in calibration.VARIANTS:
+            probs = calibration.frozen_probs(recal, logits, variant)
+            for cap in CAPS:
+                chosen = two_threshold.select_two_thresholds(
+                    probs, labels, raw, taxonomy.HAZARD, cap, FALSE_ALERT_CAP, confidence=CONFIDENCE
+                )
+                fits[f"{variant}/{cap}"] = {
+                    **{k: v for k, v in vars(chosen).items() if k != "point"},
+                    "cal_fit": scoring.point_dict(chosen.point),
+                }
+        rows[row.name] = {"platform": row.platform, "fits": fits}
+        primary = fits[f"recalibrated/{PRIMARY_CAP}"]
+        print(
+            f"{row.name}: tau_d {primary['tau_discard']} tau_a {primary['tau_alert']} "
+            f"cal_fit {primary['cal_fit']}"
+        )
+    record = {
+        **header,
+        "work_item": "S3 secondary two-threshold policy on cal_fit, frozen before val_eval",
+        "splits_read": ["cal_fit"],
+        "val_eval_opened": False,
+        "spec": "docs/specs/s3-calibration.md",
+        "frozen_fit": {"path": str(args.frozen), "sha256": sha256_file(args.frozen)},
+        "pre_registration": {
+            "policy": "discard if P(clear) >= tau_d; else alert if P(flood) >= tau_a; else raw",
+            "missed_caps": list(CAPS),
+            "primary_missed_cap": PRIMARY_CAP,
+            "false_alert_cap": FALSE_ALERT_CAP,
+            "bound": "one-sided Clopper-Pearson",
+            "confidence": CONFIDENCE,
+            "tie_rule": "smallest admissible tau_d, then smallest admissible tau_a",
+        },
+        "rows": rows,
+    }
+    args.out.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lock", type=Path, default=scoring.LOCK)
-    parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument(
+        "--two-threshold",
+        action="store_true",
+        help="fit the secondary two-threshold policy from the frozen calibration maps",
+    )
+    parser.add_argument("--frozen", type=Path, default=OUT)
     args = parser.parse_args()
+    if args.two_threshold:
+        args.out = args.out or OUT_TWO_THRESHOLD
+        fit_two_thresholds(args)
+        return
+    args.out = args.out or OUT
     lock = json.loads(args.lock.read_text(encoding="utf-8"))
     header = scoring.common_header(args.lock, gate="S3")
     _, labels = scoring.locked_labels(lock, "cal_fit")

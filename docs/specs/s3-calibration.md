@@ -6,8 +6,8 @@ Output: per-row confidence recalibration and escalation thresholds fitted on `ca
 and committed **before** `val_eval` is scored once; then the `val_eval` table, figures and the
 calibration/escalation ADR (`docs/adr/0004-calibration-and-escalation.md`).
 
-Status: phases 1–2 (`cal_fit` only) run provisionally under the draft brief `eo-s3`; phase 3 (the
-single `val_eval` scoring pass) waits for the brief's approval.
+Status: brief `eo-s3` approved 2026-12-02. Phases 1–2 ran under the draft brief and were re-checked
+against the approved version, which did not change them.
 
 ## Pre-registration (fixed before any recalibrated `val_eval` number exists)
 
@@ -66,6 +66,22 @@ The chosen method per row is the row's **recalibrated** variant.
   missed at 5%) and **empirical** (k / n ≤ cap; the S0/S1 rule).
 - Thresholds are fitted for both the raw and the recalibrated variant of every row.
 
+### Secondary policy: two thresholds (owner decision at approval, 2026-12-02)
+
+Reported beside the primary S0 policy, never instead of it. Fitted on `cal_fit` and frozen in
+`artifacts/s3/frozen_two_threshold.json` before phase 3, on each row's recalibrated probabilities
+(and, for comparison, the raw ones), using the calibration maps already frozen in `frozen_fit.json`.
+
+- P(flood) = P(`minor_flood`) + P(`major_flood`); P(clear) = P(`no_flood`).
+- **Discard** when P(clear) ≥ τ_d; otherwise **alert** when P(flood) ≥ τ_a; otherwise **raw**.
+  Byte model and missed-hazard definition unchanged; a false alert is a `no_flood` tile alerted.
+- τ_d: the smallest candidate whose one-sided 95% Clopper–Pearson bound on the `cal_fit`
+  missed-hazard rate is ≤ the cap (5% primary; 2% and 1% also reported).
+- τ_a (given τ_d): the smallest candidate whose one-sided 95% Clopper–Pearson bound on the
+  `cal_fit` false-alarm rate (among the 675 `no_flood` tiles) is ≤ **10%** (owner's choice).
+- The 60% target is judged under the primary policy (pre-registered in S0/S3); the two-threshold
+  result is reported as "60% under the secondary policy: met / missed" beside it.
+
 ### Phase 3 scoring (after approval)
 
 - One read of `val_eval` per row and variant, with the frozen calibration and τ, through
@@ -99,8 +115,9 @@ The chosen method per row is the row's **recalibrated** variant.
 
 ## Exit checks
 
-- [ ] `frozen_fit.json` committed (calibration per row, τ per row / variant / cap / rule) before any
+- [x] `frozen_fit.json` committed (calibration per row, τ per row / variant / cap / rule) before any
       phase-3 read
+- [ ] `frozen_two_threshold.json` committed before any phase-3 read
 - [ ] `val_eval` table with CIs in `artifacts/s3/`
 - [ ] ECE recovery and cap checks stated as met / missed
 - [ ] 60% target stated as met / missed, with the best measured point and the reason
@@ -118,3 +135,4 @@ The chosen method per row is the row's **recalibrated** variant.
 - 2026-12-02 question: The 60% target looks unreachable under the pre-registered single-τ policy (≈27% saved on `cal_fit`; the empirical, unbounded rule gives ≈34%). An exploratory two-threshold policy on `cal_fit` only (discard when P(no_flood) ≥ τ_d under the 5% Clopper–Pearson missed cap; alert when P(flood) ≥ τ_a under a Clopper–Pearson false-alarm cap; otherwise raw) gives for adapted BF16: false-alarm cap 5% → 38.2% saved (3.6% false alerts); 10% → 45.7% (8.0%); 20% → 60.5% (17.3%). W4A16 within 1 pp. Adopting it changes the S0 policy and adds a false-alarm cap, so it needs the owner; it is not used in the frozen record.
 - 2026-12-02 finding (provisional, draft brief eo-s3): Frozen fit committed (`artifacts/s3/frozen_fit.json`, run at clean commit 90af98a, commit 4e0ea58; `splits_read: ["cal_fit"]`, `val_eval_opened: false`). Every row met both vector-scaling conditions: all adapted rows under-predict `no_flood` by about 0.08 after temperature (the S1 class weights), and grouped-CV NLL prefers vector scaling (adapted BF16 0.512 vs 0.550). After centring, the adapted maps agree across engines and precisions (scale ≈ [1.02, 0.66, 0.97], bias ≈ [0.41, 0.28, −0.69]). Primary 5% Clopper–Pearson τ on `cal_fit`: 25.8–27.1% saved for every adapted row (CNN 5.1%, spectral 26.7%, unadapted 12.8%).
 - 2026-12-02 decision (provisional, draft brief eo-s3): Phases 1–2 are complete; phase 3 (one `val_eval` pass) waits for the owner's approval of brief `eo-s3` and an answer on the two-threshold policy question above.
+- 2026-12-02 decision (owner): Brief `eo-s3` approved unchanged. The owner added a secondary two-threshold policy (discard on P(clear), alert on P(flood)) with a 10% false-alarm cap, reported beside the primary S0 policy, and chose GPTQ W4A16 as the S4 Jetson candidate. The provisional phase 1–2 work was re-checked against the approved brief: unchanged, kept.
