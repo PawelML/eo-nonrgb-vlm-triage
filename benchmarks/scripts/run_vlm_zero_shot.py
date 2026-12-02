@@ -89,6 +89,8 @@ def main() -> None:
     parser.add_argument(
         "--adapted-from", type=Path, help="merge report (S1) of the snapshot passed as --model"
     )
+    parser.add_argument("--platform", default="rtx3090_server", help="platform flag (Rule 4)")
+    parser.add_argument("--row", help="row name (default: by snapshot kind)")
     parser.add_argument("--warmup", type=int, default=20)
     parser.add_argument("--iters", type=int, default=200)
     parser.add_argument(
@@ -98,7 +100,7 @@ def main() -> None:
     if args.warmup < 20 or args.iters < 200:
         raise ValueError("Rule 1 requires at least 20 warmup and 200 timed iterations")
 
-    require_platform("rtx3090_server")
+    require_platform(args.platform)
     merge = None
     if args.adapted_from:
         merge = json.loads(args.adapted_from.read_text(encoding="utf-8"))
@@ -112,8 +114,8 @@ def main() -> None:
     srv = basal_runner.load_server(args.model)
     torch.cuda.reset_peak_memory_stats()
     meta: dict[str, Any] = {
-        "row": "adapted_bf16_lora_merged" if merge else "unadapted_bf16_zero_shot",
-        "platform": "rtx3090_server",
+        "row": args.row or ("adapted_bf16_lora_merged" if merge else "unadapted_bf16_zero_shot"),
+        "platform": args.platform,
         "model": {
             "id": basal_runner.MODEL_ID,
             "revision": basal_runner.MODEL_REVISION,

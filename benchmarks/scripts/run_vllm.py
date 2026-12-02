@@ -101,18 +101,29 @@ def save(path: Path, result: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def logit_parity_subset(reference: Path, wanted: list[str], result: dict[str, Any]) -> Any:
+    with np.load(reference, allow_pickle=False) as ref:
+        index = {sample: i for i, sample in enumerate(ref["sample_ids"].tolist())}
+        return logit_parity(ref["logits"][[index[s] for s in wanted]], result["logits"])
+
+
 def check(args: argparse.Namespace, srv: Any, meta: dict[str, Any], lock: dict[str, Any]) -> None:
     manifest = json.loads(CALIBRATION.read_text(encoding="utf-8"))
     wanted = manifest["check_sample_ids"]
     by_id = {r["sample_id"]: r for r in tiles.load_split(args.root, lock, "cal_fit")}
+    if args.smoke:
+        wanted = wanted[: args.smoke]
     records = [by_id[sample] for sample in wanted]
     result = collect(srv, args.root, records, "check")
     entry = save(args.out_dir / "check_logits.npz", result)
+    if args.smoke:
+        print(f"smoke parity {logit_parity_subset(args.reference, wanted, result)}")
+        return
     with np.load(args.reference, allow_pickle=False) as ref:
         index = {sample: i for i, sample in enumerate(ref["sample_ids"].tolist())}
         reference = ref["logits"][[index[sample] for sample in wanted]]
     parity = logit_parity(reference, result["logits"])
-    kind = "bf16" if args.row.endswith("bf16") else "quantized"
+    kind = "quantized" if args.vllm_quantization or not args.row.endswith("bf16") else "bf16"
     record = {
         **meta,
         "mode": "check",
@@ -130,12 +141,12 @@ def check(args: argparse.Namespace, srv: Any, meta: dict[str, Any], lock: dict[s
         "max_flip_rate": CHECK_FLIPS[kind],
         "passed": parity["argmax_flip_rate"] <= CHECK_FLIPS[kind],
     }
-    (ARTIFACTS / f"{args.row}_check.json").write_text(json.dumps(record, indent=1) + "\n")
+    (args.artifacts_dir / f"{args.row}_check.json").write_text(json.dumps(record, indent=1) + "\n")
     print(json.dumps({"parity": parity, "passed": record["passed"]}, indent=1), file=sys.stderr)
 
 
 def logits(args: argparse.Namespace, srv: Any, meta: dict[str, Any], lock: dict[str, Any]) -> None:
-    gate = ARTIFACTS / f"{args.row}_check.json"
+    gate = args.artifacts_dir / f"{args.row}_check.json"
     if not gate.exists() or not json.loads(gate.read_text())["passed"]:
         raise RuntimeError(f"{gate} is missing or failed; val_eval is not read")
     target = args.out_dir / "val_eval_logits.npz"
@@ -187,7 +198,7 @@ def timing(args: argparse.Namespace, srv: Any, meta: dict[str, Any], lock: dict[
     meta["serving_peak_allocated_bytes"] = peak
     meta["peak_vram_gib"] = peak / 2**30
     meta["raw_tile_bytes"] = taxonomy.RAW_TILE_BYTES
-    (ARTIFACTS / f"{args.row}_timing.json").write_text(json.dumps(meta, indent=1) + "\n")
+    (args.artifacts_dir / f"{args.row}_timing.json").write_text(json.dumps(meta, indent=1) + "\n")
     print(json.dumps(meta["timing"], indent=1), file=sys.stderr)
 
 
@@ -206,6 +217,13 @@ def main() -> None:
     parser.add_argument("--warmup", type=int, default=20)
     parser.add_argument("--iters", type=int, default=200)
     parser.add_argument("--reference", type=Path, help="logits archive for --check parity")
+    parser.add_argument("--artifacts-dir", type=Path, default=ARTIFACTS)
+    parser.add_argument(
+        "--vllm-quantization", help="online weight quantization of a BF16 checkpoint, e.g. fp8"
+    )
+    parser.add_argument(
+        "--smoke", type=int, default=0, help="--check on the first N check tiles, no artifact"
+    )
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--logits", action="store_true")
@@ -222,9 +240,15 @@ def main() -> None:
     sums = expected_sums(provenance)
     basal_runner.verify_derived_snapshot(args.checkpoint, sums)
     lock = json.loads(args.lock.read_text(encoding="utf-8"))
-    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    if args.smoke and not args.check:
+        raise ValueError("--smoke only applies to --check")
+    if args.smoke:
+        args.out_dir = args.out_dir / "smoke"
+    args.artifacts_dir.mkdir(parents=True, exist_ok=True)
 
-    srv = vllm_runner.load_server(args.checkpoint, kv_cache_bytes=args.kv_cache_bytes)
+    srv = vllm_runner.load_server(
+        args.checkpoint, kv_cache_bytes=args.kv_cache_bytes, quantization=args.vllm_quantization
+    )
     meta: dict[str, Any] = {
         "row": args.row,
         "platform": args.platform,
@@ -236,6 +260,7 @@ def main() -> None:
         },
         "engine": "basal 50ce799 --mode vllm --media on, one option order, max-len "
         f"{vllm_runner.MAX_MODEL_LEN}, explicit KV pool {args.kv_cache_bytes} bytes",
+        "vllm_quantization": args.vllm_quantization,
         "readout": "option-code log-probabilities (processed_logprobs over the allowed codes)",
         "prompt": {"version": prompt.PROMPT_VERSION, "options": list(prompt.OPTIONS)},
         "lock_sha256": sha256_file(args.lock),

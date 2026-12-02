@@ -25,11 +25,14 @@ MAX_MODEL_LEN = 1024
 EXTENSION = "eo_triage.vlm.vllm_metrics.WorkerMetrics"
 
 
-def load_server(checkpoint: Path, *, kv_cache_bytes: int | None) -> Any:
+def load_server(
+    checkpoint: Path, *, kv_cache_bytes: int | None, quantization: str | None = None
+) -> Any:
     """basal `--mode vllm --media on`, one option order, BF16 activations, with the memory RPCs.
 
     `kv_cache_bytes` replaces vLLM's 0.90 GPU-memory reservation with an explicit KV pool, so the
-    worker's peak allocation reflects what serving needs.
+    worker's peak allocation reflects what serving needs. `quantization` (e.g. "fp8") asks vLLM to
+    quantize the BF16 checkpoint's weights when it loads them (online quantization).
     """
     flags = server.parser().parse_args(
         [
@@ -62,6 +65,8 @@ def load_server(checkpoint: Path, *, kv_cache_bytes: int | None) -> Any:
             raise RuntimeError("the metrics extension would replace a model extension")
         if kv_cache_bytes:
             keyword["kv_cache_memory_bytes"] = kv_cache_bytes
+        if quantization:
+            keyword["quantization"] = quantization
         original_init(instance, *positional, **keyword, worker_extension_cls=EXTENSION)
 
     with patch.object(LLM, "__init__", initialize):
