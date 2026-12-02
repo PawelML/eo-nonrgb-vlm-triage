@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "gate": "S4",
+  "platform": "rtx3090_server",
+  "git_commit": "d7dbcba3a91077fbc65a6e6aba1c63b9d3fe4577",
+  "timestamp_utc": "2026-12-02T18:26:29.057570+00:00",
+  "command": "/data/eo-nonrgb-vlm-triage/venv-edgellm/bin/python benchmarks/scripts/export_edgellm.py --checkpoint /data/eo-nonrgb-vlm-triage/models/eo-s4-w4a16-autogptq-r2 --vocab /data/eo-nonrgb-vlm-triage/build/s4/vocab --source /data/eo-nonrgb-vlm-triage/build/s4/trt-edgellm-0.10.0 --output /data/eo-nonrgb-vlm-triage/build/s4/onnx --artifact artifacts/s4/w4a16_export.json",
+  "export_command": "/data/eo-nonrgb-vlm-triage/venv-edgellm/bin/tensorrt-edgellm-export /data/eo-nonrgb-vlm-triage/models/eo-s4-w4a16-autogptq-r2 /data/eo-nonrgb-vlm-triage/build/s4/onnx --skip-audio --reduced-vocab-dir /data/eo-nonrgb-vlm-triage/build/s4/vocab",
+  "software": {
+    "python": "3.12.3",
+    "tensorrt_edgellm": "0.10.0",
+    "tensorrt_edgellm_source_commit": "71dd1bae032e70771265917ec74d3ff4cad07a10",
+    "tensorrt_edgellm_source_diff": "cpp/kernels/embeddingKernels/embeddingKernels.cu   | 22 ++++----\n cpp/kernels/embeddingKernels/embeddingKernels.h    |  8 +--\n cpp/multimodal/gemma4ViTRunner.cpp                 | 58 ++++++++++++++++++----\n cpp/multimodal/gemma4ViTRunner.h                   |  9 ++--\n cpp/runtime/config/llmEngineConfig.cpp             |  2 +\n cpp/runtime/config/llmEngineConfig.h               |  1 +\n .../preprocess/gemma4EmbeddingPreprocessor.cpp     |  2 +-\n cpp/sampler/sampling.h                             |  2 +-\n cpp/tokenizer/tokenEncoder.cpp                     |  8 ++-\n unittests/gemma4PleGatherKernelTests.cpp           |  2 +-\n 10 files changed, 83 insertions(+), 31 deletions(-)",
+    "torch": "2.13.0",
+    "transformers": "5.14.1",
+    "onnx": "1.19.0",
+    "nvidia_modelopt": "0.45.0"
+  },
+  "inputs": {
+    "repack_record": "artifacts/s4/w4a16_repack_autogptq.json",
+    "checkpoint_sha256": "16d62aab2846a25fe824401a61d8b9f0cec7f0db17244e25c65b2c8791547be9",
+    "calibration_split": "cal_fit",
+    "vocab_record": "artifacts/s4/vocab_map.json",
+    "vocab_map_sha256": "cb47cc323c7e4990ab8621bc1b262d10a00d7cea780516a9ffddbe79e54529a4"
+  },
+  "export_seconds": 225.14748177400907,
+  "output": "/data/eo-nonrgb-vlm-triage/build/s4/onnx",
+  "files": {
+    "llm/chat_template.jinja": {
+      "sha256": "0a2c8073c878ab1da004bee933a998606537bbb62016310352c7285c3f01c5b5",
+      "bytes": 18569
+    },
+    "llm/config.json": {
+      "sha256": "ec9229bf529bc73e6ad80eed64f312ce0eba31028893b7f998d876495eddf22b",
+      "bytes": 7379
+    },
+    "llm/embedding.safetensors": {
+      "sha256": "1c14cbf72e94d9b05083d4f1ae7d701230245adc1db9f78fb5381e7191fb7fb0",
+      "bytes": 1342177376
+    },
+    "llm/model.onnx": {
+      "sha256": "e31f5864a72460ad59708215a79711db241dfe835a9e1c95e871e893ecf8a038",
+      "bytes": 10455970
+    },
+    "llm/model.onnx.data": {
+      "sha256": "f6017f74905035425d63749556edcfa150404dac15e14a5428c50ef3a68bb11b",
+      "bytes": 2181924344
+    },
+    "llm/ple_embedding.safetensors": {
+      "sha256": "51f9b91865c9bd6dc620789e850759ecde978e0cee58ea54e7d2e17089471568",
+      "bytes": 5637144664
+    },
+    "llm/processed_chat_template.json": {
+      "sha256": "e375808b192c3841f572e2342424c4d5ea074f81523d92ebd130018982b37bec",
+      "bytes": 762
+    },
+    "llm/tokenizer.json": {
+      "sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "bytes": 32169626
+    },
+    "llm/tokenizer_config.json": {
+      "sha256": "2cd8ebfa6e4a2bc45fe54ba404aabf094b6d967bad7268bb9e5669fe546c3e80",
+      "bytes": 3678
+    },
+    "llm/vocab_map.safetensors": {
+      "sha256": "cb47cc323c7e4990ab8621bc1b262d10a00d7cea780516a9ffddbe79e54529a4",
+      "bytes": 1100
+    },
+    "visual/config.json": {
+      "sha256": "5078f6e2b9fbdb1098325a44677d1731470adc6905de082dcb64935d1d8922a4",
+      "bytes": 3799
+    },
+    "visual/model.onnx": {
+      "sha256": "52875648b92f2c31ee5a8365a8ad308a7fe6785426e5aaf74bb35ae1c07df058",
+      "bytes": 7550279
+    },
+    "visual/model.onnx.data": {
+      "sha256": "3c724ea25c1000e3bcddb484dc91f95ef99ff61a82f76721d202fd8e2f0951f7",
+      "bytes": 338755584
+    },
+    "visual/preprocessor_config.json": {
+      "sha256": "8ceca74cfdcf831125b3e1bfa3cceffa7b91977a1db68be6b0155d0ce8e8f8b3",
+      "bytes": 402
+    }
+  }
+}
