@@ -55,7 +55,7 @@ strict = true
 files = ["src", "tests", "benchmarks/scripts"]
 
 [[tool.mypy.overrides]]
-module = ["basal.*", "torch", "torch.*", "torchvision", "torchvision.*", "transformers", "transformers.*", "peft", "peft.*", "rasterio", "rasterio.*", "llmcompressor", "llmcompressor.*", "vllm", "vllm.*"]
+module = ["basal.*", "torch", "torch.*", "torchvision", "torchvision.*", "transformers", "transformers.*", "peft", "peft.*", "rasterio", "rasterio.*", "llmcompressor", "llmcompressor.*", "vllm", "vllm.*", "triton", "triton.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

@@ -10,6 +10,11 @@ Runs only in the vLLM environment (`/data/eo-nonrgb-vlm-triage/venv-vllm`). One 
 - `--time`: Rule-1 timing in a fresh process on distinct `val_eval` tiles (cache-cold; no labels
   read), and peak memory inside the vLLM worker. Writes `artifacts/s2/<row>_timing.json`.
 
+`--prep fused` replaces the CPU tile preparation with the Gate S2 GPU kernels
+(`eo_triage.prep.fused`): the composite is built on the GPU and the image processor runs as Triton
+kernels; the request carries no PNG. In `--check` and `--logits` every fused composite is also
+compared with the NumPy reference and mismatching pixels are counted.
+
 The served checkpoint is verified against the manifest hash its producer recorded: the S1 merge
 report for the BF16 snapshot, the S2 build record for a quantized one.
 
@@ -23,6 +28,7 @@ report for the BF16 snapshot, the S2 build record for a quantized one.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import statistics
@@ -58,14 +64,46 @@ def percentile(values: list[float], q: float) -> float:
     return float(np.percentile(np.asarray(values, dtype=np.float64), q))
 
 
-def collect(srv: Any, root: Path, records: list[dict[str, Any]], label: str) -> dict[str, Any]:
+def prep_stats(args: argparse.Namespace) -> dict[str, int] | None:
+    """Kernel calls so far; raises if the fused image processor was bypassed."""
+    prep = args.prep_engine
+    if prep is None:
+        return None
+    if prep.fallbacks or not prep.calls:
+        raise RuntimeError(
+            f"fused image processor bypassed: {prep.calls} calls, {prep.fallbacks} fallbacks"
+        )
+    return {"kernel_calls": prep.calls, "fallbacks": prep.fallbacks}
+
+
+def score_tile(srv: Any, prep: Any, linear: Any) -> Any:
+    """One tile from its linear array, through the reference (CPU + PNG) or fused (GPU) path."""
+    if prep is None:
+        png = sar.png_bytes(sar.false_color(linear))
+        body = basal_runner.request_body(prompt.STATE, prompt.INSTRUCTIONS, prompt.OPTIONS, png)
+        return vllm_runner.score(srv, body)
+    from eo_triage.prep.fused import fused_media
+
+    rgb = prep.image(linear)
+    body = basal_runner.request_body(prompt.STATE, prompt.INSTRUCTIONS, prompt.OPTIONS, b"")
+    with fused_media(srv, rgb):
+        return vllm_runner.score(srv, body)
+
+
+def collect(
+    srv: Any, root: Path, records: list[dict[str, Any]], label: str, prep: Any = None
+) -> dict[str, Any]:
     logits, stock, digests, option_ids = [], [], [], set()
     temperature = None
+    mismatched_pixels = 0
     start = time.perf_counter()
     for i, record in enumerate(records):
-        png = tiles.tile_png(root, record)
-        body = basal_runner.request_body(prompt.STATE, prompt.INSTRUCTIONS, prompt.OPTIONS, png)
-        scored = vllm_runner.score(srv, body)
+        linear = tiles.load_linear(root, record)
+        reference_rgb = sar.false_color(linear)
+        png = sar.png_bytes(reference_rgb)
+        if prep is not None:
+            mismatched_pixels += int((prep.image(linear) != reference_rgb).any(-1).sum())
+        scored = score_tile(srv, prep, linear)
         logits.append(scored.option_logits)
         stock.append(scored.stock_probabilities)
         digests.append(hashlib.sha256(png).hexdigest())
@@ -84,6 +122,7 @@ def collect(srv: Any, root: Path, records: list[dict[str, Any]], label: str) -> 
         "option_token_ids": list(next(iter(option_ids))),
         "stock_temperature": temperature,
         "wall_seconds_untimed_pass": round(time.perf_counter() - start, 3),
+        "fused_composite_mismatched_pixels": mismatched_pixels if prep is not None else None,
     }
 
 
@@ -114,7 +153,7 @@ def check(args: argparse.Namespace, srv: Any, meta: dict[str, Any], lock: dict[s
     if args.smoke:
         wanted = wanted[: args.smoke]
     records = [by_id[sample] for sample in wanted]
-    result = collect(srv, args.root, records, "check")
+    result = collect(srv, args.root, records, "check", args.prep_engine)
     entry = save(args.out_dir / "check_logits.npz", result)
     if args.smoke:
         print(f"smoke parity {logit_parity_subset(args.reference, wanted, result)}")
@@ -123,6 +162,7 @@ def check(args: argparse.Namespace, srv: Any, meta: dict[str, Any], lock: dict[s
         index = {sample: i for i, sample in enumerate(ref["sample_ids"].tolist())}
         reference = ref["logits"][[index[sample] for sample in wanted]]
     parity = logit_parity(reference, result["logits"])
+    meta["fused_prep"] = prep_stats(args)
     kind = "quantized" if args.vllm_quantization or not args.row.endswith("bf16") else "bf16"
     record = {
         **meta,
@@ -155,8 +195,11 @@ def logits(args: argparse.Namespace, srv: Any, meta: dict[str, Any], lock: dict[
     meta["check_record"] = {"path": str(gate), "sha256": sha256_file(gate)}
     meta["splits"] = {}
     for split in ("cal_fit", "val_eval"):
-        result = collect(srv, args.root, tiles.load_split(args.root, lock, split), split)
+        result = collect(
+            srv, args.root, tiles.load_split(args.root, lock, split), split, args.prep_engine
+        )
         meta["splits"][split] = save(args.out_dir / f"{split}_logits.npz", result)
+    meta["fused_prep"] = prep_stats(args)
     (args.out_dir / "run_meta.json").write_text(json.dumps(meta, indent=1) + "\n")
 
 
@@ -175,14 +218,14 @@ def timing(args: argparse.Namespace, srv: Any, meta: dict[str, Any], lock: dict[
     samples_ms: list[float] = []
     for i, tile in enumerate(linear):
         t0 = time.perf_counter()
-        png = sar.png_bytes(sar.false_color(tile))
-        body = basal_runner.request_body(prompt.STATE, prompt.INSTRUCTIONS, prompt.OPTIONS, png)
-        vllm_runner.score(srv, body)
+        score_tile(srv, args.prep_engine, tile)
         if i >= args.warmup:
             samples_ms.append((time.perf_counter() - t0) * 1000.0)
     mean_ms = statistics.fmean(samples_ms)
     meta["timing"] = {
-        "scope": "end_to_end_from_linear_tile (false colour + PNG + processor + forward + readout)",
+        "scope": "end_to_end_from_linear_tile (false colour + PNG + processor + forward + readout)"
+        if args.prep_engine is None
+        else "end_to_end_from_linear_tile (GPU composite + GPU image prep + forward + readout)",
         "batch_size": 1,
         "warmup": args.warmup,
         "iters": args.iters,
@@ -198,6 +241,7 @@ def timing(args: argparse.Namespace, srv: Any, meta: dict[str, Any], lock: dict[
     meta["serving_peak_allocated_bytes"] = peak
     meta["peak_vram_gib"] = peak / 2**30
     meta["raw_tile_bytes"] = taxonomy.RAW_TILE_BYTES
+    meta["fused_prep"] = prep_stats(args)
     (args.artifacts_dir / f"{args.row}_timing.json").write_text(json.dumps(meta, indent=1) + "\n")
     print(json.dumps(meta["timing"], indent=1), file=sys.stderr)
 
@@ -224,6 +268,7 @@ def main() -> None:
     parser.add_argument(
         "--smoke", type=int, default=0, help="--check on the first N check tiles, no artifact"
     )
+    parser.add_argument("--prep", choices=("reference", "fused"), default="reference")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--logits", action="store_true")
@@ -261,6 +306,7 @@ def main() -> None:
         "engine": "basal 50ce799 --mode vllm --media on, one option order, max-len "
         f"{vllm_runner.MAX_MODEL_LEN}, explicit KV pool {args.kv_cache_bytes} bytes",
         "vllm_quantization": args.vllm_quantization,
+        "prep": args.prep,
         "readout": "option-code log-probabilities (processed_logprobs over the allowed codes)",
         "prompt": {"version": prompt.PROMPT_VERSION, "options": list(prompt.OPTIONS)},
         "lock_sha256": sha256_file(args.lock),
@@ -268,12 +314,26 @@ def main() -> None:
         "git_commit": commit,
         "command": command_line(),
     }
-    if args.check:
-        check(args, srv, meta, lock)
-    elif args.logits:
-        logits(args, srv, meta, lock)
-    else:
-        timing(args, srv, meta, lock)
+    with contextlib.ExitStack() as stack:
+        args.prep_engine = None
+        if args.prep == "fused":
+            from transformers import AutoProcessor
+
+            from eo_triage.prep.fused import FusedTilePrep
+
+            auto: Any = AutoProcessor
+            processor = auto.from_pretrained(str(args.checkpoint))
+            args.prep_engine = stack.enter_context(
+                FusedTilePrep(type(processor.image_processor), host_output=True).serving()
+            )
+        if args.check:
+            check(args, srv, meta, lock)
+        elif args.logits:
+            logits(args, srv, meta, lock)
+        else:
+            timing(args, srv, meta, lock)
+    if args.prep_engine is not None:
+        print(f"fused prep: {prep_stats(args)}", file=sys.stderr)
 
 
 if __name__ == "__main__":

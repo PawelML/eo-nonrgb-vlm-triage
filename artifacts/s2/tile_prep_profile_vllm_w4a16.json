@@ -1,0 +1,122 @@
+{
+ "gate": "S2",
+ "work_item": "tile-prep profile",
+ "platform": "rtx3090_server",
+ "git_commit": "a47dc254665a095925e783e7c5c1da5cd4ea20e3",
+ "command": "/data/eo-nonrgb-vlm-triage/venv-vllm/bin/python profiling/profile_tile_prep.py --engine vllm --model /data/eo-nonrgb-vlm-triage/models/eo-s2-w4a16-gptq --provenance artifacts/s2/w4a16_build.json --root /data/eo-nonrgb-vlm-triage/datasets/mmflood/eo-triage-v1 --out artifacts/s2/tile_prep_profile_vllm_w4a16.json",
+ "lock_sha256": "72f7dd21944630fc7c25c013d6a7e3a2153f96d88072659fea85df5336d6b077",
+ "model": {
+  "path": "/data/eo-nonrgb-vlm-triage/models/eo-s2-w4a16-gptq",
+  "sha256sums_sha256": "9a8ca01f1d7b8a51ffe38abfdf9ea467744a65ac8b4722111561a8a84610088d",
+  "merge_report": "artifacts/s1/merge_parity.json",
+  "merge_report_sha256": "7fe9ff5e25a5e54e3dab8804639f95f49d0df103bbf85c7641864722342b74a3"
+ },
+ "versions": {
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "compute_capability": "8.6",
+  "nvidia_smi_gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "580.178.04",
+  "cuda_runtime": "13.0",
+  "torch": "2.13.0+cu130",
+  "python": "3.12.3",
+  "machine": "x86_64",
+  "transformers": "5.17.0",
+  "basal": "2.8.1",
+  "vllm": "0.31.0"
+ },
+ "split_read": "cal_fit",
+ "tiles": 220,
+ "warmup": 20,
+ "timed_tiles": 200,
+ "sync": "torch.cuda.synchronize() before and after every stage and around the processor call; time.perf_counter(); milliseconds",
+ "engine": "vllm",
+ "processor_calls_per_tile": "summed per tile",
+ "stages": {
+  "prep_false_colour": {
+   "p50_ms": 1.8228974950034171,
+   "p95_ms": 2.076084633881691,
+   "p99_ms": 2.306254371651447,
+   "mean_ms": 1.8649799702689052,
+   "share_of_mean_e2e": 0.017362073882561672,
+   "share_of_p50_e2e": 0.017002335498939255
+  },
+  "prep_png_encode": {
+   "p50_ms": 6.802995994803496,
+   "p95_ms": 7.603248620580415,
+   "p99_ms": 8.164440071850546,
+   "mean_ms": 6.9252339252852835,
+   "share_of_mean_e2e": 0.06447062433999717,
+   "share_of_p50_e2e": 0.06345218017943034
+  },
+  "prep_request": {
+   "p50_ms": 2.5073794968193397,
+   "p95_ms": 2.699720715463627,
+   "p99_ms": 3.008410854963584,
+   "mean_ms": 2.531627719727112,
+   "share_of_mean_e2e": 0.023568246422885512,
+   "share_of_p50_e2e": 0.023386563174801
+  },
+  "request_body": {
+   "p50_ms": 0.14579898561351,
+   "p95_ms": 0.15892424125922838,
+   "p99_ms": 0.20665448624640695,
+   "mean_ms": 0.14745511958608404,
+   "share_of_mean_e2e": 0.0013727368236809653,
+   "share_of_p50_e2e": 0.0013598807807902924
+  },
+  "prepare": {
+   "p50_ms": 2.3434165050275624,
+   "p95_ms": 2.5277387554524466,
+   "p99_ms": 2.793944618606472,
+   "mean_ms": 2.3638550999748986,
+   "share_of_mean_e2e": 0.02200636336459784,
+   "share_of_p50_e2e": 0.021857265008834517
+  },
+  "processor": {
+   "p50_ms": 4.675195494201034,
+   "p95_ms": 5.199514018022454,
+   "p99_ms": 5.909288734837895,
+   "mean_ms": 4.762760875601089,
+   "share_of_mean_e2e": 0.04433903179948749,
+   "share_of_p50_e2e": 0.043605985818410534
+  },
+  "engine": {
+   "p50_ms": 98.38896150176879,
+   "p95_ms": 100.42154150723945,
+   "p99_ms": 101.51696733664721,
+   "mean_ms": 98.47922040047706,
+   "share_of_mean_e2e": 0.9167945649537602,
+   "share_of_p50_e2e": 0.9176830498865518
+  },
+  "forward_and_readout": {
+   "p50_ms": 91.29199798917398,
+   "p95_ms": 92.78737665736116,
+   "p99_ms": 93.62894524732837,
+   "mean_ms": 91.35260442490107,
+   "share_of_mean_e2e": 0.8504491697896749,
+   "share_of_p50_e2e": 0.8514890071630243
+  },
+  "end_to_end": {
+   "p50_ms": 107.21453503356315,
+   "p95_ms": 109.99311742052669,
+   "p99_ms": 111.69087483402109,
+   "mean_ms": 107.41688941561733,
+   "share_of_mean_e2e": 1.0,
+   "share_of_p50_e2e": 1.0
+  },
+  "prep_total": {
+   "p50_ms": 15.816448998521082,
+   "p95_ms": 17.21577932912623,
+   "p99_ms": 18.849919106869493,
+   "mean_ms": 16.06428499071626,
+   "share_of_mean_e2e": 0.14955083021032514,
+   "share_of_p50_e2e": 0.14752149970682424
+  }
+ },
+ "decision": {
+  "rule": "Triton tile-prep kernel only if preparation (false colour + PNG + request + media decode + processor) is >= 10% of mean end-to-end time",
+  "threshold": 0.1,
+  "prep_total_share_of_mean_e2e": 0.14955083021032514,
+  "triton_kernel_warranted": true
+ }
+}
