@@ -153,9 +153,9 @@ Local RTX 3090 (`0 CCU`) handles all development, dry runs, unit tests, `W4A16`,
   - **Close the `val_eval` Calibration & Pareto Loop:** Dump physical Jetson logits on `cal_fit` and `val_eval`, fit `cal_fit` calibration/escalation thresholds, and append the `jetson_edge_verified` row directly into the Gate `S3` Pareto table and plots!
 
 **Exit Criteria (`S4`):**
-- [ ] All edge evidence carries `"platform": "jetson_edge_verified"` with verified `nvpmodel`, JetPack/CUDA/TRT versions, and git commit.
-- [ ] Rule-1 latency, **Joules/tile**, peak Unified RAM, and 30-min soak analysis committed in `artifacts/s4/`.
-- [ ] Physical Jetson `val_eval` Macro-F1, Missed-Hazard Rate, ECE, and Downlink Savings % verified and appended to the cross-platform Pareto table (`< 1.5 pp` F1 drop vs adapted `BF16`, or honest miss analysis).
+- [x] All edge evidence carries `"platform": "jetson_edge_verified"` with verified `nvpmodel`, JetPack/CUDA/TRT versions, and git commit. **Met** (`artifacts/s4/`; workstation computations on board scores record `rtx3090_server` with `scores_platform`).
+- [x] Rule-1 latency, **Joules/tile**, peak Unified RAM, and 30-min soak analysis committed in `artifacts/s4/`. **Met** (B = 1: 524.6 ms p50, 1.90 tiles/s, 15.5 J/tile; 11.24 GB footprint). The soak itself missed its memory, over-current and clock thresholds (p99 drift met); reported as measured in ADR-0004.
+- [x] Physical Jetson `val_eval` Macro-F1, Missed-Hazard Rate, ECE, and Downlink Savings % verified and appended to the cross-platform Pareto table (`< 1.5 pp` F1 drop vs adapted `BF16`, or honest miss analysis). **Met** (0.671 vs 0.671 raw, drop 0.02 pp; missed floods 1.6%; ECE 0.034; saved 24.0% / 54.6%; `artifacts/s4/s4_eval.json`, S5 summary).
 
 ---
 
@@ -197,3 +197,4 @@ Local RTX 3090 (`0 CCU`) handles all development, dry runs, unit tests, `W4A16`,
 - 2026-12-02 decision (owner): S3 brief `eo-s3` approved; secondary two-threshold downlink policy with a 10% false-alarm cap added beside the S0 policy; S4 Jetson candidate is the GPTQ W4A16 model.
 - 2026-12-02 finding: S3 `val_eval` pass done (`artifacts/s3/s3_eval.json`): every missed-hazard cap held (Clopper–Pearson rule); ECE recovery met; 60% target missed under both policies (best 55.3%, two thresholds). The pre-registered vector scaling did not transfer (prior shift between `cal_fit` and `val_eval`). Details: `docs/adr/0005-calibration-and-escalation.md`.
 - 2026-12-02 decision (owner): S3 60% downlink target accepted as missed; the project proceeds to S4. The edge policy uses the uncorrected option scores (centred, T = 1) with thresholds fitted on `cal_fit` (ADR-0005 §3 recommendation). Brief `eo-s4` approved (Jetson deployment of the GPTQ W4A16 model at 40W; no `sudo`, no power-mode change, no Colab).
+- 2026-12-02 finding: Gate S4 closed (see `docs/specs/s4-jetson.md` decision log, ADR-0004, `artifacts/s4/`). The GPTQ W4A16 model on the physical Jetson Orin NX at 40W matches the server (0.70% `cal_fit` flips vs vLLM W4A16) and keeps `val_eval` Macro-F1 (0.671, drop 0.02 pp), the 5% missed-flood cap (1.6%) and ECE (0.034); 524.6 ms and 15.5 J per tile; 11.24 GB. The 30-minute paced soak met p99 drift and missed memory slope/growth, over-current and clock-cap thresholds. 0 CCU.

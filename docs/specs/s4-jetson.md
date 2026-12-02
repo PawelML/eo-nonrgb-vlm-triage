@@ -5,7 +5,7 @@ Gate S4 of [`docs/IMPLEMENTATION_PLAN.md`](../IMPLEMENTATION_PLAN.md). Runtime d
 W4A16 checkpoint (`artifacts/s2/w4a16_build.json`, weights fitted on 256 `cal_fit` tiles), chosen
 as the S4 candidate by the owner.
 
-**Status:** running (brief approved 2026-12-02).
+**Status:** done (2026-12-02). Exit checks below; soak thresholds partly missed and reported.
 
 ## Platform
 
@@ -92,13 +92,13 @@ verdict.
 
 ## Exit checks
 
-- [ ] repack record (lossless), vocab map, export record, frozen inputs record
-- [ ] runtime build provenance and tokenization check on the board
-- [ ] smoke parity, full `cal_fit` parity
-- [ ] Rule-1 latency B = 1, B = 4; energy; memory
-- [ ] 30-minute paced soak and analysis
-- [ ] frozen Jetson fit committed, then the single `val_eval` pass
-- [ ] ADR-0004, artifacts README, quality checks, milestone report
+- [x] repack record (lossless), vocab map, export record, frozen inputs record
+- [x] runtime build provenance and tokenization check on the board
+- [x] smoke parity, full `cal_fit` parity
+- [x] Rule-1 latency B = 1, B = 4; energy; memory
+- [x] 30-minute paced soak and analysis (2 of 4 threshold groups missed, reported)
+- [x] frozen Jetson fit committed, then the single `val_eval` pass
+- [x] ADR-0004, artifacts README, quality checks, milestone report
 
 ## Decision log
 
@@ -117,3 +117,4 @@ verdict.
 - 2026-12-02 finding: an independent read-only review (GPT 6.2 Sol, high effort) of the `val_eval` path, run before any board `val_eval` archive was opened, found that the parity check and the scorer would each parse the Jetson `val_eval` scores (two reads), that the parity guard accepted any committed `frozen_fit.json`, and that an incomplete two-threshold fit would only fail after the scores were loaded. It found no alignment, ordering or variant bug for well-formed archives.
 - 2026-12-02 decision: `val_eval` parity is computed inside the single `score_s3.py` pass from the logits it already loaded (`--parity`), and `compare_jetson.py` refuses `val_eval`. Before any `val_eval` file is opened, the scorer checks row coverage of both frozen records, exact committed bytes of each, and explicit S4 output paths written once. The row assembler checks the engines against the committed build record and equal batch sizes. The board runner is not changed mid-run; its missing finite check on unused codes is covered by the scorer's finite/shape check on the three option columns. (Keeps the single read a property of the code, not of the operator.)
 - 2026-12-02 finding: the first B = 1 bench start was refused by `bench_jetson.py`'s own precondition (junction 62.5 °C, limit 62.0 °C) a few seconds after the board-side wait loop read 61.97 °C; nothing was timed. The wait loop now asks for ≤ 60.5 °C on two consecutive 15 s readings before starting each run; the script's pre-declared check (≤ 62 °C) is unchanged. The refused log is kept on the board as `logs/bench_b1.refused-1.log`.
+- 2026-12-02 finding: 30-minute paced soak (`jetson_soak.json`, `jetson_soak_analysis.json`; `jetson_edge_verified`, 40W; started 22:52 from an idle board, load 0.02, junction 60.3 °C): 1,801 tiles at 1.000 tiles/s, p50 549.6 ms, p99 569.7 ms; 18.2 J/tile (13.5 above idle), mean 18.2 W, junction max 75.6 °C. Verdicts against the pre-declared thresholds: p99 drift −0.08% (limit 10%) **met**; memory slope 1.39 MB/min (limit 1.0) and growth 41.4 MB (limit 30) **missed**; 4 over-current events in the loop (limit 0) **missed**; 918 of 4,870 busy GPU samples below the 1,173 MHz cap (minimum 612 MHz) **missed**. Below-cap diagnostic: every below-cap sample lies within 0.2 s of a request start (median 0.07 s) and none coincides with a new over-current event, which is the governor ramping up at each paced request rather than throttling. Memory: `MemAvailable` falls steadily over the whole run (about 2 MB/min, no plateau); the sibling's paced soak of the same runtime on this board grew 0.54 MB/min and passed. The cause is not isolated: the soak records system memory only, not the process RSS. Not rerun or tuned (verdicts stand as measured).
