@@ -48,6 +48,22 @@ def plugin_env(runtime: Path) -> dict[str, str]:
     return env
 
 
+RUNTIME_BINARIES = (
+    "examples/llm/llm_inference",
+    "examples/llm/llm_build",
+    "examples/multimodal/visual_build",
+    "libNvInfer_edgellm_plugin.so",
+    "pybind/_edgellm_runtime.cpython-310-aarch64-linux-gnu.so",
+)
+
+
+def runtime_binaries(runtime: Path) -> dict[str, str]:
+    """SHA-256 of the runtime's binaries (symlinks resolved), keyed by path in the build dir."""
+    from eo_triage.provenance import sha256_file
+
+    return {name: sha256_file((runtime / name).resolve()) for name in RUNTIME_BINARIES}
+
+
 def power_mode() -> dict[str, str]:
     """`nvpmodel -q` must report 40W, mode 4 (never MAXN_SUPER); refuse anything else."""
     lines = [line.strip() for line in run(["nvpmodel", "-q"]).splitlines() if line.strip()]

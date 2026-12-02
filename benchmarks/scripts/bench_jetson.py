@@ -64,6 +64,7 @@ from eo_triage.edge.board import (
     read_vdd_in_mw,
     require_jetson,
     run,
+    runtime_binaries,
 )
 from eo_triage.provenance import command_line, portable, sha256_file
 
@@ -452,6 +453,7 @@ def main() -> None:
             "numpy": np.__version__,
             "tensorrt_edgellm": TENSORRT_EDGELLM,
             "runtime_dir": portable(str(args.runtime)),
+            "runtime_binaries_sha256": runtime_binaries(args.runtime),
         },
         "engines": engines,
         "export_record": str(EXPORT_RECORD),

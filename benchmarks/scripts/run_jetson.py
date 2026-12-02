@@ -40,6 +40,7 @@ from eo_triage.edge.board import (
     power_mode,
     require_jetson,
     run,
+    runtime_binaries,
 )
 from eo_triage.provenance import command_line, portable, sha256_file
 
@@ -195,6 +196,7 @@ def main() -> None:
             "python": sys.version.split()[0],
             "tensorrt_edgellm": TENSORRT_EDGELLM,
             "runtime_dir": portable(str(args.runtime)),
+            "runtime_binaries_sha256": runtime_binaries(args.runtime),
         },
         "model": frozen_inputs["model"],
         "dataset": frozen_inputs["dataset"],

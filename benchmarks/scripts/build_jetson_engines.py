@@ -26,6 +26,7 @@ from eo_triage.edge.board import (
     power_mode,
     require_jetson,
     run,
+    runtime_binaries,
 )
 from eo_triage.provenance import command_line, portable, sha256_file
 
@@ -89,6 +90,7 @@ def main() -> None:
         "software": {
             "tensorrt_edgellm": TENSORRT_EDGELLM,
             "runtime_dir": portable(str(args.runtime)),
+            "runtime_binaries_sha256": runtime_binaries(args.runtime),
         },
         "quantization": {
             "weights": "S2 W4A16 GPTQ, repacked losslessly to the runtime's AutoGPTQ layout",
