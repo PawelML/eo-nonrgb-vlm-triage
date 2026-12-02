@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "gate": "S4",
+  "platform": "jetson_edge_verified",
+  "git_commit": "cc7f1edfa0c50273cd18c3a3cad83fda0ca28040",
+  "git_dirty": false,
+  "timestamp_utc": "2026-12-02T22:24:49.295927+00:00",
+  "command": "/usr/bin/python3 benchmarks/scripts/analyze_jetson_soak.py --soak artifacts/s4/jetson_soak.json --artifact artifacts/s4/jetson_soak_analysis.json",
+  "soak_record": {
+    "path": "artifacts/s4/jetson_soak.json",
+    "sha256": "1f415a9bdebd50b81906f01aca648fe602bffe924cdec2bc9c6f6c7a33cb5cb1"
+  },
+  "soak_git_commit": "cc7f1edfa0c50273cd18c3a3cad83fda0ca28040",
+  "power": {
+    "nvpmodel": "40W",
+    "nvpmodel_id": "4"
+  },
+  "batch_size": 1,
+  "image_path": "device_copy",
+  "wall_seconds": 1800.5536610279232,
+  "timed_requests": 1801,
+  "sustained_decisions_per_second": 1.000247889847294,
+  "thresholds": {
+    "busy_gpu_load_percent": 50,
+    "memory_slope_mb_per_min": 1.0,
+    "memory_growth_mb": 30.0,
+    "p99_drift": 0.1,
+    "window_seconds": 300.0
+  },
+  "clock": {
+    "gpu_cap_mhz": 1173.0,
+    "gpu_samples_in_loop": 8890,
+    "busy_samples": 4870,
+    "busy_samples_below_cap": 918,
+    "min_busy_gpu_mhz": 612.0,
+    "gpu_load_mean_percent": 54.565151856018,
+    "oc_event_counts_before": {
+      "oc1_event_cnt": 0,
+      "oc2_event_cnt": 0,
+      "oc3_event_cnt": 46507
+    },
+    "oc_event_counts_after": {
+      "oc1_event_cnt": 0,
+      "oc2_event_cnt": 0,
+      "oc3_event_cnt": 46511
+    },
+    "oc_events_in_loop": 4,
+    "seconds_with_new_oc_events": 3,
+    "tegrastats_samples_in_loop": 1787,
+    "tj_max_c": 75.625,
+    "vdd_in_mean_mw": 18232.388360380526,
+    "passed": false,
+    "below_cap_diagnostic": {
+      "seconds_after_request_start_median": 0.06929999999999836,
+      "share_within_0_2_s_of_request_start": 1.0,
+      "with_new_oc_event_in_same_sample": 0
+    }
+  },
+  "memory": {
+    "used_mb_minute2_mean": 12736.301112288136,
+    "used_mb_last_minute_mean": 12777.707362288136,
+    "used_mb_max": 12779.37890625,
+    "slope_mb_per_min": 1.3851633144540891,
+    "growth_mb": 41.40625,
+    "passed": false
+  },
+  "latency": {
+    "first_window_requests": 300,
+    "last_window_requests": 300,
+    "p99_first_ms": 569.63949,
+    "p99_last_ms": 569.1585799999999,
+    "p99_drift": -0.0008442357112567951,
+    "p50_first_ms": 549.6545,
+    "p50_last_ms": 550.105,
+    "passed": true
+  },
+  "passed": false
+}
