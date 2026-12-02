@@ -38,6 +38,12 @@ JETSON_B1 = "artifacts/s4/jetson_bench_b1.json"
 JETSON_B4 = "artifacts/s4/jetson_bench_b4.json"
 JETSON_MEMORY = "artifacts/s4/jetson_memory.json"
 JETSON_SOAK = "artifacts/s4/jetson_soak.json"
+JETSON_SOAK_ANALYSIS = "artifacts/s4/jetson_soak_analysis.json"
+SOAK_VERDICTS = {
+    "p99 drift, last vs first 300 s": "latency",
+    "memory slope and growth": "memory",
+    "over-current events and clock cap": "clock",
+}
 RTX_SPOT = "artifacts/s5/rtx3090_spot.json"
 A100 = "artifacts/s5/a100_spot.json"
 BOARD_SPOT = "artifacts/s5/jetson_fresh_smoke20_cal_fit.json"
@@ -137,6 +143,7 @@ class Summary(TypedDict):
     jetson_cal_fit_parity_platforms: dict[str, str | None]
     jetson_batch_4: dict[str, Cell]
     jetson_soak: dict[str, Cell]
+    jetson_soak_verdicts: dict[str, CheckCell]
     jetson_memory: dict[str, Cell]
     spot_checks: list[SpotCheck]
     board_reproduction: BoardCheck
@@ -424,6 +431,10 @@ def build_summary(evidence: Evidence, files: Iterable[str], commit: str) -> Summ
         "jetson_cal_fit_parity_platforms": parity_platforms,
         "jetson_batch_4": jetson_bench(evidence, JETSON_B4),
         "jetson_soak": jetson_bench(evidence, JETSON_SOAK),
+        "jetson_soak_verdicts": {
+            name: evidence.flag(JETSON_SOAK_ANALYSIS, section, "passed")
+            for name, section in SOAK_VERDICTS.items()
+        },
         "jetson_memory": {
             "model_footprint_gb": evidence.number(JETSON_MEMORY, "model_footprint_gb"),
             "tegrastats_ram_rise_gb_max": evidence.number(
@@ -643,6 +654,16 @@ def report(summary: Summary) -> str:
             operational,
             "",
             provenance((*summary["jetson_batch_4"].values(), *summary["jetson_soak"].values())),
+            "",
+            markdown_table(
+                ("Soak threshold group (pre-declared in the S4 spec)", "Verdict"),
+                (
+                    (name, {True: "met", False: "missed", None: "not recorded"}[cell["value"]])
+                    for name, cell in summary["jetson_soak_verdicts"].items()
+                ),
+            ),
+            "",
+            provenance(summary["jetson_soak_verdicts"].values()),
             "",
             markdown_table(
                 ("Jetson model footprint (GB)", "Maximum tegrastats RAM rise (GB)"),
