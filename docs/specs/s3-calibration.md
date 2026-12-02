@@ -117,7 +117,7 @@ Reported beside the primary S0 policy, never instead of it. Fitted on `cal_fit` 
 
 - [x] `frozen_fit.json` committed (calibration per row, τ per row / variant / cap / rule) before any
       phase-3 read
-- [ ] `frozen_two_threshold.json` committed before any phase-3 read
+- [x] `frozen_two_threshold.json` committed before any phase-3 read
 - [ ] `val_eval` table with CIs in `artifacts/s3/`
 - [ ] ECE recovery and cap checks stated as met / missed
 - [ ] 60% target stated as met / missed, with the best measured point and the reason
@@ -136,3 +136,4 @@ Reported beside the primary S0 policy, never instead of it. Fitted on `cal_fit` 
 - 2026-12-02 finding (provisional, draft brief eo-s3): Frozen fit committed (`artifacts/s3/frozen_fit.json`, run at clean commit 90af98a, commit 4e0ea58; `splits_read: ["cal_fit"]`, `val_eval_opened: false`). Every row met both vector-scaling conditions: all adapted rows under-predict `no_flood` by about 0.08 after temperature (the S1 class weights), and grouped-CV NLL prefers vector scaling (adapted BF16 0.512 vs 0.550). After centring, the adapted maps agree across engines and precisions (scale ≈ [1.02, 0.66, 0.97], bias ≈ [0.41, 0.28, −0.69]). Primary 5% Clopper–Pearson τ on `cal_fit`: 25.8–27.1% saved for every adapted row (CNN 5.1%, spectral 26.7%, unadapted 12.8%).
 - 2026-12-02 decision (provisional, draft brief eo-s3): Phases 1–2 are complete; phase 3 (one `val_eval` pass) waits for the owner's approval of brief `eo-s3` and an answer on the two-threshold policy question above.
 - 2026-12-02 decision (owner): Brief `eo-s3` approved unchanged. The owner added a secondary two-threshold policy (discard on P(clear), alert on P(flood)) with a 10% false-alarm cap, reported beside the primary S0 policy, and chose GPTQ W4A16 as the S4 Jetson candidate. The provisional phase 1–2 work was re-checked against the approved brief: unchanged, kept.
+- 2026-12-02 finding: Two-threshold record frozen (`artifacts/s3/frozen_two_threshold.json`, run at clean commit 0f1740f, commit 2628a45; `cal_fit` only). Before fitting, the frozen calibration maps were re-applied to `cal_fit` and reproduced every recorded operating point exactly (0 mismatches). At the 5% missed cap and 10% false-alarm cap, `cal_fit` saving is 44–46% for every adapted row (false alerts 7.7–8.0%), against 26–27% under the primary policy. `val_eval` is scored next, once.
