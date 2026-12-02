@@ -47,7 +47,7 @@ Jetson runtime.)
   `val_eval`): a prior shift between splits, not a calibration error.
 - **ECE recovery check met** (recalibrated W4A16 0.029, L4 FP8 0.038 vs adapted BF16 0.034, margin
   +0.015); it was already met by the raw scores (0.032 / 0.030 vs 0.037).
-- **Recommendation for S4 (owner approves in the S4 brief):** report later rows on both frozen
+- **Decision for S4 (owner, 2026-12-02):** report later rows on both frozen
   variants as here, and treat the raw option scores (centred, T = 1) with `cal_fit` thresholds as
   the deployment input; per-class corrections need a split whose class mix matches deployment.
   Downlink results barely depend on this choice.
