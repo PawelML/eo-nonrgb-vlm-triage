@@ -94,9 +94,9 @@ Local RTX 3090 (`0 CCU`) handles all development, dry runs, unit tests, `W4A16`,
 - Record the exact recipe, training curve, CCU spent, and `train_adapt`-only hygiene proof in `docs/adr/0002-nonrgb-adaptation-recipe.md`.
 
 **Exit Criteria (`S1`):**
-- [ ] Adapted merged `BF16` model evaluated on `val_eval` (`artifacts/s1/`) alongside unadapted `BF16` and non-VLM baseline with paired bootstrap 95% CIs.
-- [ ] Clear, statistically significant improvement over unadapted `BF16` on Hazard Recall / Macro-F1 (or honest root-cause analysis if adaptation underperforms the non-VLM baseline).
-- [ ] Colab A100 spend logged and within the `S1` CCU cap; `Active assignments: 0` verified.
+- [x] Adapted merged `BF16` model evaluated on `val_eval` (`artifacts/s1/`) alongside unadapted `BF16` and non-VLM baseline with paired bootstrap 95% CIs.
+- [x] Clear, statistically significant improvement over unadapted `BF16` on Hazard Recall / Macro-F1 (or honest root-cause analysis if adaptation underperforms the non-VLM baseline).
+- [x] Colab A100 spend logged and within the `S1` CCU cap; `Active assignments: 0` verified.
 
 ---
 
@@ -189,3 +189,6 @@ Local RTX 3090 (`0 CCU`) handles all development, dry runs, unit tests, `W4A16`,
 - 2026-12-01 decision: `AGENTS.md` sibling-repository rule changed by owner decision: code from `basal-omni-inference-opt` may be copied deliberately with a source header, and its verified `basal-omni-1.0-mini` snapshot is used via `--model` after the pinned `SHA256SUMS` check; runtime imports from sibling checkouts stay forbidden so a fresh clone still works. (owner instruction; the sibling repository has no remote yet, so a git dependency is impossible)
 - 2026-12-01 decision: Gate S0 closed (see `docs/specs/s0-dataset-and-baseline.md` decision log, ADR-0001, `artifacts/s0/`). H1 supported: the unadapted VLM is significantly worse than both non-VLM baselines on Macro-F1, ECE and Brier. LoRA smoke shows S1 can run on the local RTX 3090 (19.8 GiB peak, batch 1); the S1 brief proposes local training with Colab A100 as fallback.
 - 2026-12-02 decision (owner): S1 brief `eo-s1` approved: adaptation runs on the local RTX 3090 first, Colab A100 only as fallback (cap 50 CCU).
+- 2026-12-02 deviation: S1 trained on the local RTX 3090 (0 CCU) instead of Colab A100; the A100 was not needed (16.1 GiB peak with gradient checkpointing). Platform for all S1 evidence: `rtx3090_server`.
+- 2026-12-02 deviation: S1 ran no radiometric / colour-mapping ablation (the fixed dB false-colour composite was kept); the band-representation vs. weight-adaptation split stays open. (budget went to the adaptation axes; see `docs/specs/s1-adaptation.md`)
+- 2026-12-02 finding: Gate S1 closed: adapted BF16 `val_eval` Macro-F1 0.671 vs. 0.297 unadapted and 0.511 ResNet-18 (event-cluster CIs exclude zero); evidence `artifacts/s1/`, recipe ADR-0002.

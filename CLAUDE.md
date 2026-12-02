@@ -36,10 +36,22 @@ uv run python benchmarks/scripts/score_s0.py
 uv run --extra server python benchmarks/scripts/lora_feasibility.py --model <snapshot> --root /data/eo-nonrgb-vlm-triage/datasets/mmflood/eo-triage-v1
 ```
 
+## Commands (Gate S1)
+
+```bash
+# LoRA training on train_adapt (fit part), checkpoints selected on the internal holdout
+uv run --extra server python benchmarks/scripts/train_lora.py --model <snapshot> --root <root>/eo-triage-v1 --run-name f1 --scope decoder --class-weights inv_sqrt --lr 1e-4 --steps 600
+# fp32 merge, basal snapshot export, parity -> artifacts/s1/merge_parity.json
+uv run --extra server python benchmarks/scripts/merge_lora.py --model <snapshot> --root <root>/eo-triage-v1 --run-dir /data/eo-nonrgb-vlm-triage/build/s1/runs/f1 --out /data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1
+# adapted row logits (cal_fit + val_eval, once) and Rule-1 timing, then scoring -> artifacts/s1/
+uv run --extra server python benchmarks/scripts/run_vlm_zero_shot.py --model /data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1 --root <root>/eo-triage-v1 --adapted-from artifacts/s1/merge_parity.json --out-dir /data/eo-nonrgb-vlm-triage/build/s1/vlm
+uv run python benchmarks/scripts/score_s1.py
+```
+
 ## Modules
 
 - `eo_triage.data`: taxonomy and labelling rule, grouped split assignment and leakage checks, SAR dB scaling and false-colour PNG.
-- `eo_triage.eval`: classification and calibration metrics, downlink byte model and Pareto sweep, bootstrap CIs, logit parity.
-- `eo_triage.vlm`: basal engine runner (single-pass option-logit readout) and the frozen prompt.
+- `eo_triage.eval`: the shared evaluator (`scoring`), classification and calibration metrics, downlink byte model and Pareto sweep, bootstrap CIs, logit parity.
+- `eo_triage.vlm`: basal engine runner (single-pass option-logit readout), the frozen prompt, and LoRA training / fp32 merge / snapshot export (`lora`).
 - `eo_triage.baseline`: ResNet-18 and spectral logistic baselines.
 - `eo_triage.platform`, `eo_triage.provenance`: platform-flag guards and artifact provenance.

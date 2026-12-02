@@ -64,5 +64,25 @@ cross-entropy with one tile per backward pass) and a5 ran out of memory. See the
 
 ## 5. Final run and merge
 
-_Filled in from `artifacts/s1/` after f1 and the merge: training curve, chosen checkpoint, merge
-parity, snapshot manifest, compute spent._
+- **f1** (commit a18bb1c, 600 steps × 8 tiles = 4,800 tiles, 0.75 epoch, 89.8 min, peak 16.1 GiB):
+  holdout Macro-F1 at steps 75…600 = 0.564, 0.536, 0.503, 0.518, **0.571**, 0.508, 0.522, 0.523.
+  Flat within noise after about 600 tiles; no checkpoint reaches the ResNet-18's 0.634.
+- **Chosen adapter:** f1 step 375 (Macro-F1 0.571, NLL 0.905) over b2 step 75 (0.569, 0.884) by
+  the rule as written; the two are indistinguishable at this holdout size.
+- **Merge:** fp32 `W + scale · B A`, one rounding to BF16; basal snapshot with its own `SHA256SUMS`
+  and an uncalibrated `CALIBRATION.json` (T = 1). Parity on 64 holdout tiles: adapter vs. merged
+  max |Δlogit| 0.050, 1 near-tie flip; merged training forward vs. served 0.049, 0 flips; exported
+  snapshot reloaded vs. in memory: identical. Evidence: `artifacts/s1/merge_parity.json`.
+- **Compute:** about 5 GPU-hours on the local RTX 3090 (excluded a-series 1.4 h, b-series 2.0 h, f1
+  1.5 h, merge and scoring 0.3 h); Colab 0 CCU, `Active assignments: 0`.
+
+## 6. Consequences
+
+- On `val_eval` the adapted model beats the unadapted VLM and both non-VLM baselines with
+  event-cluster CIs that exclude zero (`artifacts/s1/README.md`). On the internal holdout it trails
+  the ResNet-18; the test split is narrow (4 country groups, 11 events), so the claim is limited to
+  this benchmark.
+- No radiometric / colour-mapping ablation was run; the plan's question of how much gain comes
+  from band representation versus weight adaptation stays open.
+- Gates S2–S4 consume the merged BF16 snapshot (`eo-s1-lora-f1`, manifest hash in
+  `merge_parity.json`); only decoder weights differ from the pinned checkpoint.

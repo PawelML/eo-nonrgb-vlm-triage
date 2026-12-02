@@ -29,7 +29,8 @@ backbone pin (ADR-0001), evaluator (`score_s0.py`). Nothing here may change them
 
 ## 3. Ablation (phase 1, holdout only)
 
-Short runs, same step budget each; at most one alternative radar colour mapping.
+Short runs, same step budget each; at most one alternative radar colour mapping (none was run,
+see the decision log).
 
 | Axis | Values |
 | --- | --- |
@@ -49,13 +50,13 @@ Rank 16, alpha 32, dropout 0.05 unless the ablation shows a reason to change.
 
 ## 5. Exit criteria (Gate S1)
 
-- [ ] ADR-0002 records the ablation table, the chosen recipe, the training curve, hygiene proof
+- [x] ADR-0002 records the ablation table, the chosen recipe, the training curve, hygiene proof
   (splits read by each step) and compute spent.
-- [ ] Merged BF16 snapshot with SHA-256 manifest; parity report in `artifacts/s1/`.
-- [ ] `artifacts/s1/`: merged model's `cal_fit` and `val_eval` logits scored with the S0 evaluator
+- [x] Merged BF16 snapshot with SHA-256 manifest; parity report in `artifacts/s1/`.
+- [x] `artifacts/s1/`: merged model's `cal_fit` and `val_eval` logits scored with the S0 evaluator
   beside the unadapted VLM and both baselines, paired tile-level and event-cluster bootstrap 95%
   CIs, Rule-1 timing, `rtx3090_server` provenance from a clean commit.
-- [ ] Quality gates pass; Colab spend logged (target 0) with `Active assignments: 0`.
+- [x] Quality gates pass; Colab spend logged (target 0) with `Active assignments: 0`.
 
 ## Decision log
 
@@ -73,3 +74,6 @@ Rank 16, alpha 32, dropout 0.05 unless the ablation shows a reason to change.
 - 2026-12-02 decision: recipe = b2 (decoder scope, inverse-sqrt class weights, lr 1e-4, rank 16, alpha 32, dropout 0.05) by the pre-registered rule. Phase 2 run f1: same recipe, 600 steps x 8 tiles (4,800 tiles, 0.75 epoch), warm-up 20, cosine, holdout every 75 steps; the final adapter is the best holdout checkpoint among f1's checkpoints and b2's saved best (all chosen on the same holdout by the same rule). (b2 peaked at step 75 of a 150-step cosine, so a longer schedule with checkpoint selection tests whether more data helps without risking a worse final model)
 - 2026-12-02 finding: f1 (commit a18bb1c, 600 steps, 89.8 min, 16.1 GiB) holdout Macro-F1 by checkpoint (steps 75…600): 0.564, 0.536, 0.503, 0.518, 0.571, 0.508, 0.522, 0.523. The curve is flat within noise after the first ~600 tiles; more data at this rank and learning rate did not clearly help, and no checkpoint reaches the ResNet-18's 0.634 on the same holdout.
 - 2026-12-02 decision: final adapter = f1 step 375 (holdout Macro-F1 0.571, NLL 0.905) over b2 step 75 (0.569, 0.884) by the pre-registered rule (Macro-F1 first). The two are indistinguishable at this holdout size; the rule is applied as written.
+- 2026-12-02 finding: merge of f1 step 375 (commit bb71751): exported snapshot reloads bit-identical; adapter vs. merged max |Δlogit| 0.050 with 1 near-tie flip in 64 probe tiles (BF16 rounding), merged training forward vs. served 0.049, no flips.
+- 2026-12-02 finding: merged model scored once on `cal_fit` and `val_eval` (commit 214902e). `val_eval` Macro-F1 0.671 [event CI 0.514, 0.712] vs. ResNet-18 0.511 and unadapted 0.297; hazard recall 0.839; ECE 0.037. Downlink with τ from `cal_fit`: 27.4% saved at 2.4% missed (5% cap, held), 20.7% at 1.5% (2% cap, held), 16.8% at 1.19% (1% cap, missed). Holdout and `val_eval` disagree on VLM vs. CNN order (holdout 0.571 vs. 0.634); `val_eval` is narrow, so the win is reported as benchmark-specific.
+- 2026-12-02 finding: Gate S1 closed. Colab 0 CCU, balance 200.00, `Active assignments: 0`.
