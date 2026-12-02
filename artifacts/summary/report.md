@@ -1,6 +1,6 @@
 # Gate S5 cross-platform summary
 
-Evidence revision `a1d7f2db512cf33f72a280eaa25e700261ef6f2d`. Regenerate with `uv run --extra plots python benchmarks/scripts/build_summary.py`.
+Evidence revision `8c8e762cbab7a73214f2f72fb3b17550021a7edd`. Regenerate with `uv run --extra plots python benchmarks/scripts/build_summary.py`.
 
 Classification and policy results use the frozen `val_eval` split. The downlink columns use operating points fitted on `cal_fit` at the 5% missed-flood cap. S0–S2 use the empirical point. Both S3 triage rows use recalibrated scores. The S4 adapted BF16, vLLM W4A16 and Jetson W4A16 triage rows all use raw scores with thresholds from the S4 fit. Both gates use Clopper–Pearson for the single-threshold policy.
 
@@ -22,10 +22,10 @@ The S3 and S4 server triage evaluations scored saved logits. Jetson request timi
 | Triage, vLLM W4A16 (S3, recalibrated) | S3 | rtx3090_server |  | 0.639 | [0.459, 0.682] | 76.79% | 0.029 | 23.35% | 1.64% | 55.05% | 1.64% |  |  |  |  |  |
 | Raw-score triage, adapted BF16 (S4 fit) | S4 | rtx3090_server |  | 0.671 | [0.514, 0.712] | 83.93% | 0.037 | 23.35% | 1.79% | 54.52% | 1.79% |  |  |  |  |  |
 | Raw-score triage, vLLM W4A16 (S4 fit) | S4 | rtx3090_server |  | 0.673 | [0.510, 0.714] | 82.59% | 0.032 | 23.35% | 1.64% | 53.47% | 1.64% |  |  |  |  |  |
-| Jetson W4A16 (TensorRT-Edge-LLM) | S4 | jetson_edge_verified | jetson_edge_verified | 0.671 | [0.510, 0.714] | 83.33% | 0.034 | 23.96% | 1.64% | 54.59% | 1.64% |  |  |  |  |  |
-| Adapted BF16, eager (A100 spot check) | S5 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Jetson W4A16 (TensorRT-Edge-LLM) | S4 | jetson_edge_verified | jetson_edge_verified | 0.671 | [0.510, 0.714] | 83.33% | 0.034 | 23.96% | 1.64% | 54.59% | 1.64% | 524.64 | 525.42 | 1.90 | 12533.00 MiB board RAM | 15.50 |
+| Adapted BF16, eager (A100 spot check) | S5 | colab_a100_sm80 |  |  |  |  |  |  |  |  |  | 223.55 | 225.85 | 4.47 | 15.53 GiB VRAM |  |
 
-Cell pointers and SHA-256 digests are in [summary.json](summary.json). Evidence files are [`artifacts/s0/non_vlm_baseline_eval.json`](../../artifacts/s0/non_vlm_baseline_eval.json), [`artifacts/s0/unadapted_bf16_eval.json`](../../artifacts/s0/unadapted_bf16_eval.json), [`artifacts/s1/adapted_bf16_eval.json`](../../artifacts/s1/adapted_bf16_eval.json), [`artifacts/s2/l4_eager_bf16_eval.json`](../../artifacts/s2/l4_eager_bf16_eval.json), [`artifacts/s2/l4_vllm_bf16_eval.json`](../../artifacts/s2/l4_vllm_bf16_eval.json), [`artifacts/s2/l4_vllm_fp8_eval.json`](../../artifacts/s2/l4_vllm_fp8_eval.json), [`artifacts/s2/vllm_bf16_eval.json`](../../artifacts/s2/vllm_bf16_eval.json), [`artifacts/s2/vllm_w4a16_eval.json`](../../artifacts/s2/vllm_w4a16_eval.json), [`artifacts/s2/vllm_w4a16_fused_eval.json`](../../artifacts/s2/vllm_w4a16_fused_eval.json), [`artifacts/s3/s3_eval.json`](../../artifacts/s3/s3_eval.json), [`artifacts/s4/parity_cal_fit.json`](../../artifacts/s4/parity_cal_fit.json), [`artifacts/s4/s4_eval.json`](../../artifacts/s4/s4_eval.json).
+Cell pointers and SHA-256 digests are in [summary.json](summary.json). Evidence files are [`artifacts/s0/non_vlm_baseline_eval.json`](../../artifacts/s0/non_vlm_baseline_eval.json), [`artifacts/s0/unadapted_bf16_eval.json`](../../artifacts/s0/unadapted_bf16_eval.json), [`artifacts/s1/adapted_bf16_eval.json`](../../artifacts/s1/adapted_bf16_eval.json), [`artifacts/s2/l4_eager_bf16_eval.json`](../../artifacts/s2/l4_eager_bf16_eval.json), [`artifacts/s2/l4_vllm_bf16_eval.json`](../../artifacts/s2/l4_vllm_bf16_eval.json), [`artifacts/s2/l4_vllm_fp8_eval.json`](../../artifacts/s2/l4_vllm_fp8_eval.json), [`artifacts/s2/vllm_bf16_eval.json`](../../artifacts/s2/vllm_bf16_eval.json), [`artifacts/s2/vllm_w4a16_eval.json`](../../artifacts/s2/vllm_w4a16_eval.json), [`artifacts/s2/vllm_w4a16_fused_eval.json`](../../artifacts/s2/vllm_w4a16_fused_eval.json), [`artifacts/s3/s3_eval.json`](../../artifacts/s3/s3_eval.json), [`artifacts/s4/jetson_bench_b1.json`](../../artifacts/s4/jetson_bench_b1.json), [`artifacts/s4/jetson_memory.json`](../../artifacts/s4/jetson_memory.json), [`artifacts/s4/parity_cal_fit.json`](../../artifacts/s4/parity_cal_fit.json), [`artifacts/s4/s4_eval.json`](../../artifacts/s4/s4_eval.json), [`artifacts/s5/a100_spot.json`](../../artifacts/s5/a100_spot.json).
 
 The Jetson `cal_fit` parity analysis ran on `rtx3090_server`. The scores came from `jetson_edge_verified`.
 
@@ -36,8 +36,11 @@ The spot records compare adapted BF16 eager logits on the first 100 `cal_fit` ti
 | Platform | p50 (ms) | p95 (ms) | Tiles/s | Peak VRAM (GiB) | Top-1 flip rate | Largest centred difference | Parity check |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | rtx3090_server | 195.55 | 197.36 | 5.11 | 15.53 | 0.00% | 0 | Pass |
+| colab_a100_sm80 | 223.55 | 225.85 | 4.47 | 15.53 | 1.00% | 0.062465 | Pass |
 
-Cell pointers and SHA-256 digests are in [summary.json](summary.json). Evidence files are [`artifacts/s5/rtx3090_spot.json`](../../artifacts/s5/rtx3090_spot.json).
+Cell pointers and SHA-256 digests are in [summary.json](summary.json). Evidence files are [`artifacts/s5/a100_spot.json`](../../artifacts/s5/a100_spot.json), [`artifacts/s5/rtx3090_spot.json`](../../artifacts/s5/rtx3090_spot.json).
+
+Board fresh-clone check (jetson_edge_verified): a fresh clone at `39f356a` reran the first 20 `cal_fit` tiles with the S4 engines. Its option log-probability archive is byte-identical to the S4 smoke archive (SHA-256 `dff4e7a2e5cf…` vs `dff4e7a2e5cf…`). Evidence files are [`artifacts/s5/jetson_fresh_smoke20_cal_fit.json`](../../artifacts/s5/jetson_fresh_smoke20_cal_fit.json) and [`artifacts/s4/jetson_smoke20_cal_fit.json`](../../artifacts/s4/jetson_smoke20_cal_fit.json).
 
 ## Appendix
 
@@ -68,16 +71,24 @@ Cell pointers and SHA-256 digests are in [summary.json](summary.json). Evidence 
 
 | Jetson run | p50 (ms/request) | p95 (ms/request) | Tiles/s | J/tile |
 | --- | --- | --- | --- | --- |
-| Batch 4 |  |  |  |  |
-| Paced soak |  |  |  |  |
+| Batch 4 | 2344.44 | 2349.88 | 1.70 | 18.31 |
+| Paced soak | 549.64 | 566.52 | 1.00 | 18.21 |
 
-Cell pointers and SHA-256 digests are in [summary.json](summary.json). The requested evidence is pending.
+Cell pointers and SHA-256 digests are in [summary.json](summary.json). Evidence files are [`artifacts/s4/jetson_bench_b4.json`](../../artifacts/s4/jetson_bench_b4.json), [`artifacts/s4/jetson_soak.json`](../../artifacts/s4/jetson_soak.json).
+
+| Soak threshold group (pre-declared in the S4 spec) | Verdict |
+| --- | --- |
+| p99 drift, last vs first 300 s | met |
+| memory slope and growth | missed |
+| over-current events and clock cap | missed |
+
+Cell pointers and SHA-256 digests are in [summary.json](summary.json). Evidence files are [`artifacts/s4/jetson_soak_analysis.json`](../../artifacts/s4/jetson_soak_analysis.json).
 
 | Jetson model footprint (GB) | Maximum tegrastats RAM rise (GB) |
 | --- | --- |
-|  |  |
+| 11.24 | 10.18 |
 
-Cell pointers and SHA-256 digests are in [summary.json](summary.json). The requested evidence is pending.
+Cell pointers and SHA-256 digests are in [summary.json](summary.json). Evidence files are [`artifacts/s4/jetson_memory.json`](../../artifacts/s4/jetson_memory.json).
 
 ### Colab compute units by gate
 
@@ -108,11 +119,7 @@ Cell pointers and SHA-256 digests are in [summary.json](summary.json). The reque
 - **Triage, vLLM W4A16 (S3, recalibrated) (S3, rtx3090_server)**. B1 J/tile (Jetson-only measurement). B1 p50 (ms), B1 p95 (ms), B1 tiles/s, Peak memory (server triage runtime not benchmarked in S3). Scores platform (no separate platform recorded).
 - **Raw-score triage, adapted BF16 (S4 fit) (S4, rtx3090_server)**. B1 J/tile (Jetson-only measurement). B1 p50 (ms), B1 p95 (ms), B1 tiles/s, Peak memory (server triage runtime not benchmarked in S4). Scores platform (no separate platform recorded).
 - **Raw-score triage, vLLM W4A16 (S4 fit) (S4, rtx3090_server)**. B1 J/tile (Jetson-only measurement). B1 p50 (ms), B1 p95 (ms), B1 tiles/s, Peak memory (server triage runtime not benchmarked in S4). Scores platform (no separate platform recorded).
-- **Jetson W4A16 (TensorRT-Edge-LLM) (S4, jetson_edge_verified)**. B1 J/tile, B1 p50 (ms), B1 p95 (ms), B1 tiles/s, Peak memory (not yet measured).
-- **Adapted BF16, eager (A100 spot check) (S5)**. B1 J/tile (Jetson-only measurement). Macro-F1, Hazard recall, Uniform ECE, S0 saved, S0 missed floods, Two-threshold saved, Two-threshold missed floods, Macro-F1 CI low, Macro-F1 CI high, Hazard recall CI low, Hazard recall CI high, Uniform ECE CI low, Uniform ECE CI high, S0 saved CI low, S0 saved CI high, S0 missed floods CI low, S0 missed floods CI high, Two-threshold saved CI low, Two-threshold saved CI high, Two-threshold missed floods CI low, Two-threshold missed floods CI high (not measured: a second val_eval read is outside S5). B1 p50 (ms), B1 p95 (ms), B1 tiles/s, Peak memory (no A100 record committed). Platform (no A100 record committed). Scores platform (no separate platform recorded).
-- **Jetson batch 4**. p50, p95, tiles/s, J/tile (not yet measured).
-- **Jetson paced soak**. p50, p95, tiles/s, J/tile (not yet measured).
-- **Jetson memory summary**. model footprint, maximum tegrastats RAM rise (not yet measured).
+- **Adapted BF16, eager (A100 spot check) (S5, colab_a100_sm80)**. B1 J/tile (Jetson-only measurement). Macro-F1, Hazard recall, Uniform ECE, S0 saved, S0 missed floods, Two-threshold saved, Two-threshold missed floods, Macro-F1 CI low, Macro-F1 CI high, Hazard recall CI low, Hazard recall CI high, Uniform ECE CI low, Uniform ECE CI high, S0 saved CI low, S0 saved CI high, S0 missed floods CI low, S0 missed floods CI high, Two-threshold saved CI low, Two-threshold saved CI high, Two-threshold missed floods CI low, Two-threshold missed floods CI high (not measured: a second val_eval read is outside S5). Scores platform (no separate platform recorded).
 
 ## Figures
 

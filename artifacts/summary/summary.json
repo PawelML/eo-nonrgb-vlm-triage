@@ -1,5 +1,5 @@
 {
-  "git_commit": "a1d7f2db512cf33f72a280eaa25e700261ef6f2d",
+  "git_commit": "8c8e762cbab7a73214f2f72fb3b17550021a7edd",
   "reproduction_command": "uv run --extra plots python benchmarks/scripts/build_summary.py",
   "rows": [
     {
@@ -2892,8 +2892,12 @@
       "scores_platform": "jetson_edge_verified",
       "cells": {
         "joules_per_tile": {
-          "value": null,
-          "reason": "not yet measured"
+          "value": 15.496582513123212,
+          "source": {
+            "file": "artifacts/s4/jetson_bench_b1.json",
+            "key": "/energy/joules_per_tile",
+            "sha256": "fa205f8ef8a1461285518860796c91d610b14a4f47359e52743d1f6e5c2477c6"
+          }
         },
         "macro_f1": {
           "value": 0.6711909197081493,
@@ -2952,20 +2956,36 @@
           }
         },
         "p50_ms": {
-          "value": null,
-          "reason": "not yet measured"
+          "value": 524.6410724939778,
+          "source": {
+            "file": "artifacts/s4/jetson_bench_b1.json",
+            "key": "/latency_ms_per_request/p50",
+            "sha256": "fa205f8ef8a1461285518860796c91d610b14a4f47359e52743d1f6e5c2477c6"
+          }
         },
         "p95_ms": {
-          "value": null,
-          "reason": "not yet measured"
+          "value": 525.4197267990094,
+          "source": {
+            "file": "artifacts/s4/jetson_bench_b1.json",
+            "key": "/latency_ms_per_request/p95",
+            "sha256": "fa205f8ef8a1461285518860796c91d610b14a4f47359e52743d1f6e5c2477c6"
+          }
         },
         "tiles_per_s": {
-          "value": null,
-          "reason": "not yet measured"
+          "value": 1.9035909397472346,
+          "source": {
+            "file": "artifacts/s4/jetson_bench_b1.json",
+            "key": "/decisions_per_second",
+            "sha256": "fa205f8ef8a1461285518860796c91d610b14a4f47359e52743d1f6e5c2477c6"
+          }
         },
         "peak_memory": {
-          "value": null,
-          "reason": "not yet measured"
+          "value": 12533.0,
+          "source": {
+            "file": "artifacts/s4/jetson_memory.json",
+            "key": "/runs/0/tegrastats/ram_used_peak_mb",
+            "sha256": "968c6cb0d146cd2164881ba832f67efcc014aa92083b250247dba6fe19189531"
+          }
         }
       },
       "intervals": {
@@ -3101,7 +3121,7 @@
       "id": "a100_adapted_bf16",
       "label": "Adapted BF16, eager (A100 spot check)",
       "gate": "S5",
-      "platform": null,
+      "platform": "colab_a100_sm80",
       "scores_platform": null,
       "cells": {
         "joules_per_tile": {
@@ -3137,20 +3157,36 @@
           "reason": "not measured: a second val_eval read is outside S5"
         },
         "p50_ms": {
-          "value": null,
-          "reason": "no A100 record committed"
+          "value": 223.54865750003228,
+          "source": {
+            "file": "artifacts/s5/a100_spot.json",
+            "key": "/timing/p50_ms",
+            "sha256": "5203ba4067bb7eec732ec5243762ccd9383934b2d5e92238caa9f29777f67f10"
+          }
         },
         "p95_ms": {
-          "value": null,
-          "reason": "no A100 record committed"
+          "value": 225.85112195000647,
+          "source": {
+            "file": "artifacts/s5/a100_spot.json",
+            "key": "/timing/p95_ms",
+            "sha256": "5203ba4067bb7eec732ec5243762ccd9383934b2d5e92238caa9f29777f67f10"
+          }
         },
         "tiles_per_s": {
-          "value": null,
-          "reason": "no A100 record committed"
+          "value": 4.467565137056274,
+          "source": {
+            "file": "artifacts/s5/a100_spot.json",
+            "key": "/timing/tiles_per_s",
+            "sha256": "5203ba4067bb7eec732ec5243762ccd9383934b2d5e92238caa9f29777f67f10"
+          }
         },
         "peak_memory": {
-          "value": null,
-          "reason": "no A100 record committed"
+          "value": 15.5261549949646,
+          "source": {
+            "file": "artifacts/s5/a100_spot.json",
+            "key": "/peak_vram_gib",
+            "sha256": "5203ba4067bb7eec732ec5243762ccd9383934b2d5e92238caa9f29777f67f10"
+          }
         }
       },
       "intervals": {
@@ -3233,48 +3269,114 @@
   },
   "jetson_batch_4": {
     "p50_ms": {
-      "value": null,
-      "reason": "not yet measured"
+      "value": 2344.438539526891,
+      "source": {
+        "file": "artifacts/s4/jetson_bench_b4.json",
+        "key": "/latency_ms_per_request/p50",
+        "sha256": "2a73ed82dd3dea7ee5d37c0b2f045787cd48d07ff41b60ef73dfe5a8082f12ea"
+      }
     },
     "p95_ms": {
-      "value": null,
-      "reason": "not yet measured"
+      "value": 2349.8759024427272,
+      "source": {
+        "file": "artifacts/s4/jetson_bench_b4.json",
+        "key": "/latency_ms_per_request/p95",
+        "sha256": "2a73ed82dd3dea7ee5d37c0b2f045787cd48d07ff41b60ef73dfe5a8082f12ea"
+      }
     },
     "tiles_per_s": {
-      "value": null,
-      "reason": "not yet measured"
+      "value": 1.7028089078159336,
+      "source": {
+        "file": "artifacts/s4/jetson_bench_b4.json",
+        "key": "/decisions_per_second",
+        "sha256": "2a73ed82dd3dea7ee5d37c0b2f045787cd48d07ff41b60ef73dfe5a8082f12ea"
+      }
     },
     "joules_per_tile": {
-      "value": null,
-      "reason": "not yet measured"
+      "value": 18.307533406830327,
+      "source": {
+        "file": "artifacts/s4/jetson_bench_b4.json",
+        "key": "/energy/joules_per_tile",
+        "sha256": "2a73ed82dd3dea7ee5d37c0b2f045787cd48d07ff41b60ef73dfe5a8082f12ea"
+      }
     }
   },
   "jetson_soak": {
     "p50_ms": {
-      "value": null,
-      "reason": "not yet measured"
+      "value": 549.6357800439,
+      "source": {
+        "file": "artifacts/s4/jetson_soak.json",
+        "key": "/latency_ms_per_request/p50",
+        "sha256": "1f415a9bdebd50b81906f01aca648fe602bffe924cdec2bc9c6f6c7a33cb5cb1"
+      }
     },
     "p95_ms": {
-      "value": null,
-      "reason": "not yet measured"
+      "value": 566.5222769603133,
+      "source": {
+        "file": "artifacts/s4/jetson_soak.json",
+        "key": "/latency_ms_per_request/p95",
+        "sha256": "1f415a9bdebd50b81906f01aca648fe602bffe924cdec2bc9c6f6c7a33cb5cb1"
+      }
     },
     "tiles_per_s": {
-      "value": null,
-      "reason": "not yet measured"
+      "value": 1.000247889847294,
+      "source": {
+        "file": "artifacts/s4/jetson_soak.json",
+        "key": "/decisions_per_second",
+        "sha256": "1f415a9bdebd50b81906f01aca648fe602bffe924cdec2bc9c6f6c7a33cb5cb1"
+      }
     },
     "joules_per_tile": {
-      "value": null,
-      "reason": "not yet measured"
+      "value": 18.207354521428652,
+      "source": {
+        "file": "artifacts/s4/jetson_soak.json",
+        "key": "/energy/joules_per_tile",
+        "sha256": "1f415a9bdebd50b81906f01aca648fe602bffe924cdec2bc9c6f6c7a33cb5cb1"
+      }
+    }
+  },
+  "jetson_soak_verdicts": {
+    "p99 drift, last vs first 300 s": {
+      "value": true,
+      "source": {
+        "file": "artifacts/s4/jetson_soak_analysis.json",
+        "key": "/latency/passed",
+        "sha256": "b3f9f57f0a34cca31f69a9b1606b2919c8d3ee6d299093303a2def5e45c50097"
+      }
+    },
+    "memory slope and growth": {
+      "value": false,
+      "source": {
+        "file": "artifacts/s4/jetson_soak_analysis.json",
+        "key": "/memory/passed",
+        "sha256": "b3f9f57f0a34cca31f69a9b1606b2919c8d3ee6d299093303a2def5e45c50097"
+      }
+    },
+    "over-current events and clock cap": {
+      "value": false,
+      "source": {
+        "file": "artifacts/s4/jetson_soak_analysis.json",
+        "key": "/clock/passed",
+        "sha256": "b3f9f57f0a34cca31f69a9b1606b2919c8d3ee6d299093303a2def5e45c50097"
+      }
     }
   },
   "jetson_memory": {
     "model_footprint_gb": {
-      "value": null,
-      "reason": "not yet measured"
+      "value": 11.241066496,
+      "source": {
+        "file": "artifacts/s4/jetson_memory.json",
+        "key": "/model_footprint_gb",
+        "sha256": "968c6cb0d146cd2164881ba832f67efcc014aa92083b250247dba6fe19189531"
+      }
     },
     "tegrastats_ram_rise_gb_max": {
-      "value": null,
-      "reason": "not yet measured"
+      "value": 10.180624384,
+      "source": {
+        "file": "artifacts/s4/jetson_memory.json",
+        "key": "/tegrastats_ram_rise_gb_max",
+        "sha256": "968c6cb0d146cd2164881ba832f67efcc014aa92083b250247dba6fe19189531"
+      }
     }
   },
   "spot_checks": [
@@ -3339,8 +3441,78 @@
           "sha256": "856e356cc4adffd519e3ad10bad2d4d407cde590bf4b7255f37745e8b86dfb76"
         }
       }
+    },
+    {
+      "file": "artifacts/s5/a100_spot.json",
+      "platform": "colab_a100_sm80",
+      "cells": {
+        "p50_ms": {
+          "value": 223.54865750003228,
+          "source": {
+            "file": "artifacts/s5/a100_spot.json",
+            "key": "/timing/p50_ms",
+            "sha256": "5203ba4067bb7eec732ec5243762ccd9383934b2d5e92238caa9f29777f67f10"
+          }
+        },
+        "p95_ms": {
+          "value": 225.85112195000647,
+          "source": {
+            "file": "artifacts/s5/a100_spot.json",
+            "key": "/timing/p95_ms",
+            "sha256": "5203ba4067bb7eec732ec5243762ccd9383934b2d5e92238caa9f29777f67f10"
+          }
+        },
+        "tiles_per_s": {
+          "value": 4.467565137056274,
+          "source": {
+            "file": "artifacts/s5/a100_spot.json",
+            "key": "/timing/tiles_per_s",
+            "sha256": "5203ba4067bb7eec732ec5243762ccd9383934b2d5e92238caa9f29777f67f10"
+          }
+        },
+        "peak_memory": {
+          "value": 15.5261549949646,
+          "source": {
+            "file": "artifacts/s5/a100_spot.json",
+            "key": "/peak_vram_gib",
+            "sha256": "5203ba4067bb7eec732ec5243762ccd9383934b2d5e92238caa9f29777f67f10"
+          }
+        },
+        "top1_flip_rate": {
+          "value": 0.01,
+          "source": {
+            "file": "artifacts/s5/a100_spot.json",
+            "key": "/parity/top1_flip_rate",
+            "sha256": "5203ba4067bb7eec732ec5243762ccd9383934b2d5e92238caa9f29777f67f10"
+          }
+        },
+        "largest_centred_difference": {
+          "value": 0.06246503194173414,
+          "source": {
+            "file": "artifacts/s5/a100_spot.json",
+            "key": "/parity/largest_centred_difference",
+            "sha256": "5203ba4067bb7eec732ec5243762ccd9383934b2d5e92238caa9f29777f67f10"
+          }
+        }
+      },
+      "check_pass": {
+        "value": true,
+        "source": {
+          "file": "artifacts/s5/a100_spot.json",
+          "key": "/checks/top1_flip_rate_le_2_percent",
+          "sha256": "5203ba4067bb7eec732ec5243762ccd9383934b2d5e92238caa9f29777f67f10"
+        }
+      }
     }
   ],
+  "board_reproduction": {
+    "fresh_record": "artifacts/s5/jetson_fresh_smoke20_cal_fit.json",
+    "reference_record": "artifacts/s4/jetson_smoke20_cal_fit.json",
+    "platform": "jetson_edge_verified",
+    "fresh_git_commit": "39f356a25cc12633d330aafa3e9863e5437405d8",
+    "fresh_sha256": "dff4e7a2e5cf5925f054b1bb5a6088a0944dee404dbb9ce18a50cc785c6ac68c",
+    "reference_sha256": "dff4e7a2e5cf5925f054b1bb5a6088a0944dee404dbb9ce18a50cc785c6ac68c"
+  },
   "colab_compute_units": {
     "S0": {
       "value": null,
