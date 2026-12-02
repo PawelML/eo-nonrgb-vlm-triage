@@ -1,0 +1,120 @@
+{
+ "gate": "S2",
+ "work_item": "tile-prep profile",
+ "platform": "rtx3090_server",
+ "git_commit": "39a553ac7cf707704f0904fac7ba80c157dbc188",
+ "command": "~/CODE/applied-vlm-systems/eo-nonrgb-vlm-triage/.venv/bin/python3 profiling/profile_tile_prep.py --model /data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1 --root /data/eo-nonrgb-vlm-triage/datasets/mmflood/eo-triage-v1",
+ "lock_sha256": "72f7dd21944630fc7c25c013d6a7e3a2153f96d88072659fea85df5336d6b077",
+ "model": {
+  "path": "/data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1",
+  "sha256sums_sha256": "cdc4dcf8112948825c648239693d3fdf10839c02c77fac460c17e5f695763de8",
+  "merge_report": "artifacts/s1/merge_parity.json",
+  "merge_report_sha256": "7fe9ff5e25a5e54e3dab8804639f95f49d0df103bbf85c7641864722342b74a3"
+ },
+ "versions": {
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "compute_capability": "8.6",
+  "nvidia_smi_gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "580.178.04",
+  "cuda_runtime": "12.8",
+  "torch": "2.11.0+cu128",
+  "python": "3.12.3",
+  "machine": "x86_64",
+  "transformers": "5.17.0",
+  "basal": "2.8.1"
+ },
+ "split_read": "cal_fit",
+ "tiles": 220,
+ "warmup": 20,
+ "timed_tiles": 200,
+ "sync": "torch.cuda.synchronize() before and after every stage and around the processor call; time.perf_counter(); milliseconds",
+ "processor_calls_per_tile": 1,
+ "stages": {
+  "prep_false_colour": {
+   "p50_ms": 1.6562199889449403,
+   "p95_ms": 1.7851828917628154,
+   "p99_ms": 1.8990422596107233,
+   "mean_ms": 1.669277300388785,
+   "share_of_mean_e2e": 0.008518862638411482,
+   "share_of_p50_e2e": 0.008458926759007853
+  },
+  "prep_png_encode": {
+   "p50_ms": 6.456592513131909,
+   "p95_ms": 7.06591408670647,
+   "p99_ms": 7.560319332405925,
+   "mean_ms": 6.55686080979649,
+   "share_of_mean_e2e": 0.03346178406956731,
+   "share_of_p50_e2e": 0.032976200955123804
+  },
+  "prep_request": {
+   "p50_ms": 2.5034785066964105,
+   "p95_ms": 2.552866068435833,
+   "p99_ms": 2.7918997933738865,
+   "mean_ms": 2.509013780654641,
+   "share_of_mean_e2e": 0.012804309835340262,
+   "share_of_p50_e2e": 0.012786188714209085
+  },
+  "request_body": {
+   "p50_ms": 0.14627500786446035,
+   "p95_ms": 0.15253953752107918,
+   "p99_ms": 0.16833148110890747,
+   "mean_ms": 0.14707083042594604,
+   "share_of_mean_e2e": 0.0007505500747083422,
+   "share_of_p50_e2e": 0.0007470804521487404
+  },
+  "prepare": {
+   "p50_ms": 2.3344949877355248,
+   "p95_ms": 2.3809676291421056,
+   "p99_ms": 2.586293713247869,
+   "mean_ms": 2.3386214644415304,
+   "share_of_mean_e2e": 0.011934742666289208,
+   "share_of_p50_e2e": 0.011923127514663892
+  },
+  "processor": {
+   "p50_ms": 4.147314990404993,
+   "p95_ms": 4.595376354700419,
+   "p99_ms": 5.2451624380773865,
+   "mean_ms": 4.2361754256126005,
+   "share_of_mean_e2e": 0.02161857502920759,
+   "share_of_p50_e2e": 0.021181868341487255
+  },
+  "engine": {
+   "p50_ms": 187.43139599973802,
+   "p95_ms": 188.66758657532046,
+   "p99_ms": 189.46459332248196,
+   "mean_ms": 187.57751491095405,
+   "share_of_mean_e2e": 0.9572688032173129,
+   "share_of_p50_e2e": 0.9572813163004816
+  },
+  "forward_and_readout": {
+   "p50_ms": 180.93509353639092,
+   "p95_ms": 181.59574451856315,
+   "p99_ms": 182.1390493909712,
+   "mean_ms": 181.00271802089992,
+   "share_of_mean_e2e": 0.923715485521816,
+   "share_of_p50_e2e": 0.9241023019735134
+  },
+  "end_to_end": {
+   "p50_ms": 195.79552301729564,
+   "p95_ms": 197.34860990865855,
+   "p99_ms": 198.14841762912693,
+   "mean_ms": 195.95072385156527,
+   "share_of_mean_e2e": 1.0,
+   "share_of_p50_e2e": 1.0
+  },
+  "prep_total": {
+   "p50_ms": 14.796711519011296,
+   "p95_ms": 15.890067399595864,
+   "p99_ms": 16.545592746988397,
+   "mean_ms": 14.948005830665352,
+   "share_of_mean_e2e": 0.07628451447818393,
+   "share_of_p50_e2e": 0.07557226687815648
+  }
+ },
+ "decision": {
+  "rule": "Triton tile-prep kernel only if preparation (false colour + PNG + request + media decode + processor) is >= 10% of mean end-to-end time",
+  "threshold": 0.1,
+  "prep_total_share_of_mean_e2e": 0.07628451447818393,
+  "triton_kernel_warranted": false
+ }
+}

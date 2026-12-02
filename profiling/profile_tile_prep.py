@@ -100,6 +100,17 @@ def main() -> None:
     parser.add_argument("--warmup", type=int, default=20)
     parser.add_argument("--iters", type=int, default=200)
     parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument(
+        "--engine",
+        choices=("eager", "vllm"),
+        default="eager",
+        help="vllm: basal's vLLM media path (run from the vLLM environment)",
+    )
+    parser.add_argument(
+        "--provenance",
+        type=Path,
+        help="build record of a quantized --model (default: the S1 merge report)",
+    )
     args = parser.parse_args()
     if args.warmup < 20 or args.iters < 200:
         raise ValueError("Rule 1 requires at least 20 warmup and 200 timed iterations")
@@ -107,7 +118,10 @@ def main() -> None:
     commit = git_commit(Path("."))
     require_platform("rtx3090_server")
     merge = json.loads(args.merge_report.read_text(encoding="utf-8"))
-    basal_runner.verify_derived_snapshot(args.model, merge["snapshot"]["sha256sums_sha256"])
+    sums = merge["snapshot"]["sha256sums_sha256"]
+    if args.provenance:
+        sums = json.loads(args.provenance.read_text(encoding="utf-8"))["output_sha256sums_sha256"]
+    basal_runner.verify_derived_snapshot(args.model, sums)
 
     count = args.warmup + args.iters
     lock = json.loads(args.lock.read_text(encoding="utf-8"))
@@ -117,8 +131,20 @@ def main() -> None:
     # Disk reads happen before the timed pipeline starts.
     linears = [tiles.load_linear(args.root, record) for record in records[:count]]
 
-    srv = basal_runner.load_server(args.model)
-    proc_cls = type(srv.backend.proc)
+    if args.engine == "vllm":
+        from eo_triage.vlm import vllm_runner
+
+        srv = vllm_runner.load_server(args.model, kv_cache_bytes=2 * 2**30)
+        score: Any = vllm_runner.score
+        # vLLM runs the HF processor in this (front-end) process; it may call it more than once
+        # per request, so the calls are summed.
+        proc_cls: Any = type(
+            __import__("transformers").AutoProcessor.from_pretrained(str(args.model))
+        )
+    else:
+        srv = basal_runner.load_server(args.model)
+        score = basal_runner.score
+        proc_cls = type(srv.backend.proc)
     proc_call = proc_cls.__call__
     processor_calls: list[float] = []
     samples: dict[str, list[float]] = {name: [] for name in STAGES}
@@ -142,12 +168,12 @@ def main() -> None:
                 with stage("prepare", samples["prepare"]):
                     basal_runner.prepare(srv, body)  # score() repeats this inside the engine
             with stage("engine", samples["engine"]):
-                basal_runner.score(srv, body)
-            if len(processor_calls) != 1:
+                score(srv, body)
+            if args.engine == "eager" and len(processor_calls) != 1:
                 raise RuntimeError(
                     f"expected one processor call per tile, got {len(processor_calls)}"
                 )
-            samples["processor"].append(processor_calls[0])
+            samples["processor"].append(sum(processor_calls))
 
     # Discard the warmup tiles, then derive per-tile values. Prepare is inside the engine, so it
     # is not added to end-to-end; it is part of prep_total only.
@@ -173,17 +199,18 @@ def main() -> None:
         "lock_sha256": sha256_file(args.lock),
         "model": {
             "path": portable(str(args.model)),
-            "sha256sums_sha256": merge["snapshot"]["sha256sums_sha256"],
+            "sha256sums_sha256": sums,
             "merge_report": portable(str(args.merge_report)),
             "merge_report_sha256": sha256_file(args.merge_report),
         },
-        "versions": tiles.runtime_versions(("transformers", "basal")),
+        "versions": tiles.runtime_versions(("transformers", "basal", "vllm")),
         "split_read": "cal_fit",
         "tiles": count,
         "warmup": args.warmup,
         "timed_tiles": args.iters,
         "sync": SYNC,
-        "processor_calls_per_tile": 1,
+        "engine": args.engine,
+        "processor_calls_per_tile": 1 if args.engine == "eager" else "summed per tile",
         "stages": {name: summarise(values, e2e) for name, values in per_stage.items()},
         "decision": {
             "rule": RULE,
