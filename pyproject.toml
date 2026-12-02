@@ -24,6 +24,10 @@ server = [
     "torchvision==0.26.0",
     "peft>=0.17,<1",
 ]
+# Gate S3 figures from the scored artifacts (CPU only).
+plots = [
+    "matplotlib>=3.10,<4",
+]
 
 [dependency-groups]
 dev = ["mypy", "pytest", "ruff"]
