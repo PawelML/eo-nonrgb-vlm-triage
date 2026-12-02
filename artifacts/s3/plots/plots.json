@@ -1,0 +1,14 @@
+{
+  "command": "~/CODE/applied-vlm-systems/eo-nonrgb-vlm-triage/.venv/bin/python3 benchmarks/scripts/plot_s3.py",
+  "figures": [
+    "pareto_val_eval.png",
+    "reliability_val_eval.png",
+    "escalation_val_eval.png"
+  ],
+  "gate": "S3",
+  "git_commit": "08f9a8f9328307f9cfd8c8db6c2e2efc3edea615",
+  "inputs": {
+    "/data/eo-nonrgb-vlm-triage/build/s3/val_eval_probs.npz": "a3f51c57944463ee6d1bceeec1aca75a1ecfb2ee95ebf3d33f0e310212c0584b",
+    "artifacts/s3/s3_eval.json": "e6f10390bccb2886719d3334768f7c4b2b4228f7cd8c499fc27e91ef90152292"
+  }
+}

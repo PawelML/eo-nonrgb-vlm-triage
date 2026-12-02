@@ -132,9 +132,9 @@ Local RTX 3090 (`0 CCU`) handles all development, dry runs, unit tests, `W4A16`,
   - Confusion & escalation breakdown (which hard tiles get safely escalated to `uncertain_downlink_raw`).
 
 **Exit Criteria (`S3`):**
-- [ ] Complete `val_eval` table (Macro-F1, Missed-Hazard Rate, FAR, Uniform/Adaptive ECE, Brier, NLL, Downlink Savings % at operating points) with 95% bootstrap CIs committed in `artifacts/s3/`.
-- [ ] Recalibrated `L4 FP8` and `3090 W4A16` recover `ECE` within `+0.015` of adapted `BF16` and hold nominal missed-hazard bounds (or any miss is diagnosed and logged in `ADR-0004`).
-- [ ] Target operating point checked honestly: **≥ 60% simulated downlink volume reduction** at the declared missed-hazard cap (pre-registered in `S0`/`S3` spec before reading `val_eval`).
+- [x] Complete `val_eval` table (Macro-F1, Missed-Hazard Rate, FAR, Uniform/Adaptive ECE, Brier, NLL, Downlink Savings % at operating points) with 95% bootstrap CIs committed in `artifacts/s3/`.
+- [x] Recalibrated `L4 FP8` and `3090 W4A16` recover `ECE` within `+0.015` of adapted `BF16` and hold nominal missed-hazard bounds (or any miss is diagnosed and logged in `ADR-0004`). **Met** (0.038 and 0.029 vs. 0.034; every cap held); the record is `ADR-0005` because `ADR-0004` is the S4 runtime.
+- [x] Target operating point checked honestly: **≥ 60% simulated downlink volume reduction** at the declared missed-hazard cap (pre-registered in `S0`/`S3` spec before reading `val_eval`). **Missed**: 23.4% under the S0 policy and 55.0% under the owner's two-threshold policy (W4A16, 5% cap); best point 55.3%, no event-level upper bound reaches 60% (`ADR-0005`).
 
 ---
 
@@ -195,3 +195,4 @@ Local RTX 3090 (`0 CCU`) handles all development, dry runs, unit tests, `W4A16`,
 - 2026-12-02 decision (owner): S2 brief `eo-s2` approved: W4A16 on the local RTX 3090, FP8 and BF16 on Colab L4 (cap 30 CCU), tile-prep profile with a data-backed Triton decision.
 - 2026-12-02 finding: Gate S2 closed: across vLLM BF16, GPTQ W4A16 (RTX 3090) and native FP8 (Colab L4) `val_eval` Macro-F1 stays 0.671–0.674 and ECE 0.030–0.037; vLLM and W4A16 lose 0.9 / 1.3 pp hazard recall (CIs exclude zero); W4A16 + Triton GPU tile prep is the fastest row (92.6 ms p50, 12.7 GiB). 4.86 CCU. Evidence `artifacts/s2/`, ADR-0003.
 - 2026-12-02 decision (owner): S3 brief `eo-s3` approved; secondary two-threshold downlink policy with a 10% false-alarm cap added beside the S0 policy; S4 Jetson candidate is the GPTQ W4A16 model.
+- 2026-12-02 finding: S3 `val_eval` pass done (`artifacts/s3/s3_eval.json`): every missed-hazard cap held (Clopper–Pearson rule); ECE recovery met; 60% target missed under both policies (best 55.3%, two thresholds). The pre-registered vector scaling did not transfer (prior shift between `cal_fit` and `val_eval`). Details: `docs/adr/0005-calibration-and-escalation.md`.

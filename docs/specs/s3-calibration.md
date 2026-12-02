@@ -4,7 +4,7 @@ Gate `S3` of [`docs/IMPLEMENTATION_PLAN.md`](../IMPLEMENTATION_PLAN.md). Input: 
 logits of every S0–S2 row (`cal_fit` + `val_eval`, hashes recorded by the run that wrote them).
 Output: per-row confidence recalibration and escalation thresholds fitted on `cal_fit` only, frozen
 and committed **before** `val_eval` is scored once; then the `val_eval` table, figures and the
-calibration/escalation ADR (`docs/adr/0004-calibration-and-escalation.md`).
+calibration/escalation ADR (`docs/adr/0005-calibration-and-escalation.md`).
 
 Status: brief `eo-s3` approved 2026-12-02. Phases 1–2 ran under the draft brief and were re-checked
 against the approved version, which did not change them.
@@ -111,17 +111,17 @@ Reported beside the primary S0 policy, never instead of it. Fitted on `cal_fit` 
 1. Recalibration fits per row → part of `artifacts/s3/frozen_fit.json`.
 2. Thresholds per row, variant, cap and rule → same record; committed before phase 3.
 3. One `val_eval` pass → `artifacts/s3/*_eval.json`, `artifacts/s3/table.json` (after approval).
-4. Figures in `artifacts/s3/plots/`, ADR-0004, milestone report.
+4. Figures in `artifacts/s3/plots/`, ADR-0005, milestone report.
 
 ## Exit checks
 
 - [x] `frozen_fit.json` committed (calibration per row, τ per row / variant / cap / rule) before any
       phase-3 read
 - [x] `frozen_two_threshold.json` committed before any phase-3 read
-- [ ] `val_eval` table with CIs in `artifacts/s3/`
-- [ ] ECE recovery and cap checks stated as met / missed
-- [ ] 60% target stated as met / missed, with the best measured point and the reason
-- [ ] plots, ADR-0004, quality checks
+- [x] `val_eval` table with CIs in `artifacts/s3/`
+- [x] ECE recovery and cap checks stated as met / missed
+- [x] 60% target stated as met / missed, with the best measured point and the reason
+- [x] plots, ADR-0005, quality checks
 
 ## Decision log
 
@@ -137,3 +137,10 @@ Reported beside the primary S0 policy, never instead of it. Fitted on `cal_fit` 
 - 2026-12-02 decision (provisional, draft brief eo-s3): Phases 1–2 are complete; phase 3 (one `val_eval` pass) waits for the owner's approval of brief `eo-s3` and an answer on the two-threshold policy question above.
 - 2026-12-02 decision (owner): Brief `eo-s3` approved unchanged. The owner added a secondary two-threshold policy (discard on P(clear), alert on P(flood)) with a 10% false-alarm cap, reported beside the primary S0 policy, and chose GPTQ W4A16 as the S4 Jetson candidate. The provisional phase 1–2 work was re-checked against the approved brief: unchanged, kept.
 - 2026-12-02 finding: Two-threshold record frozen (`artifacts/s3/frozen_two_threshold.json`, run at clean commit 0f1740f, commit 2628a45; `cal_fit` only). Before fitting, the frozen calibration maps were re-applied to `cal_fit` and reproduced every recorded operating point exactly (0 mismatches). At the 5% missed cap and 10% false-alarm cap, `cal_fit` saving is 44–46% for every adapted row (false alerts 7.7–8.0%), against 26–27% under the primary policy. `val_eval` is scored next, once.
+- 2026-12-02 deviation: The calibration/escalation ADR is ADR-0005, not ADR-0004: `AGENTS.md` (authoritative) reserves ADR-0004 for the S4 Jetson runtime, while the plan's S3 exit check also names ADR-0004. S3 misses are logged in ADR-0005.
+- 2026-12-02 finding: Single `val_eval` pass (`artifacts/s3/s3_eval.json`, scored at clean commit c16ee6b with both frozen records committed; 18 row-variants; scorer refuses to run on uncommitted frozen records). Every missed-hazard cap (5%, 2%, 1%) held on `val_eval` for every row and both policies under the Clopper–Pearson rule; e.g. W4A16 recalibrated at 5%: 1.6% missed (event CI 0.3–5.2%). The 10% false-alarm cap held for every row (8.4–9.4%).
+- 2026-12-02 finding: 60% target **missed** under both policies. Primary (S0) policy at 5%: 22.2–23.8% saved for every adapted row (W4A16 23.4%, event CI 19.3–31.4%). Owner's two-threshold policy (10% false alarms): 52.8–55.3% saved (adapted BF16 55.0% [50.9, 59.3], W4A16 55.0% [50.8, 59.9]); every event-level upper bound is below 60%. Reason: at a 5% bound on 319 `cal_fit` flood tiles the discard threshold is ≈0.93, so 77% of `val_eval` tiles are still escalated raw under the S0 policy and no flood tile is alerted; the two-threshold policy alerts 60% of flood tiles but still escalates 44%.
+- 2026-12-02 finding: ECE recovery check **met**: recalibrated W4A16 0.029 and L4 FP8 0.038 vs recalibrated adapted BF16 0.034 (+0.015 margin). It was already met without recalibration (raw 0.032 / 0.030 vs 0.037).
+- 2026-12-02 finding: The pre-registered recalibration (vector scaling, selected by the `cal_fit` rule for every row) **hurt** `val_eval` classification for every adapted row: adapted BF16 Macro-F1 0.671 → 0.645 and hazard recall 0.839 → 0.783 (raw minus recalibrated, event CI: +0.027 [+0.006, +0.082] and +0.057 [+0.038, +0.097]); ECE 0.037 → 0.034 and NLL 0.595 → 0.602, neither significant. Diagnosis: the per-class biases learned the `cal_fit` class mix (68% `no_flood`; the S1 class weights had shifted the model towards floods), but `val_eval` is 55% `no_flood`; the correction is a prior shift between splits, not a calibration error, and it does not transfer. Downlink is unaffected (the escalation sets at the frozen τ are almost unchanged). Temperature-only recalibration was not scored (not pre-registered); for S4 the raw scores plus `cal_fit` thresholds are the recommended policy input.
+- 2026-12-02 finding: Baselines under the same frozen procedure (recalibrated, 5%): ResNet-18 8.0% (S0 policy) / 33.7% (two-threshold) saved; spectral 19.1% / 40.8%; unadapted VLM 8.9% / 21.4%. Every adapted VLM row saves more than every baseline under both policies.
+- 2026-12-02 finding: Figures drawn (`artifacts/s3/plots/`, clean commit 08f9a8f) from the saved `val_eval` probabilities; the script checks the file hash and recomputes every plotted point against `s3_eval.json` (tolerance 1e-9). On the full saved-vs-missed curve, the adapted rows reach 60% saved only at 13.5–14.3% missed floods (ResNet-18: 16.2%).
