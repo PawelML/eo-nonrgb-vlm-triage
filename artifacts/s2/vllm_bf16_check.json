@@ -1,0 +1,71 @@
+{
+ "row": "vllm_bf16",
+ "platform": "rtx3090_server",
+ "checkpoint": {
+  "path": "/data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1",
+  "sha256sums_sha256": "cdc4dcf8112948825c648239693d3fdf10839c02c77fac460c17e5f695763de8",
+  "provenance": "artifacts/s1/merge_parity.json",
+  "provenance_sha256": "7fe9ff5e25a5e54e3dab8804639f95f49d0df103bbf85c7641864722342b74a3"
+ },
+ "engine": "basal 50ce799 --mode vllm --media on, one option order, max-len 1024, explicit KV pool 2147483648 bytes",
+ "readout": "option-code log-probabilities (processed_logprobs over the allowed codes)",
+ "prompt": {
+  "version": "triage-prompt-v1",
+  "options": [
+   "no flood water (less than 0.5% of the tile)",
+   "minor flooding (2% to 20% of the tile)",
+   "major flooding (20% of the tile or more)"
+  ]
+ },
+ "lock_sha256": "72f7dd21944630fc7c25c013d6a7e3a2153f96d88072659fea85df5336d6b077",
+ "versions": {
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "compute_capability": "8.6",
+  "nvidia_smi_gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "580.178.04",
+  "cuda_runtime": "13.0",
+  "torch": "2.13.0+cu130",
+  "python": "3.12.3",
+  "machine": "x86_64",
+  "vllm": "0.31.0",
+  "transformers": "5.17.0",
+  "basal": "2.8.1",
+  "compressed-tensors": "0.17.0"
+ },
+ "git_commit": "7c05768fde51ceda236fc3554098c8aee399916a",
+ "command": "/data/eo-nonrgb-vlm-triage/venv-vllm/bin/python benchmarks/scripts/run_vllm.py --row vllm_bf16 --checkpoint /data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1 --provenance artifacts/s1/merge_parity.json --root /data/eo-nonrgb-vlm-triage/datasets/mmflood/eo-triage-v1 --check --reference /data/eo-nonrgb-vlm-triage/build/s1/vlm/cal_fit_logits.npz",
+ "mode": "check",
+ "check_tiles": {
+  "source": "cal_fit check part (not the quantizer calibration tiles)",
+  "manifest": "artifacts/s2/w4a16_calibration.json",
+  "manifest_sha256": "7adaba49df9a7bb4976441b7e7c3ec6fbf307c5301132e2fda0fa6caa8d1e260",
+  "count": 738
+ },
+ "logits": {
+  "count": 738,
+  "logits_path": "/data/eo-nonrgb-vlm-triage/build/s2/vllm_bf16/check_logits.npz",
+  "logits_sha256": "2c55461fdc853ad45565bc67029ffd8c6d80c0b8d4ae279822310ba60e9aabb6",
+  "option_token_ids": [
+   236776,
+   236799,
+   236780
+  ],
+  "stock_temperature": 1.0,
+  "wall_seconds_untimed_pass": 131.792
+ },
+ "reference": {
+  "path": "/data/eo-nonrgb-vlm-triage/build/s1/vlm/cal_fit_logits.npz",
+  "sha256": "21defcdb831f7f73f1ddb401e7bfbbc8a6c7063fccb0dd1ba7ca4e5408bec0c1"
+ },
+ "parity": {
+  "max_abs_error": 0.18552585442861025,
+  "rmse": 0.05231829419398455,
+  "kl_mean": 0.0006907509249180884,
+  "kl_p99": 0.004079833589705636,
+  "argmax_flip_rate": 0.009485094850948509
+ },
+ "accuracy_check_tiles": 0.7317073170731707,
+ "reference_accuracy_check_tiles": 0.7303523035230353,
+ "max_flip_rate": 0.02,
+ "passed": true
+}
