@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "gate": "S4",
+  "platform": "jetson_edge_verified",
+  "git_commit": "219ec6796ddd884767d9cfbf93380372d7a65f48",
+  "git_dirty": false,
+  "timestamp_utc": "2026-12-02T20:47:53.576417+00:00",
+  "command": "/usr/bin/python3 benchmarks/scripts/check_jetson_tokens.py --inputs ~/eo-s4/inputs --encoder ~/eo-s4/encode_prompts --tokenizer ~/eo-s4/engines/llm --artifact artifacts/s4/jetson_tokens.json",
+  "hardware": {
+    "soc": "Jetson Orin NX 16 GB (SM 8.7)",
+    "device_tree_model": "NVIDIA Jetson Orin NX Engineering Reference Developer Kit Super",
+    "l4t": "# R36 (release), REVISION: 4.3, GCID: 38968081, BOARD: generic, EABI: aarch64, DATE: Wed Jan  8 01:49:37 UTC 2025",
+    "jetpack": "6.2",
+    "cuda": "12.6.11",
+    "tensorrt": "10.3.0.30-1+cuda12.5",
+    "mem_total": "16031652 kB",
+    "machine": "aarch64",
+    "kernel": "5.15.148-tegra"
+  },
+  "software": {
+    "python": "3.10.12",
+    "tensorrt_edgellm": "0.10.0 + patches/trt-edgellm-0.10.0",
+    "encoder_sha256": "58347060e4baf415063ecb6a293e3e92c93397d3113d8171e16fe21b1b6e96b0"
+  },
+  "tokenizer_files": {
+    "tokenizer.json": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+    "tokenizer_config.json": "2cd8ebfa6e4a2bc45fe54ba404aabf094b6d967bad7268bb9e5669fe546c3e80"
+  },
+  "inputs_record": "artifacts/s4/jetson_inputs.json",
+  "splits": {
+    "cal_fit": {
+      "decisions": 994,
+      "exact_matches": 994,
+      "mismatches": [],
+      "mismatch_count": 0
+    },
+    "val_eval": {
+      "decisions": 1494,
+      "exact_matches": 1494,
+      "mismatches": [],
+      "mismatch_count": 0
+    }
+  },
+  "all_exact": true
+}

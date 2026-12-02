@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0",
+  "gate": "S4",
+  "platform": "jetson_edge_verified",
+  "git_commit": "219ec6796ddd884767d9cfbf93380372d7a65f48",
+  "git_dirty": false,
+  "timestamp_utc": "2026-12-02T18:37:57.979353+00:00",
+  "command": "/usr/bin/python3 benchmarks/scripts/build_jetson_engines.py --onnx ~/eo-s4/onnx --runtime ~/basal-b4/trt-edgellm-0.10.0/build --engines ~/eo-s4/engines --artifact artifacts/s4/jetson_engines.json",
+  "build_commands": {
+    "llm": "~/basal-b4/trt-edgellm-0.10.0/build/examples/llm/llm_build --onnxDir=~/eo-s4/onnx/llm --engineDir=~/eo-s4/engines/llm --maxInputLen=512 --maxKVCacheCapacity=1024 --maxBatchSize=4",
+    "visual": "~/basal-b4/trt-edgellm-0.10.0/build/examples/multimodal/visual_build --onnxDir=~/eo-s4/onnx/visual --engineDir=~/eo-s4/engines --maxImageTokens=1120 --maxImageTokensPerImage=280"
+  },
+  "hardware": {
+    "soc": "Jetson Orin NX 16 GB (SM 8.7)",
+    "device_tree_model": "NVIDIA Jetson Orin NX Engineering Reference Developer Kit Super",
+    "l4t": "# R36 (release), REVISION: 4.3, GCID: 38968081, BOARD: generic, EABI: aarch64, DATE: Wed Jan  8 01:49:37 UTC 2025",
+    "jetpack": "6.2",
+    "cuda": "12.6.11",
+    "tensorrt": "10.3.0.30-1+cuda12.5",
+    "mem_total": "16031652 kB",
+    "machine": "aarch64",
+    "kernel": "5.15.148-tegra"
+  },
+  "power": {
+    "nvpmodel": "40W",
+    "nvpmodel_id": "4"
+  },
+  "software": {
+    "tensorrt_edgellm": "0.10.0 + patches/trt-edgellm-0.10.0",
+    "runtime_dir": "~/basal-b4/trt-edgellm-0.10.0/build",
+    "runtime_binaries_sha256": {
+      "examples/llm/llm_inference": "753c6725a6e7b673f88bfbd63ca8847c94870c69d81f46e15c5bc711e12c3894",
+      "examples/llm/llm_build": "99aa4fdb5f130871dde9c7c7fae0e105eda71033586c03016a6e091f232e8327",
+      "examples/multimodal/visual_build": "780b74e5c69576b7cfdf9ca6cfd77ee6f60debc2dc5674e8912f46763893f86a",
+      "libNvInfer_edgellm_plugin.so": "6621816ed969741d9f68d5dbd002bbe31c05776efae5ed1745012e752ec70f25",
+      "pybind/_edgellm_runtime.cpython-310-aarch64-linux-gnu.so": "f88e0948f135a76792067f827a16965448845d536a32082d5a7ef6f1f0282bf6"
+    }
+  },
+  "quantization": {
+    "weights": "S2 W4A16 GPTQ, repacked losslessly to the runtime's AutoGPTQ layout",
+    "repack_record": "artifacts/s4/w4a16_repack_autogptq.json",
+    "repack_source": {
+      "build_record": "artifacts/s2/w4a16_build.json",
+      "path": "/data/eo-nonrgb-vlm-triage/models/eo-s2-w4a16-gptq",
+      "model_safetensors_sha256": "52db11758621a25180783a67386b69fa908f6ad2c1c577aa68eb21cd9fded8b1",
+      "calibration_split": "cal_fit"
+    },
+    "quantizer": "GPTQ W4A16 (S2 build record 5f78ad75be6a)",
+    "quantizer_settings": {
+      "algorithm": "GPTQ",
+      "scheme": "W4A16",
+      "targets": "Linear",
+      "actorder": "static",
+      "dampening_frac": 0.01,
+      "block_size": 128,
+      "ignore": [
+        "lm_head",
+        "re:.*vision_tower.*",
+        "re:.*audio_tower.*",
+        "re:.*embed_vision.*",
+        "re:.*embed_audio.*",
+        "re:.*per_layer.*"
+      ]
+    },
+    "calibration": {
+      "source_split": "cal_fit",
+      "manifest": "artifacts/s2/w4a16_calibration.json",
+      "manifest_sha256": "7adaba49df9a7bb4976441b7e7c3ec6fbf307c5301132e2fda0fa6caa8d1e260",
+      "inputs_file_sha256": "cba962a1b2ee81f5275b8185ea854a5e2ff46e33ea4b657064a869bc9f78acc1",
+      "samples": 256,
+      "smoke_limit": null
+    },
+    "export_record": "artifacts/s4/w4a16_export.json",
+    "export_inputs": {
+      "repack_record": "artifacts/s4/w4a16_repack_autogptq.json",
+      "checkpoint_sha256": "16d62aab2846a25fe824401a61d8b9f0cec7f0db17244e25c65b2c8791547be9",
+      "calibration_split": "cal_fit",
+      "vocab_record": "artifacts/s4/vocab_map.json",
+      "vocab_map_sha256": "cb47cc323c7e4990ab8621bc1b262d10a00d7cea780516a9ffddbe79e54529a4"
+    }
+  },
+  "settings": {
+    "max_input_len": 512,
+    "max_kv_cache_capacity": 1024,
+    "max_batch_size": 4,
+    "max_image_tokens": 1120,
+    "max_image_tokens_per_image": 280
+  },
+  "build_seconds": {
+    "llm": 229.6986322349403,
+    "visual": 113.05498718388844
+  },
+  "engine_bytes_total": 9570175626,
+  "files": {
+    "llm/config.json": {
+      "sha256": "2c55614575f0413c6d8de1712b42ef1f38632a86924445836fbb3d03307c5a07",
+      "bytes": 7593
+    },
+    "llm/embedding.safetensors": {
+      "sha256": "1c14cbf72e94d9b05083d4f1ae7d701230245adc1db9f78fb5381e7191fb7fb0",
+      "bytes": 1342177376
+    },
+    "llm/llm.engine": {
+      "sha256": "e806e4cb9258094cbc78579a1a3cd56592501b422cf278a3edfc69080e4679cb",
+      "bytes": 2214654196
+    },
+    "llm/ple_embedding.safetensors": {
+      "sha256": "51f9b91865c9bd6dc620789e850759ecde978e0cee58ea54e7d2e17089471568",
+      "bytes": 5637144664
+    },
+    "llm/processed_chat_template.json": {
+      "sha256": "e375808b192c3841f572e2342424c4d5ea074f81523d92ebd130018982b37bec",
+      "bytes": 762
+    },
+    "llm/tokenizer.json": {
+      "sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "bytes": 32169626
+    },
+    "llm/tokenizer_config.json": {
+      "sha256": "2cd8ebfa6e4a2bc45fe54ba404aabf094b6d967bad7268bb9e5669fe546c3e80",
+      "bytes": 3678
+    },
+    "llm/vocab_map.safetensors": {
+      "sha256": "cb47cc323c7e4990ab8621bc1b262d10a00d7cea780516a9ffddbe79e54529a4",
+      "bytes": 1100
+    },
+    "visual/config.json": {
+      "sha256": "8b19bf77fc6a9cc0405fb98f23e80be77783fb3073a3a84bb94c022b166eb9db",
+      "bytes": 3993
+    },
+    "visual/preprocessor_config.json": {
+      "sha256": "8ceca74cfdcf831125b3e1bfa3cceffa7b91977a1db68be6b0155d0ce8e8f8b3",
+      "bytes": 402
+    },
+    "visual/visual.engine": {
+      "sha256": "2d9daad666d58a8ded0a0f9ca7d6391fd5b039a0f16d53c9ee4c4882b45db95c",
+      "bytes": 344012236
+    }
+  }
+}
