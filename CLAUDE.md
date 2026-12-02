@@ -22,7 +22,8 @@ This file provides guidance to coding agents working in this repository.
 ## Commands (Gate S0)
 
 ```bash
-# quality gates (CPU only)
+# quality gates (CPU only; needs the server and plots extras for torch and matplotlib)
+uv sync --extra server --extra plots
 uv run ruff format --check . && uv run ruff check . && uv run mypy && uv run pytest
 # frozen benchmark: download (MD5-checked), extract s1_raw + mask only, tile, split, lock
 uv run --extra data python benchmarks/scripts/build_dataset.py --root /data/eo-nonrgb-vlm-triage/datasets/mmflood

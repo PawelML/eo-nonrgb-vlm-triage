@@ -65,9 +65,12 @@ This plan is deliberately written as a **high-leverage engineering brief with cl
 
 Workstation development uses Python 3.12 with `uv` (`uv.lock` committed). Code executed directly on the physical Jetson must remain compatible with **Python 3.10** (JetPack 6.2 system Python). Ephemeral Colab scripts run under Colab's live Python/PyTorch stack (currently Python 3.13 / CUDA 13.0) and must log their live runtime versions.
 
-Before marking any code slice complete, run from repository root:
+Before marking any code slice complete, run from repository root (the `server` and `plots`
+extras provide torch and matplotlib, which mypy and part of the CPU test suite need; a bare
+`uv sync` is not enough):
 
 ```bash
+uv sync --extra server --extra plots
 uv run ruff format --check .
 uv run ruff check .
 uv run mypy
