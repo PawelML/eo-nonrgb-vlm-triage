@@ -23,8 +23,10 @@ logits for Gate `S3`, and a data-backed tile-prep decision. Decisions are record
 | `adapted_bf16` (S1) | `rtx3090_server` | basal eager | BF16 | — |
 | `vllm_bf16` | `rtx3090_server` | vLLM 0.31.0 (basal media path) | BF16 | S1 eager (engine drift) |
 | `vllm_w4a16` | `rtx3090_server` | vLLM 0.31.0, Marlin | GPTQ W4A16 | `vllm_bf16` (quantization drift) and S1 eager (total) |
-| `l4_bf16` | `colab_l4_sm89` | to be fixed in phase 2 | BF16 | S1 eager (platform + engine drift) |
-| `l4_fp8` | `colab_l4_sm89` | to be fixed in phase 2 | FP8 | `l4_bf16` |
+| `vllm_w4a16_fused` | `rtx3090_server` | as `vllm_w4a16`, GPU tile prep (phase 3) | GPTQ W4A16 | `vllm_w4a16` (prep drift) and S1 eager (total) |
+| `l4_eager_bf16` | `colab_l4_sm89` | basal eager (the S1 engine) | BF16, merged model rebuilt on the VM | S1 eager (platform drift) |
+| `l4_vllm_bf16` | `colab_l4_sm89` | vLLM 0.31.0 | BF16 | `l4_eager_bf16` (engine drift) and S1 eager |
+| `l4_vllm_fp8` | `colab_l4_sm89` | vLLM 0.31.0, online FP8 | FP8 weights, dynamic activation scales | `l4_vllm_bf16` (quantization drift) and S1 eager |
 
 Engine drift and quantization drift are reported separately: each runtime's BF16 output is compared
 with the S1 eager reference before a quantized row on that runtime is scored.
@@ -72,10 +74,10 @@ prep is a material share (decision rule fixed before profiling: ≥ 10% of p50 e
 
 ## Exit checks
 
-- [ ] `vllm_bf16` engine-drift check and `vllm_w4a16` parity, Rule-1 timing, peak memory,
+- [x] `vllm_bf16` engine-drift check and `vllm_w4a16` parity, Rule-1 timing, peak memory,
       `cal_fit` + `val_eval` logits (`rtx3090_server`)
-- [ ] `l4_bf16` and `l4_fp8` rows (`colab_l4_sm89`), every VM stopped
-- [ ] tile-prep profile and kernel decision
+- [ ] `l4_eager_bf16`, `l4_vllm_bf16` and `l4_vllm_fp8` rows (`colab_l4_sm89`), every VM stopped
+- [x] tile-prep profile and kernel decision (kernel built: `vllm_w4a16_fused`)
 - [ ] `artifacts/s2/` scored by `eo_triage.eval.scoring` beside S1; ADR-0003; quality checks
 
 ## Decision log
@@ -92,3 +94,8 @@ prep is a material share (decision rule fixed before profiling: ≥ 10% of p50 e
 - 2026-12-02 finding: `val_eval` read once per row (`vllm_bf16`, `vllm_w4a16`), unscored diagnostics from `score_s2.py` in a scratch directory: flips vs S1 eager 15/1494 (vLLM BF16) and 24/1494 (W4A16); W4A16 vs vLLM BF16 15/1494. Hazard recall paired against S1 eager: −0.9 pp [−1.6, −0.3] (vLLM BF16) and −1.3 pp [−2.3, −0.6] (W4A16), tile-level; Macro-F1 within noise. The engine change alone lowers hazard recall measurably; reported, repair is S3 work.
 - 2026-12-02 decision: FP8 on the L4 uses vLLM's online FP8 (`quantization="fp8"`, per-tensor weight scales computed at load, dynamic activation scales), so no `cal_fit` calibration is needed and no 10 GB FP8 checkpoint has to be uploaded. A local smoke run (16 check tiles, no artifact) showed vLLM quantizes 502 linear layers this way, including the vision and audio towers (unlike the W4A16 recipe, which keeps them BF16); on the RTX 3090 it falls back to weight-only Marlin FP8, so only the L4 row is a native-FP8 measurement.
 - 2026-12-02 decision: The L4 VM gets this repository at a clean commit (with `.git`), the `cal_fit` + `val_eval` tiles (1.1 GB), and the S1 adapter (143 MB). It rebuilds the merged model from the public base and compares it file by file and per tensor with the local snapshot. Rows: `l4_eager_bf16` (S1 engine), `l4_vllm_bf16`, `l4_vllm_fp8`; driver `benchmarks/colab/s2_l4_vm.sh`. Outputs go outside the repository copy, so every run records a clean commit.
+- 2026-12-02 finding: Tile-prep profile on `cal_fit` (Rule 1, 200 timed tiles), share of end-to-end time spent on preparation (false colour + PNG + request + decode + processor): eager BF16 engine 7.6% of the mean (`artifacts/s2/tile_prep_profile.json`), vLLM W4A16 15.0% of the mean and 14.8% of the p50 (`tile_prep_profile_vllm_w4a16.json`). The rule fixed before profiling (≥ 10%) is met on the vLLM path, the deployment path, and not on the eager one: vLLM halves the model time, so the unchanged 15–16 ms of CPU preparation doubles its share. PNG encode (6.9 ms) and the processor (4.8 ms) are the largest parts.
+- 2026-12-02 decision: Kernel built for the vLLM path. A new Triton kernel (`eo_triage.prep.sar_composite`) builds the dB false-colour composite on the GPU, following NumPy's arithmetic exactly (float64 `log10`, IEEE float32 division, round-half-to-even); the sibling's bit-exact Gemma 4 resize/rescale/patch kernels are copied (`gemma4_image_prep.py`, `resample_weights.py`, header names commit e292235). The engines receive the composite as the PIL image basal would have decoded (no PNG), and the image processor class's `__call__` is swapped for the kernels (`eo_triage.prep.fused`; `run_vllm.py --prep fused`). Model, prompt and text processing are unchanged, so the claim to check is identity, not closeness.
+- 2026-12-02 finding: Kernel parity on every tile of both splits (inputs only, `artifacts/s2/tile_prep_kernel.json`): composite 0 mismatching pixels of 163 M; BF16 `pixel_values`, position IDs and soft-token counts bitwise equal to the processor's on all 994 `cal_fit` and 1494 `val_eval` tiles (max abs error 0.0019 against the float32 processor output is BF16 rounding, the same the server applies). Rule-1 timing on 200 `cal_fit` tiles: reference CPU prep 17.4 ms p50, fused 0.80 ms p50 with BF16 output on the GPU (21×) and 1.03 ms with output copied to the host as vLLM needs (16×). Nsight Systems: 27.7 + 5.5 + 15.0 µs of GPU time per tile for the composite, horizontal and vertical/patch kernels (`tile_prep_kernel_nsys.json`); the rest of the 0.8 ms is transfers and host overhead.
+- 2026-12-02 finding: `vllm_w4a16_fused` end to end (`rtx3090_server`, Rule 1 cold): p50 / p95 / p99 92.6 / 94.3 / 96.8 ms, 10.71 tiles/s, vs 106.9 / 111.1 / 113.1 ms and 9.30 tiles/s for `vllm_w4a16` (−13.4% p50, +15% throughput); worker peak memory unchanged (12.69 GiB). Logits identical (max abs difference 0.0) to `vllm_w4a16` on the 738 check tiles and on all `cal_fit` and `val_eval` tiles; `val_eval` read once for this row. The kernel changes latency only, not any S3 input.
+- 2026-12-02 deviation: The Colab L4 assignment failed with "Service Unavailable" three times (15:15–15:31). A background retry obtained it at 15:48. Single-file uploads of the 143 MB adapter and the 1.1 GB tile archive were rejected by the session API, and the retry script's exit check was masked by a pipe, so the VM driver started without inputs and stopped at extraction (no GPU work; output kept on the VM as `out.failed1`). Inputs are now uploaded as 40 MB chunks, reassembled and SHA-256-checked on the VM before the driver is relaunched; billing continued meanwhile (about 2.3 CCU/h) rather than giving up the scarce L4.

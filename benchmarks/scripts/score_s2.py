@@ -69,6 +69,13 @@ ROWS: tuple[Row, ...] = (
         references=(("quantization_drift", "vllm_bf16"), ("total_drift", "adapted_bf16")),
     ),
     Row(
+        "vllm_w4a16_fused",
+        S2_BUILD / "vllm_w4a16_fused",
+        timing=S2_ARTIFACTS / "vllm_w4a16_fused_timing.json",
+        check=S2_ARTIFACTS / "vllm_w4a16_fused_check.json",
+        references=(("prep_drift", "vllm_w4a16"), ("total_drift", "adapted_bf16")),
+    ),
+    Row(
         "l4_eager_bf16",
         S2_BUILD / "l4" / "l4_eager_bf16",
         references=(("platform_drift", "adapted_bf16"),),
