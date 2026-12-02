@@ -1,0 +1,450 @@
+{
+ "gate": "S4",
+ "dataset_lock": "benchmarks/frozen/eo-triage-v1.lock.json",
+ "dataset_lock_sha256": "72f7dd21944630fc7c25c013d6a7e3a2153f96d88072659fea85df5336d6b077",
+ "git_commit": "fd025a8d1a0da3a2109f7528b114d0f9373d9f15-dirty",
+ "scoring_command": "~/CODE/applied-vlm-systems/eo-nonrgb-vlm-triage/.venv/bin/python3 benchmarks/scripts/fit_s3.py --two-threshold --rows adapted_bf16 vllm_w4a16 jetson_w4a16 --frozen artifacts/s4/frozen_fit.json --gate S4 --out artifacts/s4/frozen_two_threshold.json",
+ "hazard_classes": [
+  "minor_flood",
+  "major_flood"
+ ],
+ "classes": [
+  "no_flood",
+  "minor_flood",
+  "major_flood"
+ ],
+ "byte_model": {
+  "discard_bytes": 64,
+  "alert_bytes": 4096,
+  "raw_tile_bytes": 262144
+ },
+ "missed_hazard_caps": [
+  0.01,
+  0.02,
+  0.05
+ ],
+ "bootstrap": {
+  "resamples": 1000,
+  "seed": 0,
+  "level": 0.95,
+  "kinds": "tile-level (ci95) and event-cluster (ci95_event_cluster, whole events)"
+ },
+ "work_item": "S3 secondary two-threshold policy on cal_fit, frozen before val_eval",
+ "splits_read": [
+  "cal_fit"
+ ],
+ "val_eval_opened": false,
+ "spec": "docs/specs/s3-calibration.md",
+ "frozen_fit": {
+  "path": "artifacts/s4/frozen_fit.json",
+  "sha256": "1389a97abdff3aad160f61113bc3c55006d8898c2419ebfb59236973f1b47218"
+ },
+ "pre_registration": {
+  "policy": "discard if P(clear) >= tau_d; else alert if P(flood) >= tau_a; else raw",
+  "missed_caps": [
+   0.05,
+   0.02,
+   0.01
+  ],
+  "primary_missed_cap": 0.05,
+  "false_alert_cap": 0.1,
+  "bound": "one-sided Clopper-Pearson",
+  "confidence": 0.95,
+  "tie_rule": "smallest admissible tau_d, then smallest admissible tau_a"
+ },
+ "rows": {
+  "adapted_bf16": {
+   "platform": "rtx3090_server",
+   "fits": {
+    "raw/0.05": {
+     "missed_cap": 0.05,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.9108413095251009,
+     "tau_alert": 0.787725538102615,
+     "missed_count": 9,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.048715547201,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.9108413095251009,
+      "downlink_saved": 0.4567063022667254,
+      "missed_hazard_rate": 0.02821316614420063,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.540241448692153,
+      "hazard_recall_alert": 0.4263322884012539
+     }
+    },
+    "raw/0.02": {
+     "missed_cap": 0.02,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.9474026893498587,
+     "tau_alert": 0.787725538102615,
+     "missed_count": 2,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.019603562572,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.9474026893498587,
+      "downlink_saved": 0.3611561949823944,
+      "missed_hazard_rate": 0.006269592476489028,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.635814889336016,
+      "hazard_recall_alert": 0.4263322884012539
+     }
+    },
+    "raw/0.01": {
+     "missed_cap": 0.01,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.9702407820901686,
+     "tau_alert": 0.787725538102615,
+     "missed_count": 0,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.009347052436,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.9702407820901686,
+      "downlink_saved": 0.228391835387324,
+      "missed_hazard_rate": 0.0,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.7686116700201208,
+      "hazard_recall_alert": 0.4263322884012539
+     }
+    },
+    "recalibrated/0.05": {
+     "missed_cap": 0.05,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.9272840802378183,
+     "tau_alert": 0.6600099691689836,
+     "missed_count": 9,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.048715547201,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.9272840802378183,
+      "downlink_saved": 0.4567372496698944,
+      "missed_hazard_rate": 0.02821316614420063,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.540241448692153,
+      "hazard_recall_alert": 0.4200626959247649
+     }
+    },
+    "recalibrated/0.02": {
+     "missed_cap": 0.02,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.9547147628664389,
+     "tau_alert": 0.6600099691689836,
+     "missed_count": 2,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.019603562572,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.9547147628664389,
+      "downlink_saved": 0.3601813517825704,
+      "missed_hazard_rate": 0.006269592476489028,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.6368209255533199,
+      "hazard_recall_alert": 0.4200626959247649
+     }
+    },
+    "recalibrated/0.01": {
+     "missed_cap": 0.01,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.9729588847284212,
+     "tau_alert": 0.6600099691689836,
+     "missed_count": 0,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.009347052436,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.9729588847284212,
+      "downlink_saved": 0.226411201584507,
+      "missed_hazard_rate": 0.0,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.7706237424547284,
+      "hazard_recall_alert": 0.4200626959247649
+     }
+    }
+   }
+  },
+  "vllm_w4a16": {
+   "platform": "rtx3090_server",
+   "fits": {
+    "raw/0.05": {
+     "missed_cap": 0.05,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.8998102240075756,
+     "tau_alert": 0.7793480229104115,
+     "missed_count": 9,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.048715547201,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.8998102240075756,
+      "downlink_saved": 0.44567355303697187,
+      "missed_hazard_rate": 0.02821316614420063,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.5513078470824949,
+      "hazard_recall_alert": 0.4200626959247649
+     }
+    },
+    "raw/0.02": {
+     "missed_cap": 0.02,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.959342328701121,
+     "tau_alert": 0.7793480229104115,
+     "missed_count": 2,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.019603562572,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.959342328701121,
+      "downlink_saved": 0.32799605248679575,
+      "missed_hazard_rate": 0.006269592476489028,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.6690140845070423,
+      "hazard_recall_alert": 0.4200626959247649
+     }
+    },
+    "raw/0.01": {
+     "missed_cap": 0.01,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.9722145470709007,
+     "tau_alert": 0.7793480229104115,
+     "missed_count": 0,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.009347052436,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.9722145470709007,
+      "downlink_saved": 0.22238803917253525,
+      "missed_hazard_rate": 0.0,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.7746478873239436,
+      "hazard_recall_alert": 0.4200626959247649
+     }
+    },
+    "recalibrated/0.05": {
+     "missed_cap": 0.05,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.9257017704761882,
+     "tau_alert": 0.657096159579343,
+     "missed_count": 9,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.048715547201,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.9257017704761882,
+      "downlink_saved": 0.44666386993838025,
+      "missed_hazard_rate": 0.02821316614420063,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.5503018108651911,
+      "hazard_recall_alert": 0.4231974921630094
+     }
+    },
+    "recalibrated/0.02": {
+     "missed_cap": 0.02,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.9671386215946378,
+     "tau_alert": 0.657096159579343,
+     "missed_count": 2,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.019603562572,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.9671386215946378,
+      "downlink_saved": 0.32898636938820425,
+      "missed_hazard_rate": 0.006269592476489028,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.6680080482897385,
+      "hazard_recall_alert": 0.4231974921630094
+     }
+    },
+    "recalibrated/0.01": {
+     "missed_cap": 0.01,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.9774232444154064,
+     "tau_alert": 0.657096159579343,
+     "missed_count": 0,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.009347052436,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.9774232444154064,
+      "downlink_saved": 0.22337835607394363,
+      "missed_hazard_rate": 0.0,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.7736418511066399,
+      "hazard_recall_alert": 0.4231974921630094
+     }
+    }
+   }
+  },
+  "jetson_w4a16": {
+   "platform": "jetson_edge_verified",
+   "fits": {
+    "raw/0.05": {
+     "missed_cap": 0.05,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.9041920991575232,
+     "tau_alert": 0.7835807604529866,
+     "missed_count": 9,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.048715547201,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.9041920991575232,
+      "downlink_saved": 0.45876430457746475,
+      "missed_hazard_rate": 0.02821316614420063,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.5382293762575453,
+      "hazard_recall_alert": 0.4169278996865204
+     }
+    },
+    "raw/0.02": {
+     "missed_cap": 0.02,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.949583948536351,
+     "tau_alert": 0.7835807604529866,
+     "missed_count": 2,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.019603562572,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.949583948536351,
+      "downlink_saved": 0.3451099664392606,
+      "missed_hazard_rate": 0.006269592476489028,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.6519114688128773,
+      "hazard_recall_alert": 0.4169278996865204
+     }
+    },
+    "raw/0.01": {
+     "missed_cap": 0.01,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.9691728419455384,
+     "tau_alert": 0.7835807604529866,
+     "missed_count": 0,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.009347052436,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.9691728419455384,
+      "downlink_saved": 0.23346720950704225,
+      "missed_hazard_rate": 0.0,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.7635814889336016,
+      "hazard_recall_alert": 0.4169278996865204
+     }
+    },
+    "recalibrated/0.05": {
+     "missed_cap": 0.05,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.924455075949243,
+     "tau_alert": 0.6577395661563261,
+     "missed_count": 9,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.048715547201,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.924455075949243,
+      "downlink_saved": 0.463715889084507,
+      "missed_hazard_rate": 0.02821316614420063,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.5331991951710262,
+      "hazard_recall_alert": 0.43260188087774293
+     }
+    },
+    "recalibrated/0.02": {
+     "missed_cap": 0.02,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.9579364962687001,
+     "tau_alert": 0.6577395661563261,
+     "missed_count": 2,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.019603562572,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.9579364962687001,
+      "downlink_saved": 0.35207313215228875,
+      "missed_hazard_rate": 0.006269592476489028,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.6448692152917505,
+      "hazard_recall_alert": 0.43260188087774293
+     }
+    },
+    "recalibrated/0.01": {
+     "missed_cap": 0.01,
+     "false_alert_cap": 0.1,
+     "confidence": 0.95,
+     "tau_discard": 0.9734309615237323,
+     "tau_alert": 0.6577395661563261,
+     "missed_count": 0,
+     "false_alert_count": 54,
+     "hazard_count": 319,
+     "nonhazard_count": 675,
+     "missed_bound": 0.009347052436,
+     "false_alert_bound": 0.0993211909,
+     "cal_fit": {
+      "tau": 0.9734309615237323,
+      "downlink_saved": 0.2384187940140845,
+      "missed_hazard_rate": 0.0,
+      "false_alert_rate": 0.08,
+      "escalation_rate": 0.7585513078470825,
+      "hazard_recall_alert": 0.43260188087774293
+     }
+    }
+   }
+  }
+ }
+}
