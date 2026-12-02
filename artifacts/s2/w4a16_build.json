@@ -1,0 +1,67 @@
+{
+ "gate": "S2",
+ "row": "vllm_w4a16",
+ "platform": "rtx3090_server",
+ "git_commit": "5f78ad75be6a0a30a6c6d20d54f68b658d666289",
+ "command": "/data/eo-nonrgb-vlm-triage/venv-quant/bin/python benchmarks/scripts/build_w4a16.py --model /data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1 --calibration /data/eo-nonrgb-vlm-triage/build/s2/w4a16_calibration_inputs.pt --output /data/eo-nonrgb-vlm-triage/models/eo-s2-w4a16-gptq",
+ "versions": {
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "compute_capability": "8.6",
+  "nvidia_smi_gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "580.178.04",
+  "cuda_runtime": "12.8",
+  "torch": "2.11.0+cu128",
+  "python": "3.12.3",
+  "machine": "x86_64",
+  "transformers": "5.17.0",
+  "llmcompressor": "0.15.0",
+  "compressed-tensors": "0.20.1",
+  "auto-round": "0.17.0"
+ },
+ "licences": {
+  "llmcompressor": "Apache-2.0",
+  "compressed-tensors": "Apache-2.0",
+  "auto-round": "Apache-2.0"
+ },
+ "base_model": {
+  "path": "/data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1",
+  "sha256sums_sha256": "cdc4dcf8112948825c648239693d3fdf10839c02c77fac460c17e5f695763de8"
+ },
+ "recipe": {
+  "algorithm": "GPTQ",
+  "scheme": "W4A16",
+  "targets": "Linear",
+  "actorder": "static",
+  "dampening_frac": 0.01,
+  "block_size": 128,
+  "ignore": [
+   "lm_head",
+   "re:.*vision_tower.*",
+   "re:.*audio_tower.*",
+   "re:.*embed_vision.*",
+   "re:.*embed_audio.*",
+   "re:.*per_layer.*"
+  ]
+ },
+ "calibration": {
+  "source_split": "cal_fit",
+  "manifest": "artifacts/s2/w4a16_calibration.json",
+  "manifest_sha256": "7adaba49df9a7bb4976441b7e7c3ec6fbf307c5301132e2fda0fa6caa8d1e260",
+  "inputs_file_sha256": "cba962a1b2ee81f5275b8185ea854a5e2ff46e33ea4b657064a869bc9f78acc1",
+  "samples": 256,
+  "smoke_limit": null
+ },
+ "quantized_modules": 258,
+ "attention_passes_per_sample": [
+  2.0
+ ],
+ "calibrate_seconds": 188.53344650697545,
+ "calibrate_peak_allocated_bytes": 18748336128,
+ "output": "/data/eo-nonrgb-vlm-triage/models/eo-s2-w4a16-gptq",
+ "output_sha256sums_sha256": "9a8ca01f1d7b8a51ffe38abfdf9ea467744a65ac8b4722111561a8a84610088d",
+ "weights": {
+  "model.safetensors": "52db11758621a25180783a67386b69fa908f6ad2c1c577aa68eb21cd9fded8b1"
+ },
+ "weights_bytes": 10108006332,
+ "llmcompressor_version": "0.15.0"
+}

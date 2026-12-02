@@ -96,16 +96,7 @@ def main() -> None:
         merged,
         args.model,
         args.out,
-        finetuned={
-            "base": f"{basal_runner.MODEL_ID}@{basal_runner.MODEL_REVISION}",
-            "method": (
-                f"LoRA rank {run['config']['rank']} alpha {run['config']['alpha']}, scope "
-                f"{run['config']['scope']}, merged in fp32 (eo-nonrgb-vlm-triage S1)"
-            ),
-            "train_split": "eo-triage-v1 train_adapt (fit part)",
-            "run": run["run_name"],
-            "best_step": run["best"]["step"],
-        },
+        finetuned=lora.finetuned_record(run),
     )
     del srv, base, merged, peft_model
     gc.collect()

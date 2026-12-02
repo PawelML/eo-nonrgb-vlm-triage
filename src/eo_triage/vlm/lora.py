@@ -153,6 +153,20 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def finetuned_record(run: dict[str, Any]) -> dict[str, Any]:
+    """The `finetuned` entry of a merged snapshot's `basal.json`, from the training run record."""
+    return {
+        "base": f"{basal_runner.MODEL_ID}@{basal_runner.MODEL_REVISION}",
+        "method": (
+            f"LoRA rank {run['config']['rank']} alpha {run['config']['alpha']}, scope "
+            f"{run['config']['scope']}, merged in fp32 (eo-nonrgb-vlm-triage S1)"
+        ),
+        "train_split": "eo-triage-v1 train_adapt (fit part)",
+        "run": run["run_name"],
+        "best_step": run["best"]["step"],
+    }
+
+
 def save_snapshot(model: Any, base: Path, out: Path, finetuned: dict[str, Any]) -> dict[str, str]:
     """Write a basal-loadable snapshot of `model` (as basal-finetune does) plus a SHA256SUMS
     manifest; returns {relative path: sha256}."""
