@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 from types import ModuleType
 
 import numpy as np
 import pytest
+
+from eo_triage.provenance import sha256_file
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "benchmarks" / "scripts"
 
@@ -59,3 +62,126 @@ def test_a_changed_top_option_is_a_flip() -> None:
     assert result["top1_flip_rate"] == pytest.approx(0.25)
     assert result["kl_mean"] > 0.0
     assert result["largest_centred_difference"] > 0.0
+
+
+def test_compare_refuses_val_eval_before_inputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        compare, "require_workstation", lambda: pytest.fail("reached workstation check")
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "compare_jetson.py",
+            "--split",
+            "val_eval",
+            "--collection",
+            str(tmp_path / "missing.json"),
+            "--output",
+            str(tmp_path / "parity.json"),
+        ],
+    )
+    with pytest.raises(SystemExit, match=r"score_s3\.py --parity"):
+        compare.main()
+
+
+@pytest.fixture
+def comparison(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Path]:
+    def archive(path: Path, ids: list[str]) -> Path:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        np.savez(path, sample_ids=ids, logits=REFERENCE[: len(ids)])
+        return path
+
+    lock = tmp_path / "lock.json"
+    ids = list("abcd")
+    lock.write_text(
+        json.dumps({"splits": {"cal_fit": {"samples": [[i, 0, 0, "e", 0] for i in ids]}}})
+    )
+    lock_record = tmp_path / "collection.json"
+    jetson = archive(tmp_path / "jetson.npz", ids)
+    lock_record.write_text(
+        json.dumps(
+            {
+                "split": "cal_fit",
+                "platform": "synthetic",
+                "git_commit": "synthetic",
+                "power": {},
+                "option_logprobs": {"path": str(jetson), "sha256": sha256_file(jetson)},
+            }
+        )
+    )
+    paths = {
+        "vllm": archive(tmp_path / "s2" / "vllm_w4a16" / "cal_fit_logits.npz", ids),
+        "adapted": archive(tmp_path / "s1" / "vlm" / "cal_fit_logits.npz", ids),
+        "jetson": jetson,
+        "collection": lock_record,
+        "report": tmp_path / "parity.json",
+    }
+    monkeypatch.setattr(compare, "LOCK", lock)
+    monkeypatch.setattr(compare, "require_workstation", lambda: None)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "compare_jetson.py",
+            "--split",
+            "cal_fit",
+            "--collection",
+            str(lock_record),
+            "--build",
+            str(tmp_path),
+            "--output",
+            str(paths["report"]),
+        ],
+    )
+    return paths
+
+
+def _overwrite_jetson(paths: dict[str, Path], ids: str) -> None:
+    np.savez(paths["jetson"], sample_ids=list(ids), logits=REFERENCE[: len(ids)])
+    record = json.loads(paths["collection"].read_text())
+    record["option_logprobs"]["sha256"] = sha256_file(paths["jetson"])
+    paths["collection"].write_text(json.dumps(record))
+
+
+@pytest.mark.parametrize("ids", ["ab", "abcd"])
+def test_smoke_requires_exact_row_count(comparison: dict[str, Path], ids: str) -> None:
+    _overwrite_jetson(comparison, ids)
+    sys.argv.extend(["--limit", "3"])
+    with pytest.raises(ValueError, match="expected exactly 3 Jetson rows"):
+        compare.main()
+
+
+def test_smoke_accepts_requested_count_other_than_twenty(comparison: dict[str, Path]) -> None:
+    _overwrite_jetson(comparison, "abc")
+    sys.argv.extend(["--limit", "3"])
+    compare.main()
+    result = json.loads(comparison["report"].read_text())
+    assert result["decisions"] == 3 and result["passed"]
+
+
+@pytest.mark.parametrize("ids", ["abc", "abdc"])
+def test_full_cal_fit_checks_locked_jetson_ids(comparison: dict[str, Path], ids: str) -> None:
+    _overwrite_jetson(comparison, ids)
+    with pytest.raises(ValueError, match="locked cal_fit order and count"):
+        compare.main()
+
+
+@pytest.mark.parametrize("reference", ["vllm", "adapted"])
+def test_full_cal_fit_rejects_reference_with_extra_id(
+    comparison: dict[str, Path], reference: str
+) -> None:
+    np.savez(comparison[reference], sample_ids=list("abcde"), logits=np.zeros((5, 3)))
+    with pytest.raises(ValueError, match="sample IDs do not match the Jetson scores"):
+        compare.main()
+
+
+def test_full_cal_fit_accepts_locked_ids_and_matching_references(
+    comparison: dict[str, Path],
+) -> None:
+    compare.main()
+    result = json.loads(comparison["report"].read_text())
+    assert result["decisions"] == 4 and result["passed"]
+    assert result["checks"]["cal_fit_top1_flip_rate_vs_vllm_w4a16_le_5_percent"]

@@ -227,7 +227,8 @@ def fit_two_thresholds(args: argparse.Namespace) -> None:
         },
         "rows": rows,
     }
-    args.out.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+    with args.out.open("w" if args.gate == "S3" else "x", encoding="utf-8") as handle:
+        handle.write(json.dumps(record, indent=1) + "\n")
 
 
 def main() -> None:
@@ -246,6 +247,15 @@ def main() -> None:
     )
     parser.add_argument("--gate", default="S3")
     args = parser.parse_args()
+    if args.gate != "S3":
+        if args.out is None or args.out.resolve() in {
+            OUT.resolve(),
+            OUT_TWO_THRESHOLD.resolve(),
+        }:
+            parser.error("--out must be explicit and differ from the S3 defaults")
+        if args.out.exists() or args.out.is_symlink():
+            parser.error(f"{args.out} exists; the frozen record is written once")
+        args.out.parent.mkdir(parents=True, exist_ok=True)
     args.selected = [known[name] for name in args.rows]
     if args.two_threshold:
         args.out = args.out or OUT_TWO_THRESHOLD
@@ -304,7 +314,8 @@ def main() -> None:
         "rows": rows,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+    with args.out.open("w" if args.gate == "S3" else "x", encoding="utf-8") as handle:
+        handle.write(json.dumps(record, indent=1) + "\n")
 
 
 if __name__ == "__main__":

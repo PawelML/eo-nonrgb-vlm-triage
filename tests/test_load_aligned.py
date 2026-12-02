@@ -37,8 +37,32 @@ def test_with_labels_and_prefix_is_checked(tmp_path: Path) -> None:
         scoring.load_aligned(path, "cal_fit", False, _lock())
 
 
-def test_without_labels_still_needs_exact_coverage(tmp_path: Path) -> None:
+@pytest.mark.parametrize("ids", [["a", "b", "z"], ["a", "b", "b", "c"], ["a", "b"]])
+def test_checks_id_coverage_before_accessing_logits(tmp_path: Path, ids: list[str]) -> None:
     path = tmp_path / "x.npz"
-    np.savez(path, sample_ids=np.array(["a", "b", "z"]), logits=np.eye(3))
+    # This logits member cannot be loaded with allow_pickle=False.
+    np.savez(path, sample_ids=np.array(ids), logits=np.array([None], dtype=object))
     with pytest.raises(ValueError, match="cover exactly"):
         scoring.load_aligned(path, "cal_fit", False, _lock())
+
+
+@pytest.mark.parametrize(
+    ("logits", "message"),
+    [
+        (np.zeros((2, 3)), "shape"),
+        (np.zeros((4, 3)), "shape"),
+        (np.zeros((3, 2)), "shape"),
+        (np.full((3, 3), np.nan), "finite"),
+        (np.full((3, 3), -np.inf), "finite"),
+        (np.full((3, 3), complex(0, np.inf)), "finite"),
+    ],
+)
+def test_scoring_loaders_reject_invalid_logits(
+    tmp_path: Path, logits: np.ndarray, message: str
+) -> None:
+    path = tmp_path / "x.npz"
+    np.savez(path, sample_ids=np.array(["a", "b", "c"]), labels=[0, 2, 1], logits=logits)
+    with pytest.raises(ValueError, match=message):
+        scoring.load_aligned(path, "cal_fit", False, _lock())
+    with pytest.raises(ValueError, match=message):
+        scoring.load_npz_split(path, "cal_fit", False)

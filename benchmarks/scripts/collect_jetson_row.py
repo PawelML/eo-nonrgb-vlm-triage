@@ -21,10 +21,11 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from eo_triage.provenance import command_line, git_commit, portable, sha256_file
+from eo_triage.provenance import command_line, git_commit, portable, read_committed, sha256_file
 
 LOCK = Path("benchmarks/frozen/eo-triage-v1.lock.json")
 INPUTS = Path("artifacts/s4/jetson_inputs.json")
+ENGINES = Path("artifacts/s4/jetson_engines.json")
 OUT = Path("/data/eo-nonrgb-vlm-triage/build/s4/jetson_w4a16")
 SPLITS = ("cal_fit", "val_eval")
 
@@ -32,6 +33,9 @@ SPLITS = ("cal_fit", "val_eval")
 def same_run(records: dict[str, dict[str, Any]]) -> None:
     """Both collections come from the same engines, power mode and runtime, at full splits."""
     inputs = json.loads(INPUTS.read_text(encoding="utf-8"))["splits"]
+    # Both records key files by engine-relative path; the build record also includes sizes.
+    engine_files = json.loads(read_committed(ENGINES))["files"]
+    expected_hashes = {name: entry["sha256"] for name, entry in engine_files.items()}
     for split, record in records.items():
         if record["split"] != split or record["platform"] != "jetson_edge_verified":
             raise ValueError(f"{split}: not a board collection for this split")
@@ -39,8 +43,12 @@ def same_run(records: dict[str, dict[str, Any]]) -> None:
             raise ValueError(f"{split}: not a full-split collection")
         if record["input_manifest_sha256"] != inputs[split]["manifest_sha256"]:
             raise ValueError(f"{split}: inputs differ from {INPUTS}")
+        if record["engine_row"] != "jetson_w4a16":
+            raise ValueError(f"{split}: engine_row must be jetson_w4a16")
+        if record["engines"] != expected_hashes:
+            raise ValueError(f"{split}: engine hashes differ from {ENGINES}")
     first, second = (records[s] for s in SPLITS)
-    for key in ("engines", "power", "dataset", "engine_row"):
+    for key in ("batch_size", "power", "dataset"):
         if first[key] != second[key]:
             raise ValueError(f"the two collections differ in {key}")
     if (

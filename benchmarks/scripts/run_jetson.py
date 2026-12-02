@@ -95,12 +95,17 @@ def option_scores(
         raise RuntimeError(f"{record['sample_id']}: logprobs do not cover exactly the code map")
     peak = max(table.values())
     total = peak + math.log(sum(math.exp(v - peak) for v in table.values()))
+    if not math.isfinite(total):
+        raise RuntimeError(f"{record['sample_id']}: code log-sum-exp must be finite")
     if abs(total) > 1e-3:
         raise RuntimeError(f"{record['sample_id']}: code probabilities sum to exp({total})")
     ids = record["option_token_ids"]
     if ids != codes[: len(ids)]:
         raise RuntimeError(f"{record['sample_id']}: option IDs are not the first n codes")
-    return [table[i] for i in ids], total
+    selected = [table[i] for i in ids]
+    if not all(math.isfinite(score) for score in selected):
+        raise RuntimeError(f"{record['sample_id']}: selected option scores must be finite")
+    return selected, total
 
 
 def main() -> None:

@@ -38,19 +38,42 @@ def locked_events(lock: dict[str, Any], split: str) -> list[str]:
     return [str(s[3]) for s in lock["splits"][split]["samples"]]
 
 
+def _alignment_order(
+    ids: Array, labels: Array | None, lock: dict[str, Any], split: str
+) -> npt.NDArray[np.int64]:
+    want_ids, want_labels = locked_labels(lock, split)
+    if ids.ndim != 1:
+        raise ValueError(f"{split}: sample IDs must be one-dimensional")
+    index = {str(sample_id): i for i, sample_id in enumerate(ids)}
+    if len(index) != len(ids) or len(ids) != len(want_ids) or set(index) != set(want_ids):
+        raise ValueError(f"{split}: logits do not cover exactly the locked samples")
+    order = np.asarray([index[s] for s in want_ids], dtype=np.int64)
+    if labels is not None and (
+        labels.shape != want_labels.shape
+        or not np.array_equal(np.asarray(labels, dtype=np.int64)[order], want_labels)
+    ):
+        raise ValueError(f"{split}: labels differ from the lockfile")
+    return order
+
+
+def checked_logits(logits: Array, n: int) -> npt.NDArray[np.float64]:
+    expected = (n, len(taxonomy.CLASSES))
+    if logits.shape != expected:
+        raise ValueError(f"logits must have shape {expected}, got {logits.shape}")
+    if np.iscomplexobj(logits):
+        raise ValueError("logits must be real and finite")
+    result = np.asarray(logits, dtype=np.float64)
+    if not np.all(np.isfinite(result)):
+        raise ValueError("logits must be finite")
+    return result
+
+
 def aligned(
     ids: Array, labels: Array, logits: Array, lock: dict[str, Any], split: str
 ) -> npt.NDArray[np.float64]:
     """Logits in locked sample order, after checking the IDs and labels against the lockfile."""
-    want_ids, want_labels = locked_labels(lock, split)
-    index = {str(sample_id): i for i, sample_id in enumerate(ids)}
-    if set(index) != set(want_ids) or len(index) != len(ids):
-        raise ValueError(f"{split}: logits do not cover exactly the locked samples")
-    order = np.asarray([index[s] for s in want_ids])
-    if not np.array_equal(np.asarray(labels, dtype=np.int64)[order], want_labels):
-        raise ValueError(f"{split}: labels differ from the lockfile")
-    result: npt.NDArray[np.float64] = np.asarray(logits, dtype=np.float64)[order]
-    return result
+    order = _alignment_order(ids, labels, lock, split)
+    return checked_logits(logits, len(order))[order]
 
 
 def raw_bytes(n: int) -> npt.NDArray[np.int64]:
@@ -204,10 +227,10 @@ def score_row(
 
 
 def load_npz_split(path: Path, split: str, prefix: bool) -> tuple[Array, Array, Array]:
-    data = np.load(path, allow_pickle=False)
-    if prefix:
-        return data[f"{split}_sample_ids"], data[f"{split}_labels"], data[f"{split}_logits"]
-    return data["sample_ids"], data["labels"], data["logits"]
+    stem = f"{split}_" if prefix else ""
+    with np.load(path, allow_pickle=False) as data:
+        ids = data[f"{stem}sample_ids"]
+        return ids, data[f"{stem}labels"], checked_logits(data[f"{stem}logits"], len(ids))
 
 
 def load_aligned(path: Path, split: str, prefix: bool, lock: dict[str, Any]) -> Array:
@@ -217,15 +240,14 @@ def load_aligned(path: Path, split: str, prefix: bool, lock: dict[str, Any]) -> 
     by sample ID, so only the ID coverage is checked for them. Archives with labels are checked
     exactly as `aligned` does.
     """
-    key = (lambda k: f"{split}_{k}") if prefix else (lambda k: k)
+    stem = f"{split}_" if prefix else ""
     with np.load(path, allow_pickle=False) as data:
-        ids, logits = data[key("sample_ids")], data[key("logits")]
-        labels = data[key("labels")] if key("labels") in data.files else None
-    if labels is None:
-        want_ids, want_labels = locked_labels(lock, split)
-        label_of = dict(zip(want_ids, want_labels.tolist(), strict=True))
-        labels = np.asarray([label_of.get(str(s), -1) for s in ids], dtype=np.int64)
-    return aligned(ids, labels, logits, lock, split)
+        ids = data[f"{stem}sample_ids"]
+        label_key = f"{stem}labels"
+        labels = data[label_key] if label_key in data.files else None
+        order = _alignment_order(ids, labels, lock, split)
+        logits = checked_logits(data[f"{stem}logits"], len(order))
+    return logits[order]
 
 
 def softmax_probs(logits: npt.NDArray[np.float64], temperature: float) -> npt.NDArray[np.float64]:
