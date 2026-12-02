@@ -1,0 +1,62 @@
+{
+ "gate": "S1",
+ "check": "lora_merge_and_export_parity",
+ "platform": "rtx3090_server",
+ "status": "measured",
+ "splits_read": [
+  "train_adapt"
+ ],
+ "probe_tiles": 64,
+ "probe_source": "internal holdout of train_adapt, evenly spaced",
+ "run_dir": "/data/eo-nonrgb-vlm-triage/build/s1/runs/f1",
+ "run_json_sha256": "d29cf6092e17f2c9e38b8ca125f97c6c206385537d11268e898d9d38c4dceddb",
+ "adapter_sha256": "f98686834ead2d70b534d85772cddcb34a082e3234ac6b2e41d26f4319d8f9e6",
+ "merge": "fp32: W + scale * B @ A, one rounding to bf16",
+ "snapshot": {
+  "path": "/data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1",
+  "sha256sums_sha256": "cdc4dcf8112948825c648239693d3fdf10839c02c77fac460c17e5f695763de8",
+  "files": {
+   "CALIBRATION.json": "259d3856d1298bfd57eb2fa61459524ef49cfe499735a68ac818e643a3a5e1b4",
+   "basal.json": "f56e5c95e1f34b5acf31184cbf13778799ec60b8c30cbffbddc4e0a4b339c386",
+   "chat_template.jinja": "0a2c8073c878ab1da004bee933a998606537bbb62016310352c7285c3f01c5b5",
+   "config.json": "6120cea45a737c3bda68ce2b4d633da50506b551d79029c764f6ee7ce9b9c5da",
+   "generation_config.json": "ab62926273a435bed81af368050f3a0ba5b7298d8b09f0e7615ccc41bc787103",
+   "model.safetensors": "23f074f2ae2007f263bc173aa6bbf0f805a36f25e95355f2af44f46fbcec8c45",
+   "processor_config.json": "32bdf45d2ad4cc29a0822ddd157a182de76644f0419a6228d151495256e9813c",
+   "tokenizer.json": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+   "tokenizer_config.json": "2cd8ebfa6e4a2bc45fe54ba404aabf094b6d967bad7268bb9e5669fe546c3e80"
+  }
+ },
+ "parity": {
+  "adapter_vs_merged_hf_forward": {
+   "max_abs_error": 0.04968579610188684,
+   "rmse": 0.0188439835704124,
+   "kl_mean": 9.940069979741846e-05,
+   "kl_p99": 0.0005163994350072674,
+   "argmax_flip_rate": 0.015625
+  },
+  "merged_hf_forward_vs_merged_served": {
+   "max_abs_error": 0.04903920491536695,
+   "rmse": 0.012785586394144004,
+   "kl_mean": 3.498051577119826e-05,
+   "kl_p99": 0.0002484681441790767,
+   "argmax_flip_rate": 0.0
+  },
+  "merged_served_vs_reloaded_snapshot_served": {
+   "max_abs_error": 0.0,
+   "rmse": 0.0,
+   "kl_mean": 0.0,
+   "kl_p99": 0.0,
+   "argmax_flip_rate": 0.0
+  }
+ },
+ "versions": {
+  "torch": "2.11.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "peft": "0.22.0",
+  "transformers": "5.17.0"
+ },
+ "lock_sha256": "72f7dd21944630fc7c25c013d6a7e3a2153f96d88072659fea85df5336d6b077",
+ "git_commit": "bb717516463184d0565d306912396c276a5b2fca",
+ "command": "~/CODE/applied-vlm-systems/eo-nonrgb-vlm-triage/.venv/bin/python3 benchmarks/scripts/merge_lora.py --model /data/basal-omni-inference-opt/model --root /data/eo-nonrgb-vlm-triage/datasets/mmflood/eo-triage-v1 --run-dir /data/eo-nonrgb-vlm-triage/build/s1/runs/f1 --out /data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1"
+}
