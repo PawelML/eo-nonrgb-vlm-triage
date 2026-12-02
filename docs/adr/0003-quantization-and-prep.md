@@ -65,10 +65,13 @@ L4 eager BF16 row measures platform drift separately from engine and quantizatio
   engine receives the composite as the image basal would have decoded, so the PNG round trip
   disappears; text processing and the model are unchanged.
 - **Parity (Rule 2):** composite bit-identical on every `cal_fit` and `val_eval` tile (163 M
-  pixels); BF16 `pixel_values` bitwise equal to the processor's on every tile; logits identical
+  pixels); `pixel_values` bitwise equal to the processor's on every tile, both with float32 output
+  (plan criterion `max_abs_error ≤ 1e-3`: measured 0.0) and with the served BF16 output; logits identical
   (max abs difference 0.0) to `vllm_w4a16` on all 2,488 `cal_fit` + `val_eval` tiles.
-- **Speed:** preparation 17.4 → 0.80 ms p50 (1.03 ms with the host copy vLLM needs); 48 µs of GPU
-  kernel time per tile (Nsight Systems); end to end −13.4% p50, +15% tiles/s.
+- **Speed:** preparation 19.3 → 0.85 ms p50, 22× (1.11 ms, 17×, with the host copy vLLM needs);
+  48 µs of GPU kernel time per tile (Nsight Systems); DRAM traffic 2.2 MB per tile against 76.8 MB
+  for an unfused PyTorch GPU implementation (Nsight Compute, 35×); end to end −13.4% p50, +15%
+  tiles/s.
 
 **Decision:** serve the vLLM rows with the fused preparation (`run_vllm.py --prep fused`). It
 changes latency only; S3 inputs are unaffected.

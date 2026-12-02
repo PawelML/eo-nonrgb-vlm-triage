@@ -2,7 +2,7 @@
  "gate": "S2",
  "work_item": "tile-prep kernel parity and timing",
  "platform": "rtx3090_server",
- "git_commit": "c0d17815ee8449383c6d22530755cb6d5fe794ee",
+ "git_commit": "97d985956ad0bc024da8bf7534d9f812ca8e301a",
  "command": "~/CODE/applied-vlm-systems/eo-nonrgb-vlm-triage/.venv/bin/python3 profiling/prep_kernel.py --model /data/eo-nonrgb-vlm-triage/models/eo-s1-lora-f1 --root /data/eo-nonrgb-vlm-triage/datasets/mmflood/eo-triage-v1",
  "lock_sha256": "72f7dd21944630fc7c25c013d6a7e3a2153f96d88072659fea85df5336d6b077",
  "model": {
@@ -65,30 +65,30 @@
   "batch": 1,
   "variants": {
    "reference_cpu": {
-    "p50_ms": 20.70082849240862,
-    "p95_ms": 28.13190494634909,
-    "p99_ms": 30.13229866628535,
-    "mean_ms": 20.833292051247554,
-    "tiles_per_s": 48.00009511411411
+    "p50_ms": 19.270058008260094,
+    "p95_ms": 26.602732096216638,
+    "p99_ms": 29.341036057448946,
+    "mean_ms": 19.202819285856094,
+    "tiles_per_s": 52.07568665381096
    },
    "fused_gpu_resident": {
-    "p50_ms": 0.8848619909258559,
-    "p95_ms": 1.1807995513663627,
-    "p99_ms": 1.280173506529536,
-    "mean_ms": 0.9060498399776407,
-    "tiles_per_s": 1103.6920441646762
+    "p50_ms": 0.8529470069333911,
+    "p95_ms": 1.1543694359716026,
+    "p99_ms": 1.2208246343652718,
+    "mean_ms": 0.8645521196012851,
+    "tiles_per_s": 1156.6682647903065
    },
    "fused_host_output": {
-    "p50_ms": 1.1595080140978098,
-    "p95_ms": 1.4881418654113072,
-    "p99_ms": 1.5455319525790399,
-    "mean_ms": 1.1903586600965355,
-    "tiles_per_s": 840.0829376239445
+    "p50_ms": 1.114264494390227,
+    "p95_ms": 1.4161320286802948,
+    "p99_ms": 1.5369791467674077,
+    "mean_ms": 1.1268191142880823,
+    "tiles_per_s": 887.4538844078751
    }
   },
   "speedup_vs_reference": {
-   "fused_gpu_resident": 22.993538690721113,
-   "fused_host_output": 17.50169318678962
+   "fused_gpu_resident": 22.211291662453004,
+   "fused_host_output": 17.04161656681545
   }
  }
 }
