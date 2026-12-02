@@ -1,0 +1,106 @@
+# S4 — Physical Jetson deployment of the W4A16 triage model
+
+Gate S4 of [`docs/IMPLEMENTATION_PLAN.md`](../IMPLEMENTATION_PLAN.md). Runtime decision:
+[ADR-0004](../adr/0004-jetson-edge-runtime.md) (written in this gate). The model is the S2 GPTQ
+W4A16 checkpoint (`artifacts/s2/w4a16_build.json`, weights fitted on 256 `cal_fit` tiles), chosen
+as the S4 candidate by the owner.
+
+**Status:** running (brief approved 2026-12-02).
+
+## Platform
+
+- Jetson Orin NX 16 GB (SM 8.7), JetPack 6.2 (L4T 36.4.3), CUDA 12.6, TensorRT 10.3. Passively
+  cooled (no fan).
+- Power mode `40W` (`nvpmodel` id 4), read and recorded before every run, never changed;
+  `MAXN_SUPER` is never used. No `sudo`, no `apt`, no clock or fan changes.
+- Everything this gate creates on the board lives under `~/eo-s4`. Nothing outside it is written
+  or deleted.
+- Board-side scripts run with the board's Python 3.10.
+- Every artifact written on the board records `"platform": "jetson_edge_verified"`, power mode,
+  L4T, CUDA, TensorRT, engine file hashes and the reproduction command. Computations on the
+  workstation from board scores (parity, fit, scoring) record `rtx3090_server` with
+  `scores_platform: jetson_edge_verified`.
+
+## Runtime and reuse
+
+TensorRT-Edge-LLM **0.10.0** (git `71dd1bae032e70771265917ec74d3ff4cad07a10`, Apache-2.0), the
+runtime the sibling project `basal-omni-inference-opt` validated for the same base model
+(Gemma 4 E4B) on this board, with its four runtime patches. The patches and the code below are
+copied into this repository with headers naming the source file and commit (owner rule,
+2026-12-01):
+
+- lossless compressed-tensors → AutoGPTQ repack and the Gemma 4 config translation;
+- reduced output vocabulary of option codes, ONNX export, engine build;
+- frozen model inputs (prompt split at the image placeholder, processor-resized image fed with
+  `do_resize: false`, reference `input_ids`), the board runner, the Rule-1 bench and soak, the
+  soak analysis and the memory summary.
+
+Flow: repack and export on the workstation (separate environment
+`/data/eo-nonrgb-vlm-triage/venv-edgellm`), build engines on the board, one prefill per tile, and
+read the log-probabilities of the three option codes from the reduced vocabulary.
+
+## Pre-declared limits (fixed 2026-12-02, before any board output)
+
+**Parity** (reference: the same W4A16 weights on vLLM, S2 row `vllm_w4a16`, and the adapted BF16
+eager row, S1):
+
+1. *Tokenization*: the runtime's tokenizer plus image expansion reproduces the processor's
+   `input_ids` for every frozen `cal_fit` and `val_eval` tile (exact).
+2. *Smoke* (first 20 `cal_fit` tiles): mean KL(vLLM W4A16 ‖ Jetson) ≤ 0.01. On a miss, stop and
+   diagnose before anything else.
+3. *Full `cal_fit`* (994 tiles): top-1 flips against vLLM W4A16 ≤ 5%. Mean KL, p99 KL and the
+   largest centred log-probability difference are reported against both references.
+   `val_eval` parity is reported only after the frozen fit (below).
+
+**Speed, energy, memory** (40W mode, idle board at start: load average < 1.5, junction
+temperature ≤ 62 °C):
+
+- Rule 1 at B = 1 and B = 4: 20 warm-up and 200 timed tiles, synchronized; p50, p95, p99 ms and
+  tiles/s. Inputs are the first 100 `cal_fit` tiles, decoded once before timing.
+- Energy: `VDD_IN` (INA3221, sysfs `in1_input` × `curr1_input`) sampled every 0.1 s, in the
+  same process. Joules per tile = trapezoidal integral of `VDD_IN` over the timed loop divided
+  by the timed tiles. Idle power over 30 s before the engines load is reported, together with
+  the net figure above idle.
+- Memory: model footprint = idle `MemAvailable` before the engines load minus the lowest
+  `MemAvailable` during the run, minus the bench's pinned input images. The tegrastats RAM rise
+  is reported beside it. The plan sets no target, so this is a number, not a pass/fail.
+
+**30-minute soak:** B = 1, paced at **1 tile/s** (request k starts at t0 + k s), for 1,800 s,
+using the cadence the owner approved for the sibling's paced soak. It starts from an idle board
+at junction ≤ 62 °C. Thresholds, evaluated with the sibling's unchanged rules:
+
+- memory slope ≤ 1 MB/min (least squares from minute 2 to the end) and growth ≤ 30 MB;
+- p99 of the last 300 s within 10% of the first 300 s;
+- no over-current event (`oc*_event_cnt` unchanged);
+- every busy sample (GPU load ≥ 50%) at the 40W GPU clock cap.
+
+The sibling missed the last two on this board at 40W, so a miss is expected and is reported as
+measured. The below-cap diagnostic (governor ramp vs throttle) is reported without changing any
+verdict.
+
+**Test split** (one read):
+
+- Jetson logits for all 994 `cal_fit` and 1,494 `val_eval` tiles. The `val_eval` file is hashed
+  but not parsed until the Jetson row's frozen fit is committed.
+- The frozen fit uses the S3 code unchanged (`fit_s3.py` procedure: centring, temperature, vector
+  scaling rule, Clopper–Pearson thresholds at 5/2/1%, two-threshold policy with a 10% false-alarm
+  cap), on `cal_fit` only.
+- Headline variant: **raw** (uncorrected scores with `cal_fit` thresholds; owner decision after
+  S3). The recalibrated variant is reported beside it.
+- Exit check: `val_eval` Macro-F1 drop < 1.5 pp against adapted BF16 raw (0.671), with missed
+  floods, ECE, and downlink saved under both policies.
+
+## Exit checks
+
+- [ ] repack record (lossless), vocab map, export record, frozen inputs record
+- [ ] runtime build provenance and tokenization check on the board
+- [ ] smoke parity, full `cal_fit` parity
+- [ ] Rule-1 latency B = 1, B = 4; energy; memory
+- [ ] 30-minute paced soak and analysis
+- [ ] frozen Jetson fit committed, then the single `val_eval` pass
+- [ ] ADR-0004, artifacts README, quality checks, milestone report
+
+## Decision log
+
+- 2026-12-02 decision: Reuse the sibling's validated runtime path (TensorRT-Edge-LLM 0.10.0 and its four patches) instead of evaluating other runtimes first. Why: it is the only path proven on this board for this architecture, and it already fixed two Gemma correctness bugs. Fallbacks (llama.cpp ARM64 CUDA, vLLM ARM64) are considered only if the repack or parity fails.
+- 2026-12-02 decision: Limits and soak thresholds above were fixed before any board output. The soak cadence (1 tile/s) follows the owner-approved paced soak of the sibling; a back-to-back soak is not part of this gate.
