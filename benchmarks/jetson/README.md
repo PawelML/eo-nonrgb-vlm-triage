@@ -8,7 +8,8 @@ runtime's core library (the CUDA objects in that library need a device link step
 not need). `~/eo-s4` holds the patched runtime source (`trt-edgellm-0.10.0`, no build), a
 checkout of this repository as `repo/`, and everything else the gate creates. The runtime
 binaries are an existing user-space build of the identical patched source (see the S4 spec
-decision log), used read-only through `B`. Build on the board, from `~/eo-s4`:
+decision log), used read-only through `B`; the header-only JSON library comes from that
+checkout's submodule at the commit our source pins (722c0349). Build on the board, from `~/eo-s4`:
 
 ```bash
 R=trt-edgellm-0.10.0
@@ -16,7 +17,7 @@ B=$HOME/basal-b4/trt-edgellm-0.10.0/build   # read-only runtime build
 mkdir -p tokobj && (cd tokobj && ar x $B/cpp/libedgellmCore.a \
   stringUtils.cpp.o utf8.cpp.o preTokenizer.cpp.o tokenEncoder.cpp.o tokenizer.cpp.o \
   tokenizerUtils.cpp.o unicodeData.cpp.o)
-g++ -std=c++17 -O2 -I$R/cpp -I$R/3rdParty/nlohmannJson/include -I/usr/local/cuda/include \
+g++ -std=c++17 -O2 -I$R/cpp -I$B/../3rdParty/nlohmannJson/include -I/usr/local/cuda/include \
   repo/benchmarks/jetson/encode_prompts.cpp tokobj/*.o -o encode_prompts \
   -L/usr/local/cuda/lib64 -lcudart -lnvinfer
 ```
