@@ -1,0 +1,63 @@
+{
+ "gate": "S2",
+ "work_item": "tile-prep DRAM traffic: unfused PyTorch versus fused Triton (ncu)",
+ "platform": "rtx3090_server",
+ "git_commit": "afae6fec14fc0a19485962f2b21374559d838091",
+ "command": "~/CODE/applied-vlm-systems/eo-nonrgb-vlm-triage/.venv/bin/python3 profiling/ncu_dram_summary.py --log /data/eo-nonrgb-vlm-triage/build/s2/ncu/prep_dram.csv --tiles 5",
+ "profile_command": "/opt/nvidia/nsight-compute/2025.3.1/ncu --nvtx --nvtx-include 'unfused_torch/' --nvtx-include 'fused_composite/' --nvtx-include 'fused_image_prep/' --metrics dram__bytes_read.sum,dram__bytes_write.sum,gpu__time_duration.sum --csv --log-file <out>.csv .venv/bin/python profiling/prep_dram.py --root <root>",
+ "measured_tiles": 5,
+ "ncu": {
+  "path": "/opt/nvidia/nsight-compute/2025.3.1/ncu",
+  "version": "NVIDIA (R) Nsight Compute Command Line Profiler\nCopyright (c) 2018-2025 NVIDIA Corporation\nVersion 2025.3.1.0 (build 36398880) (public-release)"
+ },
+ "log": {
+  "path": "/data/eo-nonrgb-vlm-triage/build/s2/ncu/prep_dram.csv",
+  "sha256": "c38af8fb71351aaa1afd5a63744f9cb788a023227bf15d6ca583cfc2fdec72dc"
+ },
+ "note": "ncu counts kernels only: the host round trip and the host-to-device copy add no DRAM bytes here, and kernel time excludes them too",
+ "ranges": {
+  "unfused_torch": {
+   "kernel_launches": 235,
+   "dram_read_bytes": 260665472.0,
+   "dram_write_bytes": 123215616.0,
+   "dram_total_bytes": 383881088.0,
+   "gpu_time_ns": 1775232.0,
+   "per_tile": {
+    "kernel_launches": 47.0,
+    "dram_read_bytes": 52133094.4,
+    "dram_write_bytes": 24643123.2,
+    "dram_total_bytes": 76776217.6,
+    "gpu_time_ns": 355046.4
+   }
+  },
+  "fused_composite": {
+   "kernel_launches": 5,
+   "dram_read_bytes": 2829184.0,
+   "dram_write_bytes": 0.0,
+   "dram_total_bytes": 2829184.0,
+   "gpu_time_ns": 187616.0,
+   "per_tile": {
+    "kernel_launches": 1.0,
+    "dram_read_bytes": 565836.8,
+    "dram_write_bytes": 0.0,
+    "dram_total_bytes": 565836.8,
+    "gpu_time_ns": 37523.2
+   }
+  },
+  "fused_image_prep": {
+   "kernel_launches": 10,
+   "dram_read_bytes": 4199296.0,
+   "dram_write_bytes": 3912192.0,
+   "dram_total_bytes": 8111488.0,
+   "gpu_time_ns": 142112.0,
+   "per_tile": {
+    "kernel_launches": 2.0,
+    "dram_read_bytes": 839859.2,
+    "dram_write_bytes": 782438.4,
+    "dram_total_bytes": 1622297.6,
+    "gpu_time_ns": 28422.4
+   }
+  },
+  "unfused_over_fused_dram_bytes": 35.08752369141493
+ }
+}
