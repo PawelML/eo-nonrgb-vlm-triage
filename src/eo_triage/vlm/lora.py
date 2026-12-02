@@ -100,6 +100,18 @@ def class_weights(labels: Sequence[int], num_classes: int, mode: str) -> list[fl
     return [float(x) for x in raw]
 
 
+def weighted_ce(logits: torch.Tensor, target: int, weights: torch.Tensor) -> torch.Tensor:
+    """Cross-entropy of one tile scaled by its class weight.
+
+    `F.cross_entropy(..., weight=w)` with the default mean reduction divides by the weight of the
+    targets present, so for a single tile per backward pass the weight cancels out; the weight is
+    applied explicitly here instead (weights are normalised to mean 1 over the training data)."""
+    ce = torch.nn.functional.cross_entropy(
+        logits[None].float(), torch.tensor([target], device=logits.device)
+    )
+    return weights[target] * ce
+
+
 def augment(linear: npt.NDArray[np.float32], rng: np.random.Generator) -> npt.NDArray[np.float32]:
     """Random horizontal / vertical flip and 90° rotation of a (2, H, W) tile (label-invariant)."""
     out = linear

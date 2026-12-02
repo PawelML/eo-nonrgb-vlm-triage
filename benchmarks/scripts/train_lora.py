@@ -21,7 +21,6 @@ from typing import Any
 
 import numpy as np
 import torch
-import torch.nn.functional as F  # noqa: N812
 from peft import LoraConfig, get_peft_model
 
 from eo_triage.baseline.data import internal_holdout, load_records, load_tile
@@ -177,6 +176,7 @@ def main() -> None:
 
     if args.eval_at_start:
         checkpoint(0)
+    model.train()  # basal loads the model in eval mode; checkpointing and dropout need train mode
     for step in range(1, args.steps + 1):
         for _ in range(args.accum):
             if not order:
@@ -187,8 +187,7 @@ def main() -> None:
             )
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 logits = lora.option_logits(srv, model, inputs, ids)
-            target = torch.tensor([int(record["label"])], device=logits.device)
-            loss = F.cross_entropy(logits[None], target, weight=weight_t) / args.accum
+            loss = lora.weighted_ce(logits, int(record["label"]), weight_t) / args.accum
             loss.backward()
             running.append(float(loss.detach()) * args.accum)
             tiles_seen += 1
