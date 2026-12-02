@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "gate": "S4",
+  "platform": "rtx3090_server",
+  "scores_platform": "jetson_edge_verified",
+  "git_commit": "97e05c1a63749160d9809ef47108e9fa32b1052e",
+  "timestamp_utc": "2026-12-02T21:15:21.118805+00:00",
+  "software": {
+    "python": "3.12.3",
+    "numpy": "2.5.5"
+  },
+  "reproduction_command": "~/CODE/applied-vlm-systems/eo-nonrgb-vlm-triage/.venv/bin/python3 benchmarks/scripts/compare_jetson.py --collection artifacts/s4/jetson_cal_fit.json --scores /data/eo-nonrgb-vlm-triage/build/s4/board/jetson_w4a16_cal_fit.npz --split cal_fit --output artifacts/s4/parity_cal_fit.json",
+  "split": "cal_fit",
+  "decisions": 994,
+  "full_split_decisions": 994,
+  "sources": {
+    "jetson": {
+      "collection": "artifacts/s4/jetson_cal_fit.json",
+      "scores": "/data/eo-nonrgb-vlm-triage/build/s4/board/jetson_w4a16_cal_fit.npz",
+      "sha256": "ee28b6fdfd2fcbe11337c54ac545357cebfe05853208759f4b481c91e204d597",
+      "git_commit": "219ec6796ddd884767d9cfbf93380372d7a65f48",
+      "power": {
+        "nvpmodel": "40W",
+        "nvpmodel_id": "4"
+      }
+    },
+    "vllm_w4a16": {
+      "path": "/data/eo-nonrgb-vlm-triage/build/s2/vllm_w4a16/cal_fit_logits.npz",
+      "sha256": "358f43e71a0e4418b0822a1e00f26d5a08a054a0724c9c7f6ac346c6e5c1ade0",
+      "rows": 994
+    },
+    "adapted_bf16": {
+      "path": "/data/eo-nonrgb-vlm-triage/build/s1/vlm/cal_fit_logits.npz",
+      "sha256": "21defcdb831f7f73f1ddb401e7bfbbc8a6c7063fccb0dd1ba7ca4e5408bec0c1",
+      "rows": 994
+    }
+  },
+  "parity": {
+    "vllm_w4a16": {
+      "decisions": 994,
+      "top1_flips": 7,
+      "top1_flip_rate": 0.007042253521126761,
+      "kl_mean": 0.000650049797776603,
+      "kl_p99": 0.005063515446542584,
+      "largest_centred_difference": 0.17619766791661595,
+      "rmse_centred": 0.051079438200482406
+    },
+    "adapted_bf16": {
+      "decisions": 994,
+      "top1_flips": 6,
+      "top1_flip_rate": 0.006036217303822937,
+      "kl_mean": 0.00042706456274903054,
+      "kl_p99": 0.0036276092895040635,
+      "largest_centred_difference": 0.29534723361333204,
+      "rmse_centred": 0.0431686510723783
+    }
+  },
+  "checks": {
+    "cal_fit_top1_flip_rate_vs_vllm_w4a16_le_5_percent": true
+  },
+  "passed": true
+}
