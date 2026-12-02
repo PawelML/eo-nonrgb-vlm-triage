@@ -57,8 +57,9 @@ def main() -> None:
     saved = torch.load(args.calibration, weights_only=True)
     if saved["sample_ids"] != manifest["calibration_sample_ids"]:
         raise RuntimeError("calibration sample IDs do not match the manifest")
-    if any("cal_fit" not in sample for sample in saved["sample_ids"]):
-        raise RuntimeError("calibration data must come from cal_fit only")
+    overlap = set(saved["sample_ids"]) & set(manifest["check_sample_ids"])
+    if manifest["source_split"] != "cal_fit" or overlap:
+        raise RuntimeError("calibration data must be the cal_fit calibration part only")
     inputs = saved["inputs"][: args.limit]
     sample_ids = saved["sample_ids"][: args.limit]
     for item in inputs:
