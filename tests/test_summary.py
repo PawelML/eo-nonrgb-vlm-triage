@@ -343,3 +343,31 @@ def test_committed_summary(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
         "macro_f1_vs_latency.png",
     ]
     assert all(file.read_bytes().startswith(b"\x89PNG\r\n\x1a\n") for file in figures)
+
+
+def test_board_check_compares_archive_hashes() -> None:
+    module: Any = load_script()
+
+    def records(fresh: str | None) -> Evidence:
+        docs = {
+            module.S4_SMOKE: {"option_logprobs": {"sha256": "a" * 64}},
+            module.BOARD_SPOT: {
+                "platform": "jetson_edge_verified",
+                "git_commit": "0123456789",
+                "option_logprobs": {"sha256": fresh},
+            },
+        }
+        return Evidence(
+            lambda file: (
+                json.dumps(docs[file]).encode()
+                if file in docs and (file != module.BOARD_SPOT or fresh is not None)
+                else None
+            )
+        )
+
+    same = module.board_check(records("a" * 64))
+    assert "byte-identical" in module.board_text(same)
+    other = module.board_check(records("b" * 64))
+    assert "different from" in module.board_text(other)
+    absent = module.board_check(records(None))
+    assert absent["fresh_sha256"] is None and "not recorded" in module.board_text(absent)

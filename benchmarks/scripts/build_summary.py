@@ -40,6 +40,8 @@ JETSON_MEMORY = "artifacts/s4/jetson_memory.json"
 JETSON_SOAK = "artifacts/s4/jetson_soak.json"
 RTX_SPOT = "artifacts/s5/rtx3090_spot.json"
 A100 = "artifacts/s5/a100_spot.json"
+BOARD_SPOT = "artifacts/s5/jetson_fresh_smoke20_cal_fit.json"
+S4_SMOKE = "artifacts/s4/jetson_smoke20_cal_fit.json"
 A100_ABSENT = "no A100 record committed"
 A100_VAL_EVAL = "not measured: a second val_eval read is outside S5"
 CAP = "0.05"
@@ -119,6 +121,15 @@ class SpotCheck(TypedDict):
     check_pass: CheckCell
 
 
+class BoardCheck(TypedDict):
+    fresh_record: str
+    reference_record: str
+    platform: str | None
+    fresh_git_commit: str | None
+    fresh_sha256: str | None
+    reference_sha256: str | None
+
+
 class Summary(TypedDict):
     git_commit: str
     reproduction_command: str
@@ -128,6 +139,7 @@ class Summary(TypedDict):
     jetson_soak: dict[str, Cell]
     jetson_memory: dict[str, Cell]
     spot_checks: list[SpotCheck]
+    board_reproduction: BoardCheck
     colab_compute_units: dict[str, Cell]
 
 
@@ -188,6 +200,20 @@ def spot_check(evidence: Evidence, file: str) -> SpotCheck:
         "platform": evidence.text(file, "platform"),
         "cells": cells,
         "check_pass": evidence.flag(file, "checks", "top1_flip_rate_le_2_percent"),
+    }
+
+
+def board_check(evidence: Evidence) -> BoardCheck:
+    """Fresh-clone board rerun of the S4 20-tile smoke: compares the two archives' SHA-256."""
+    fresh = evidence.text(BOARD_SPOT, "option_logprobs", "sha256")
+    reference = evidence.text(S4_SMOKE, "option_logprobs", "sha256")
+    return {
+        "fresh_record": BOARD_SPOT,
+        "reference_record": S4_SMOKE,
+        "platform": evidence.text(BOARD_SPOT, "platform"),
+        "fresh_git_commit": evidence.text(BOARD_SPOT, "git_commit"),
+        "fresh_sha256": fresh,
+        "reference_sha256": reference,
     }
 
 
@@ -405,6 +431,7 @@ def build_summary(evidence: Evidence, files: Iterable[str], commit: str) -> Summ
             ),
         },
         "spot_checks": list(spots.values()),
+        "board_reproduction": board_check(evidence),
         "colab_compute_units": {
             gate.upper(): colab_spend(evidence, sources, gate.upper()) for gate in GATE_DIRS
         },
@@ -458,6 +485,26 @@ def provenance(cells: Iterable[Cell | CheckCell], *, metadata: Iterable[str] = (
     links = ", ".join(f"[`{file}`](../../{file})" for file in files)
     evidence = f" Evidence files are {links}." if links else " The requested evidence is pending."
     return "Cell pointers and SHA-256 digests are in [summary.json](summary.json)." + evidence
+
+
+def board_text(board: BoardCheck) -> str:
+    fresh, reference = board["fresh_sha256"], board["reference_sha256"]
+    if fresh is None or reference is None:
+        return (
+            "Board fresh-clone check: not recorded (no committed "
+            f"`{board['fresh_record']}` with a reference archive hash)."
+        )
+    verdict = "byte-identical to" if fresh == reference else "different from"
+    commit = (board["fresh_git_commit"] or "unrecorded")[:7]
+    return (
+        f"Board fresh-clone check ({board['platform']}): a fresh clone at `{commit}` reran "
+        "the first 20 `cal_fit` tiles with the S4 engines. Its option log-probability archive "
+        f"is {verdict} "
+        f"the S4 smoke archive (SHA-256 `{fresh[:12]}…` vs `{reference[:12]}…`). "
+        "Evidence files are "
+        f"[`{board['fresh_record']}`](../../{board['fresh_record']}) and "
+        f"[`{board['reference_record']}`](../../{board['reference_record']})."
+    )
 
 
 def blank_cells(cells: Iterable[tuple[str, Cell | CheckCell]]) -> list[str]:
@@ -579,6 +626,8 @@ def report(summary: Summary) -> str:
             provenance(
                 cell for spot in spots for cell in (*spot["cells"].values(), spot["check_pass"])
             ),
+            "",
+            board_text(summary["board_reproduction"]),
             "",
             "## Appendix",
             "",
