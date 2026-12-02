@@ -75,7 +75,7 @@ def main() -> None:
     record = json.loads(args.collection.read_text())
     if record["split"] != args.split:
         raise ValueError(f"collection is for {record['split']}, not {args.split}")
-    scores_path = args.scores or Path(record["option_logprobs"]["path"])
+    scores_path = args.scores or Path(record["option_logprobs"]["path"]).expanduser()
     if sha256_file(scores_path) != record["option_logprobs"]["sha256"]:
         raise ValueError(f"{scores_path} does not match the collection record")
     jetson_ids, jetson = load_scores(scores_path)

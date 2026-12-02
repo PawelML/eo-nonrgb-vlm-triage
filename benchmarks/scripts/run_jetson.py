@@ -217,7 +217,7 @@ def main() -> None:
         "output vocabulary (each full distribution checked to sum to 1)",
         "max_abs_code_logsumexp": float(max(abs(t) for t in totals)),
         "wall_seconds_untimed": wall,
-        "option_logprobs": {"path": str(args.output), "sha256": sha256_file(args.output)},
+        "option_logprobs": {"path": portable(str(args.output)), "sha256": sha256_file(args.output)},
     }
     print(json.dumps({k: v for k, v in record.items() if k != "engines"}, indent=1), flush=True)
     if args.artifact is not None:
