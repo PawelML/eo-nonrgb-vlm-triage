@@ -1,0 +1,88 @@
+{
+ "schema_version": "1.0",
+ "gate": "S5",
+ "row": "a100_eager_bf16_spot",
+ "platform": "colab_a100_sm80",
+ "git_commit": "85b275912a7c6849b0f7efbf80fa772866461006",
+ "command": "/content/eo-nonrgb-vlm-triage/.venv/bin/python benchmarks/scripts/spot_eager_cal_fit.py --model /content/models/merged --root /content/data/eo-triage-v1 --adapted-from /content/out/merged_rebuild.json --platform colab_a100_sm80 --row a100_eager_bf16_spot --reference /content/data/s1/vlm/cal_fit_logits.npz --out-dir /content/out/a100_spot --artifact /content/out/a100_spot.json",
+ "versions": {
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "nvidia_smi_gpu": "NVIDIA A100-SXM4-40GB",
+  "driver": "580.82.07",
+  "cuda_runtime": "12.8",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.17.0",
+  "basal": "2.8.1",
+  "python": "3.13.16",
+  "machine": "x86_64"
+ },
+ "model": {
+  "id": "Remek/basal-omni-1.0-mini",
+  "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+  "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b",
+  "checksum_manifest_sha256": "8120abfe2624d9399dfed691ea556ed94fba6ece4f19f4d2122a433e6d94bc61",
+  "snapshot_verified": "full",
+  "engine": "basal 50ce7997520b336e214d6f916aa3e0e4ed83cdc7 eager, BF16, media on, one option order"
+ },
+ "adaptation": {
+  "merge_report": "/content/out/merged_rebuild.json",
+  "merge_report_sha256": "fec56a5895dce2bb68e2ecb4817195ed7c0df708b8e01582cd26c2b63447de04",
+  "snapshot_sha256sums_sha256": "cdc4dcf8112948825c648239693d3fdf10839c02c77fac460c17e5f695763de8",
+  "snapshot_weights_sha256": "23f074f2ae2007f263bc173aa6bbf0f805a36f25e95355f2af44f46fbcec8c45",
+  "run_dir": "/data/eo-nonrgb-vlm-triage/build/s1/runs/f1",
+  "adapter_sha256": "f98686834ead2d70b534d85772cddcb34a082e3234ac6b2e41d26f4319d8f9e6"
+ },
+ "prompt": {
+  "version": "triage-prompt-v1",
+  "state": "On-board triage of one Sentinel-1 C-band synthetic aperture radar (SAR) tile, 5.12 km x 5.12 km at 20 m resolution, shown as a false-colour composite: red = VV backscatter (-25 to 0 dB), green = VH backscatter (-32 to -5 dB), blue = VV/VH ratio (0 to 15 dB). Smooth open water reflects the radar pulse away from the satellite and appears very dark; black pixels have no data.",
+  "instructions": "How much of this tile is covered by flood water (water outside the usual rivers, lakes and sea)?",
+  "options": [
+   "no flood water (less than 0.5% of the tile)",
+   "minor flooding (2% to 20% of the tile)",
+   "major flooding (20% of the tile or more)"
+  ]
+ },
+ "lock_sha256": "72f7dd21944630fc7c25c013d6a7e3a2153f96d88072659fea85df5336d6b077",
+ "split": "cal_fit",
+ "limit": 100,
+ "logits": {
+  "path": "/content/out/a100_spot/cal_fit_first100_logits.npz",
+  "sha256": "4a2185938099f8461837bb3b9a769924617b6b878361c51390f28551606f0277",
+  "option_token_ids": [
+   236776,
+   236799,
+   236780
+  ],
+  "wall_seconds_untimed_pass": 24.265
+ },
+ "timing": {
+  "scope": "end_to_end_from_linear_tile (false colour + PNG + processor + forward + readout)",
+  "batch_size": 1,
+  "warmup": 20,
+  "iters": 200,
+  "sync": "torch.cuda.synchronize() at both boundaries, time.perf_counter",
+  "tiles": "first 100 cal_fit tiles, cycled",
+  "p50_ms": 223.54865750003228,
+  "p95_ms": 225.85112195000647,
+  "p99_ms": 229.60195443994508,
+  "mean_ms": 223.83557246999885,
+  "tiles_per_s": 4.467565137056274
+ },
+ "peak_vram_gib": 15.5261549949646,
+ "reference": {
+  "path": "/content/data/s1/vlm/cal_fit_logits.npz",
+  "sha256": "21defcdb831f7f73f1ddb401e7bfbbc8a6c7063fccb0dd1ba7ca4e5408bec0c1"
+ },
+ "parity": {
+  "decisions": 100,
+  "top1_flips": 1,
+  "top1_flip_rate": 0.01,
+  "kl_mean": 8.127274367240952e-05,
+  "kl_p99": 0.0006456048440859109,
+  "largest_centred_difference": 0.06246503194173414,
+  "rmse_centred": 0.01878437441103306
+ },
+ "checks": {
+  "top1_flip_rate_le_2_percent": true
+ }
+}
