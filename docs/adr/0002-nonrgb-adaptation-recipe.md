@@ -39,7 +39,8 @@ per run:
 | b4 | + vision projector (343) | inverse sqrt | 1e-4 | 0.508 | 0.996 | 150 | 16.1 GiB |
 | b5 | + vision-tower linears (455) | inverse sqrt | 1e-4 | 0.564 | 0.931 | 150 | 16.7 GiB |
 
-References on the same holdout: unadapted model 0.203 (predicts `no_flood` for every tile);
+References on the same holdout: unadapted model 0.222 (labels 97% of tiles `no_flood`; run
+`base_holdout`, commit 1bb915d);
 ResNet-18 trained on the same fit part 0.634.
 
 Readings: class weighting is the clearest effect; 2e-4 is too high; adapting the projector or the
