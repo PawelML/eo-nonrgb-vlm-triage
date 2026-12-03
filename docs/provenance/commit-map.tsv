@@ -1,0 +1,104 @@
+# old_commit	new_commit	subject
+27190843d6d4d87b133d9d3aab6f29e403608fe7	911e36e6520f5fec0e386f89da09809a512340c7	Initialize eo-nonrgb-vlm-triage repository with roadmap, implementation plan, and S0 spec
+979740de0a28c3e8d22ac549d95d449545940480	9a708c008b35f2051e10d654305ce582133bfa77	S0: frozen MMFlood SAR benchmark, evaluator, baselines and VLM runners
+24429b7536e3bb943a3ea9242f9cee0321f9d3f3	eb1fac9639b31558b948a4028a391fcfbb13f092	S0: event-cluster bootstrap CIs, snapshot check skips compile caches, baseline log records commit
+c26effd7586b22e110f9c2df5f0e329e92556e8e	c91efb3938f1fd9ba8b11ba0ebc8d1d74e23e157	S0: image-aware LoRA trainability and merge parity smoke (rtx3090_server, train_adapt only)
+9e8070a4d8e297a6ac0eae12f8afcfa6f185ba14	289aad7b153caed42ca21b137e9591dc2a3c0f52	S0: scored evidence (unadapted BF16 VLM vs ResNet-18 and spectral baselines), ADR-0001 evidence, S0 exit checks
+24444b9339f820a8a1fec5638d21e65dd7cb9785	96c17bd14f489e3e4bd293a234a05b30fff61e83	Record owner decisions: keep eo-triage-v1 frozen, S1 approved
+37f4ac8f7ae7f22284549fb2f180e6d09ea4b09c	da6b8b12d59a5a8419e91a5a24e13b78cd8f78f3	S1: image-aware LoRA training (train_adapt only), fp32 merge and snapshot export helpers, S1 spec
+893a14960a35d10b6b9d7c61735e02d1c0d90cbc	02b20a0e916cc98716c2f5597f172c82da6436d5	S1: shared S0 evaluator module, merge + export parity script, adapted-row runner and scorer
+86bb6d39d605f2e850e62d485d7ea63f33f4a9fc	e8e2b6f50428fc85f92484b55304b4307c9eb540	S1: apply class weights per tile (mean-reduced weighted CE cancelled them), train mode before the first step
+a18bb1c2effc32d92ad6d617b6332b6deeed144f	b1341f5910cfd04ce22a5e331a7935c4bbc4cfd1	S1 spec: ablation b1-b5 results, recipe b2 selected on the holdout, phase-2 plan
+7301c7121cdf9dc2e67bbb1c43ebed369a596a83	0a8481face8e88541378922f56e713edda263379	ADR-0002 draft: adaptation recipe chosen on the train_adapt holdout
+bb717516463184d0565d306912396c276a5b2fca	9d46e54d6c0be488ecf812b9476a047337d38e44	S1 spec: final run f1 curve and checkpoint choice
+214902edda3b1541b12fbc50d847bce1b7e5635e	3d8301d0a8151d2e6d08d910f411a27e5be15a0f	S1: merge + export parity of the f1 adapter (rtx3090_server, train_adapt holdout probes)
+1bb915db9bf83fe3600ad60b2bd4682b2e209f94	3a66b2a8824e0e7813590862c458343a7e179d72	S1: scored evidence (LoRA-adapted BF16 vs S0 rows), ADR-0002, S1 exit checks
+035fe81ec2f1ab3a649fa2e4b51d6ac5e67300a2	c9e25c5022f9d594097d40fabe039005345bceb3	S1: unadapted model on the full train_adapt holdout (0.222), correcting a smoke-subset figure
+71660bffe6a2bec540e56d2d6fdd05dfa3579d51	63f017003c2544e39d809fde19c39e369416c4fe	Record S2 approval
+22e188c5ec156f9910ac11902a07aefd1f2135cb	fa35d35d513c33c7ff8bdf050e3fbddddf3677c9	S2 spec; cal_fit calibration/check split; W4A16 calibration-input capture
+096c38a526a731585e7bc0e8cef3c0ac6cd09fee	616feab16a5f55d7042e9f421eef527618909fde	S2: GPTQ W4A16 recipe module (from the sibling) and build script; calibration manifest
+5f78ad75be6a0a30a6c6d20d54f68b658d666289	42be1bd0119c634002d6cfc68b65d67c1efe3c81	S2: check the calibration part against the manifest's check IDs, not by ID text
+abc72a4e4f9f79c69178e6edd3142a6bf706158c	9455772d23ec395326d4f01d64890d408d3cef07	S2: vLLM option-logprob runner (check / logits / Rule-1 timing) with worker memory RPCs; shared tile I/O
+7c05768fde51ceda236fc3554098c8aee399916a	8eea1b0990e4d4b0a50af04e8482f8ddaf45112c	S2: GPTQ W4A16 build record (rtx3090_server); merged-snapshot rebuild script for the Colab VM; tile-prep profiling harness (written by Haiku 5.5, reviewed)
+efd0c9ccbb0a62392719ad9f70dd7b16e0f7f20b	6fffd9c66840236cd719a7a5cfe6821e2cbd98ff	S2: vLLM BF16 engine-drift check vs S1 eager on the 738 cal_fit check tiles (0.95% flips, passed)
+127aa1d5d79720376822f4c84820ea608eaec8a8	a5c850afdf3d96590f593848c9914eceb7b31f90	S2: vLLM W4A16 quantization-drift check vs vLLM BF16 on the 738 cal_fit check tiles (0.54% flips, passed)
+c75901e7ddd415515805a35d317ad657bf2221e8	5c6b87671f3aaa4f8d4e4e5e5c236caed260948c	S2 spec: W4A16 build and both pre-val_eval checks logged
+4fe4e35ff66a9b52800206dd7c2ee04357f1d360	e8cda6f90d888fb7eec4563893317a554455c883	S2: vLLM BF16 Rule-1 cold timing and worker peak memory (rtx3090_server)
+4142abf142acad6a70bb5b6651fe4b8082bcb8ec	cc8b8e43f2893d486c30fdeab5fcb2d1da0d60d0	S2: vLLM W4A16 Rule-1 cold timing and worker peak memory (rtx3090_server)
+39a553ac7cf707704f0904fac7ba80c157dbc188	314a7d778fa56866fe4cd01898164e21be01e245	S2: L4 phase tooling (platform/row options, vLLM online FP8, smoke checks, rebuild report as provenance, VM driver); S2 scorer (written by Haiku 5.5, reviewed); spec findings
+a47dc254665a095925e783e7c5c1da5cd4ea20e3	8fdf13abbef137a60c3e48fa64ed2f2aad284af8	S2: tile-prep profile on the eager engine (7.6% of end-to-end); profiler gains a vLLM engine option
+a309681d820212eb2d2019c8787b122ce9d67bd7	df200a945e16ccd2b1bc44e6cf1e85989807bc4d	S2: fused GPU tile prep (Triton SAR composite kernel, sibling's bit-exact image-prep kernels), served in vLLM via --prep fused; vLLM-path tile-prep profile (15.0% of end-to-end, kernel warranted)
+f13fda7c3a7320fe06db30e0a61439f8a2a67693	496135530e19aee8631381fff1d3760318a2be1b	S2: fused composite mismatch count in run_vllm artifacts; prep-kernel parity/timing script and fused-prep tests (written by Haiku 5.5, reviewed)
+f02678dcde6ea786c9a573a4351de9fde9934190	e50d3db02a62e7144a377e5b8cfa5aa73458ce30	S2: vllm_w4a16_fused check (738 cal_fit check tiles, logits identical to vllm_w4a16)
+c54829c9d5cbadf7e2e3d5a9a6a8380675bdedf9	0ddd47fe97c7fcaf69bad0fd6a9c2b3fe1114242	S2: vllm_w4a16_fused Rule-1 timing (p50 92.6 ms vs 106.9 ms reference prep, rtx3090_server); logits identical on all cal_fit and val_eval tiles
+efe604285a90112ec92207496344063800b393f5	162bec177772d1004874408d6752fba8f10bae0c	S2: tile-prep kernel parity (BF16-bitwise on every cal_fit and val_eval tile) and Rule-1 timing (0.80 ms vs 17.4 ms p50, rtx3090_server)
+e80611520ab6eb3985d09da0d41fa9f5d28c7159	999d44b443d16e7438f8a61d0e583d41a49dad24	S2: Nsight Systems summary script for the tile-prep kernels
+135c2cc564b1a53d823b7538080f348dc1976a97	ac30b81fffe35ff56458aed98f512c13a5c68d8c	S2: tile-prep kernel Nsight summary (about 48 us of GPU time per tile across three Triton kernels)
+7cd1cea94e78d80dcce58bea75bd69abd6082193	a9242a65b5043daa2d56be0c5b18d3673a538790	S2 spec: rows table with the L4 and fused rows, phase-3 findings, L4 upload deviation; scorer gains vllm_w4a16_fused
+c0d17815ee8449383c6d22530755cb6d5fe794ee	8a6097ba3814e8ea6c6c1eb2e40ce82f765c76cb	S2: float32-output parity in prep_kernel.py; ncu DRAM workload and summary (written by Haiku 5.5, reviewed); ADR-0003 draft (L4 pending); CLAUDE.md S2 commands
+afae6fec14fc0a19485962f2b21374559d838091	e5aee07cc4209abcca23745562644bdb5d09b4b7	S2: tile-prep kernel parity with float32 output (bitwise equal on every tile)
+6c1c1b344fedf16776cd7fa2adeddba0ac5222a6	2e3fab85d70aaea45fe72fd569db42a9d7d3015f	S2: tile-prep DRAM traffic under Nsight Compute (35x less than unfused PyTorch); spec findings
+97d985956ad0bc024da8bf7534d9f812ca8e301a	31e5a264881e227d1de775c8e878dae486feebb6	S2: L4 driver trusts the root-owned checkout; adds fused-prep check and timing of both L4 vLLM rows
+ce4c366339afce97407c0a21b42c4fe68cace3b3	d1056509bbe3ccc60f89f671f323033c131cbe3d	S2: tile-prep kernel timing on a quiet workstation (reported run); ADR-0003 numbers
+e0fa9a7e87d87f9c08b0751e5e053954d51af944	5ac950a3845fb1abd98c6b48902710802cb050e1	S2 scorer: L4 timing and check artifacts are read from the committed artifacts/s2/l4
+82418276a639f198a4cb95354a407f70a4a56df1	1991fd04846b6febf6b92d3a24972227f98795d4	S2: Colab L4 artifacts (colab_l4_sm89, run at 97d9859): merged-model rebuild report, vLLM BF16/FP8 checks and timing, fused-prep checks and timing
+86ce1f1839f0a7ab6a17c058e8ec3c474c129ac1	b906ae5a7a283846051fe0f6e2b728ce0fae8b5a	S2: every row scored by the shared evaluator beside S1 (artifacts/s2/*_eval.json, comparison.json)
+23502c0012b1985d70c2371c245132997ce0bbc4	920f5ae43adb27c1c4db87209ad1bc69939e838a	S2 spec: L4 findings, scored results, CCU spend; exit checks
+654d69455b5d83ce4301b4ea20d793c2161da57b	682b76252c7b7ad51d282dd9f56cfc964853970f	S2 spec: FP8 slowdown cause marked as unprofiled
+b3cbd83fd8941b1b66ed3175fc8282c8b456c0c4	7a5c90b1c996b98cd483c7a2e7c2fce6d46b5f35	ADR-0003 accepted: L4 FP8 section, full timing tables
+187794c78b135cf08a1a8e316f6c787b1a6492fa	7433af07f22dd63b9c504f3e583ae865f9cfdbcd	S2 closed: evidence README, plan exit checks, README status
+4215a8c4c72b9b46afcf28bc52f82d5d6cd6521d	75f703e71b338d3d0e9dfa7eb4af730568f94622	S3: calibration math (temperature, vector scaling, Clopper-Pearson bound, threshold rules), cal_fit-only use (written by Haiku 5.5, reviewed)
+90af98ad01965c8ae0c08a3cdf61b398cdd07150	63597688df62125e0a4cf064e5806ded36e0f0ea	S3 spec (provisional, draft brief eo-s3): pre-registered recalibration, caps and threshold rules; cal_fit-only fit script
+4e0ea58620f90a1b157ad007f1e355756d25e564	5693099a8c8102b447351d3771cf610f7db3cece	S3 frozen fit (provisional, draft brief eo-s3): recalibration and thresholds per row, cal_fit only; val_eval not opened
+6f9c27817e118b05f0529adaafeaac6b49962d81	dc7f332847f45488ab2ba96879919cdcfc6c2c2c	S3 spec: frozen-fit finding; phase 3 waits for approval
+32f425d4072f0aa88af0d7ac9e8b5702b32c0e9f	692c7311e8a90fa93a2ded6c436539b5ae754568	S3: two-threshold triage policy and its Clopper-Pearson fit (written by Haiku 5.5, reviewed; frozen sentinel threshold accepted)
+0f1740faaf933690bfca455e8bd074467cfdc7bc	df4ffbd571d795a51971c9d3b6cc872d47382626	S3: secondary two-threshold policy pre-registered (owner, 10% false-alarm cap); frozen-variant probabilities; single-pass val_eval scorer
+2628a45b00255afa373dcfeb6f2df1ded593ec6b	4615b5d15b90e8fb2852dfcfe1f8fb7b2876384e	S3 frozen two-threshold fit (owner's secondary policy, 10% false-alarm cap), cal_fit only; val_eval not opened
+c16ee6beb7fec6a89073c420fe501b79af0e577d	283f1698ed93e553792ca1977f45c740e4f1d5aa	S3 spec: two-threshold record frozen; val_eval pass next
+b12f046e8ddc842d30b64100887fca598ff4f877	07673683c0a8b4b27071058fca0075a7b235b5f7	S3: single val_eval pass with frozen calibration and thresholds (artifacts/s3/s3_eval.json)
+60baf01f08a8802ba2b923fd8fd9831601eceeb3	1cca56e32acbf03af3a3c801f00ef81db01241b8	S3: figure script from the saved val_eval probabilities, hash-checked and cross-checked against s3_eval.json (written by Haiku 5.5, reviewed); optional plots extra
+08f9a8f9328307f9cfd8c8db6c2e2efc3edea615	77b9a03fec8ed23049ad05056cd97c313e392b38	S3 figure script: read the commit before writing figures
+b4137192f28ca10fb5f39e3523be72e13fb05458	03fd0446c6aa758b07edf71f12e004b8383e646f	S3 closed: figures (artifacts/s3/plots, drawn at 08f9a8f), ADR-0005 calibration and escalation, evidence README, plan exit checks, README status
+7adaec0e9cad4aa3926bae9e581fc8b7c10131fa	b1590d8cbf155e62bba3e62c5c3b7a3556a918f1	Owner decisions after S3: 60% miss accepted, uncorrected scores for the edge policy; S4 approved
+05b08e0ece2312d7d32285a4b333fba69a9011bd	4f44e4bb692c60417a22006b4baff3e49d6aaa93	S4 spec: Jetson runtime path, pre-declared parity, energy, memory, soak and test-split rules (before any board output)
+ea3d61235d8972385f663085dca6afbc875e72c7	b1917139750111a5da062f55a8c4db40460bcd9a	S4: server-side Jetson preparation copied from basal-omni-inference-opt (e292235): lossless GPTQ repack, option-code vocab map, Edge-LLM export, frozen model inputs (no forward pass); TensorRT-Edge-LLM 0.10.0 patches
+188a39b47aa91b7d8ca630c06f1bc906f642c0f3	fd178fb910a975914c2ec66c3387de7e0d5efb52	S4 vocab map record: basal's 255 option codes (same tokenizer and codes as the sibling's B4 map)
+763233471ea6a31992c7c85e512e8b3ab30ee466	090f9347390b7fd928ff8f8b41063898181b04fe	S4: board-side runner, Rule-1/energy/soak bench, soak analysis, memory summary, token check, engine build and workstation parity compare, copied from basal-omni-inference-opt (e292235) and adapted (written by Haiku 5.5, reviewed); VDD_IN energy integral; val_eval compare guard
+2901df4961b231d79f792d7a927b8819b80429e3	33e1aa163668611a660d88ff3fe8b07f7015ba8a	S4 frozen Jetson inputs record (994 cal_fit + 1,494 val_eval, no forward pass, no labels); spec log
+d7dbcba3a91077fbc65a6e6aba1c63b9d3fe4577	4280e3370dd15728e24d163815dcd6c8dd73b039	S4 lossless AutoGPTQ repack record (clean rerun, byte-identical to the first run)
+85deafaa955c653d034a3e8a470bd1ba40235879	4f51b2256a5c15b22d4e8d95616dc4baa313e9bc	S4 Edge-LLM ONNX export record (reduced 255-code vocabulary, patched 0.10.0 source)
+5750fc41768728083e285723f4dd690108f72921	974793ca7d00298613ac8b7acd82dcee8bab6d4a	S4: board records carry the runtime binaries' SHA-256; spec log: board checks, read-only use of the sibling's runtime build
+f4042d07ee85c3e3b6e27e7206cfde14974a7a70	7149fc82078060fcc50bda8004f829dcc2013c4d	S4 board README: our patched source for headers, the read-only runtime build for objects and binaries
+406fb600a3d1c20e4d4d3a1c69d2d109418ea60f	2a4c54a5aff8024c3b75eb9f471816427fdd337a	S4: S3 fit and scorer take row selection, output paths and the headline variant as options (S3 defaults reproduce both frozen records exactly); label-free board archives aligned via the lockfile
+219ec6796ddd884767d9cfbf93380372d7a65f48	37920af1ccbda611db9009e72cd69dbcc7a621fa	S4 board README: JSON headers from the read-only checkout's submodule (same pinned commit)
+f003f3fa16b8789dae812b69239c29a2c9212760	8ae4c0ca178afa9ef552eccf66652d6e32816710	S4: assemble the board's cal_fit and val_eval collections into an S3 row folder (hash-checked byte copies, no parsing)
+1cda7a972b971861760c1d39b39563817a2da070	4c073a05c6d2f62e80f249750fac21eb40003c04	S4 board records: engine build, tokenization check (exact, 994 + 1,494 tiles), 20-tile smoke collection (jetson_edge_verified, 40W)
+ddec3d964f530a82f11191c2e70e8d950dc11ca9	5f931325b457735a91ba0ff9a9b18b8876bce324	S4 smoke parity (20 cal_fit tiles): mean KL 0.0008 vs vLLM W4A16 (limit 0.01), passed
+c68f64fbadb181c41155671a96bfa56926fad3b4	969785519df00e4f8fd655d5a14b3b86279eea8c	S4 decision log: review of the val_eval path, single-pass parity and preflight guards
+97e05c1a63749160d9809ef47108e9fa32b1052e	d5a57f03cb63891c28a8da2d92632e13e531861b	S4 board collections: full cal_fit (994) and val_eval (1,494) option log-probabilities (jetson_edge_verified, 40W, batch 1); val_eval archive copied and hashed, not parsed
+cc7f1edfa0c50273cd18c3a3cad83fda0ca28040	8eb787411853e8f9d156b36722618e2333252823	S4 full cal_fit parity: 0.70% top-1 flips vs vLLM W4A16 (limit 5%), mean KL 6.5e-4; passed
+fd025a8d1a0da3a2109f7528b114d0f9373d9f15	99a3a2ec04771a1b78091220e3affe803b4671ea	S4 val_eval guards: single-pass parity in score_s3 (--parity, reported only), preflight of both frozen records before any val_eval load, exact committed bytes, write-once S4 outputs; compare_jetson cal_fit only with exact counts; finite (n,3) logits; row assembler checks committed engine hashes and batch size
+27c3b6660f6128341d2dbe0d8483cc2998b2fc6d	2151263685d1d3ca85fdf8671a22ebbd1074bed7	S4 frozen fit on cal_fit (adapted_bf16, vllm_w4a16, jetson_w4a16): S3 procedure unchanged; reference rows identical to their S3 fits; committed before the single val_eval pass
+3ed220453f1de53c789be1b1b8e79c0d39f28f46	98867a4f6f2e02c3f90509e3c76c7b39d176ad73	S4 single val_eval pass: Jetson W4A16 raw Macro-F1 0.671 (drop 0.0002 vs adapted BF16 raw, limit 0.015, met); missed floods 1.6% (cap 5%); ECE 0.034 (met); downlink 24.0% S0 policy / 54.6% two-threshold (60% target missed, accepted after S3); val_eval parity vs vLLM W4A16 1.27% flips (reported)
+5b16af4777709025ecfa36d9541daa944f9d1215	eeb7c3904bc7b6be2db0dbef7c73be9f220f3ee3	S5 spec: summary rows, columns and sources; reproducibility pass rules; release audit list (fixed before any S5 output)
+c13c4b8c84e85970b1910c171cd29f2d45bca87f	644706cf11077e49b0bee47f7e4db882190d8092	S4 decision log: refused first bench start (junction 62.5 C), stricter wait loop
+fc6a6904adad299498d7c79ac4913bfa6a73b517	bdac8f120cfb4429f7f48732462223a03670e7ae	S5 spot check: adapted BF16 eager on the first 100 cal_fit tiles (logits, Rule-1 timing on the same tiles, parity vs the RTX 3090 S1 logits, top-1 flips <= 2%); reads cal_fit only
+27ca162d9b6b7e61879b8559f4c21b3ef11342a0	a87379aba4a1aea859e38de32b48741ffb2fd456	S5 spot check, RTX 3090: adapted BF16 eager on the first 100 cal_fit tiles reproduces the S1 logits bit for bit (max difference 0); p50 195.6 ms, 15.5 GiB
+85b275912a7c6849b0f7efbf80fa772866461006	558d405852aa6b8a32211f32c9404e109f76db1d	S5 Colab A100 driver: rebuild the merged S1 model from the public base and run the cal_fit spot check (no val_eval file on the VM)
+97177ca4c5f3a6bbbf2a8dc6ffbf5a57d65427c1	2e98ab39946da2c0f02a54c3a2730f9c85540d12	S5 summary generator: master table, appendix CIs, reproducibility section and figures from committed JSON only (RFC 6901 pointer + SHA-256 per value, no score archive opened); like-for-like raw S4 server rows beside the Jetson; first generation (bench, soak and A100 cells pending)
+e4fa62614a9abfdf823188960841808b0cc18426	df416b60ccbfa714aab1b91c2784e2921a4388cc	Board runner records the score archive path home-relative (portable), and the parity script expands it; committed S4 records are evidence and stay as recorded
+11233a425ce17fdcdaebd258ba1f4aa86708975d	86557267d8a6b694db6a5a9eff799d487285b554	S5 spot check, Colab A100: merged model rebuilt file-identical; 1/100 top-1 flips vs RTX 3090 (limit 2%, passed); eager p50 223.6 ms; 1.38 CCU, VM stopped
+73726efbf986621b78e0ac5b1ad399d0e1c80f96	f8339563aef0f4bb0227d5e78b1e40bfc20db288	S4 board bench (jetson_edge_verified, 40W, idle preconditions met): B=1 p50 524.6 ms, 1.90 tiles/s, 15.5 J/tile (13.0 above idle); B=4 2,344 ms/request, 1.70 tiles/s, 18.3 J/tile; model footprint 11.24 GB
+e878bec6a423ac21ffe723f77483a0a81f408d0c	187d69da6ebe416b064b48de6a93fd0500eaeb58	Provenance: runtimes and tooling of S2-S4 with licences checked at their sources (S5 audit)
+99d4896821660e1995ea25a183bfc5736f08cfe4	ba1a267882c38f19d23c41371cf2c8636d7b71ef	Patch folder README: origin, upstream commit and purpose of each TensorRT-Edge-LLM patch
+d05515baca88d70dfcdf80a4611e2dd241a65963	2a3cbd3cf59eb1b886ab82235e49b7f389b14a50	Quality-gate commands start with the server and plots extras (fresh-clone finding); S5 log: fresh clone, privacy scan and licence results
+39f356a25cc12633d330aafa3e9863e5437405d8	1da27e9e102cf7c77d81061c6bb6c9d697fc13af	S5 log: scan head and commit count as recorded by the scan
+890d87f695f55d1c6a9e0a2bfb5c609cd643bf41	93a99bb7de6322e0130a5678595ea918b7915adc	S4 30-minute paced soak (jetson_edge_verified, 40W, idle start): 1,801 tiles at 1 tile/s; p99 drift -0.08% met; memory slope 1.39 MB/min and growth 41.4 MB missed; 4 over-current events missed; 918/4,870 busy samples below the clock cap missed (governor ramp)
+57b1c04c23872e0240f15a0592021c89e97a5d47	06e492103a86a85ae9d0ca70f28df2eccd7c77f7	S4 closed: ADR-0004 Jetson edge runtime, evidence README, soak findings, spec and plan exit checks, README status
+939e2638a7989823b818ffeaba4f32bec9ce35c5	17ad01bdc1ad6bd252de2de3c640efaae4b28935	S5 spot check, board: fresh clone at 39f356a reproduces the 20-tile cal_fit smoke scores bit for bit (same SHA-256; jetson_edge_verified, 40W)
+4837ed293d0a496038dbc7e35548b04aa4c766a5	c126bf2f11e8e7cb5a8bb0a8d720792ef583d12a	S5 summary: board fresh-clone check (archive SHA-256 vs the S4 smoke archive) in the reproducibility section; test
+907c6b78c3fcfc3adc1db1388a51a1ead82fdc3e	b8454bd19e2ea77a0c05d2997920f19f12789eaa	S5 summary: soak threshold verdicts from the committed soak analysis (each with its source pointer)
+8c8e762cbab7a73214f2f72fb3b17550021a7edd	03c80b11f4aa6f6d92e69e94877654821e12c2be	S5 summary: soak threshold verdicts from the committed soak analysis (each with its source pointer)
+3270e7d1d893fb825c35541bc9a56d98d233be3c	61d48cdac2326bd5120bb6c9a54b8ddeef610734	S5 summary regenerated at 8c8e762: Jetson bench, memory and soak verdicts, A100 and board reproducibility checks
+b36dfb1cf296ec39d28afb4eca5f5ce13538e4eb	afa73788b141150b72340a2ac7fc826d466cb0f4	S5 spec and plan: summary regenerated, CCU gap and audit findings recorded against the exit checks
+e25fec009064360fe3cedae510a72c17790f92a9	823bd6fc64ac512792553cbec1cb70c374f3fc7f	Board bench records no user name: process list without the user column, home-relative tegrastats path (readers expand it); S5 log: final privacy scan
